@@ -7,6 +7,7 @@ public class GetCurrentUserResponse
     public Guid Id { get; init; }
     public string? UserName { get; init; }
     public string Email { get; init; } = null!;
+    public string ActiveRoleName { get; init; } = null!;
     public GetCurrentUserProfileResponse? Profile { get; init; }
 
     public static GetCurrentUserResponse FromModel(GetCurrentUserResponseModel model) => new()
@@ -14,6 +15,7 @@ public class GetCurrentUserResponse
         Id = model.Id,
         UserName = model.UserName,
         Email = model.Email,
+        ActiveRoleName = model.ActiveRoleName,
         Profile = model.Profile == null ? null : GetCurrentUserProfileResponse.FromModel(model.Profile)
     };
 }

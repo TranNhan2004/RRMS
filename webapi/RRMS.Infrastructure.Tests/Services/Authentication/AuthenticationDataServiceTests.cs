@@ -21,6 +21,38 @@ public class AuthenticationDataServiceTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
 
     [Fact]
+    public async Task FindUserAsync_ShouldReturnRequestedUser_WhenRepositoryContainsMultipleUsers()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var expected = new User
+        {
+            Id = userId
+        };
+        var candidates = new[]
+        {
+            new User
+            {
+                Id = Guid.NewGuid()
+            },
+            expected
+        }.AsQueryable();
+        using var cancellationSource = new CancellationTokenSource();
+        _users.Setup(repository => repository.FindFirstByConditionAsync(
+                It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, cancellationSource.Token))
+            .ReturnsAsync((Func<IQueryable<User>, IQueryable<User>> condition, bool _, CancellationToken _) =>
+                condition(candidates).FirstOrDefault());
+
+        // Act
+        var result = await CreateService().FindUserAsync(userId, cancellationSource.Token);
+
+        // Assert
+        result.Should().BeSameAs(expected);
+        _users.Verify(repository => repository.FindFirstByConditionAsync(
+            It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, cancellationSource.Token), Times.Once);
+    }
+
+    [Fact]
     public async Task CreateVerifiedUserAsync_ShouldAddUserAndRelatedRecords_WhenEmailIsAvailable()
     {
         // Arrange

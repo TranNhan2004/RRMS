@@ -35,7 +35,8 @@ public class GoogleIdentityCommandService : IGoogleIdentityCommandService
             throw new UnauthorizedException("A verified Google identity is required.");
         }
 
-        var user = await _userRepository.FindByIdAsync(userId, cancellationToken);
+        var user = await _userRepository.FindFirstByConditionAsync(
+            query => query.Where(user => user.Id == userId), cancellationToken: cancellationToken);
         if (user == null || !user.IsEmailVerified || user.Status != UserStatus.Active ||
             !string.Equals(user.Email, email.Trim(), StringComparison.OrdinalIgnoreCase))
         {

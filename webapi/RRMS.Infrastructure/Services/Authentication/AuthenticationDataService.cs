@@ -47,7 +47,8 @@ public class AuthenticationDataService : IAuthenticationDataService
         _userRoleRepository.FindEligibleRoleCodesAsync(userId, cancellationToken);
 
     public Task<User?> FindUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        _userRepository.FindByIdAsync(userId, cancellationToken);
+        _userRepository.FindFirstByConditionAsync(
+            query => query.Where(user => user.Id == userId), cancellationToken: cancellationToken);
 
     public Task<bool> FindEmailExistsAsync(string email, CancellationToken cancellationToken = default) =>
         _userRepository.FindEmailExistsAsync(email, cancellationToken);

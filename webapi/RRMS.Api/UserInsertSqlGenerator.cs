@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using System.Text;
 using RRMS.Application.Interfaces.Services.Authentication;
+using RRMS.Domain.Constants.Uam;
 
 namespace RRMS.Api;
 
@@ -28,6 +29,7 @@ public sealed class UserInsertSqlGenerator
 
         var userId = Guid.CreateVersion7();
         var credentialId = Guid.CreateVersion7();
+        var userRoleId = Guid.CreateVersion7();
         var passwordHash = _passwordService.Hash(password);
 
         return $"""
@@ -36,6 +38,8 @@ public sealed class UserInsertSqlGenerator
             VALUES ('{userId}', {ToSqlText(userName)}, {ToSqlText(email)}, 'Active', TRUE, FALSE, CURRENT_TIMESTAMP(6));
             INSERT INTO `user_credentials` (`id`, `user_id`, `password_hash`, `is_deleted`, `created_at`)
             VALUES ('{credentialId}', '{userId}', {ToSqlText(passwordHash)}, FALSE, CURRENT_TIMESTAMP(6));
+            INSERT INTO `user_roles` (`id`, `user_id`, `role_id`, `is_deleted`, `created_at`)
+            VALUES ('{userRoleId}', '{userId}', (SELECT `id` FROM `roles` WHERE `code` = '{RoleCodes.Admin}'), FALSE, CURRENT_TIMESTAMP(6));
             COMMIT;
             """;
     }

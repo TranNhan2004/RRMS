@@ -17,7 +17,7 @@ public class GoogleIdentityCommandServiceRepositoryTests
         // Arrange
         var id = Guid.NewGuid();
         var users = new Mock<IUserRepository>();
-        users.Setup(repository => repository.FindByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(new User
+        users.Setup(repository => repository.FindFirstByConditionAsync(It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, It.IsAny<CancellationToken>())).ReturnsAsync(new User
         {
             Id = id,
             Email = "user@example.org",
@@ -42,7 +42,7 @@ public class GoogleIdentityCommandServiceRepositoryTests
         // Arrange
         var id = Guid.NewGuid();
         var users = new Mock<IUserRepository>();
-        users.Setup(repository => repository.FindByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(new User
+        users.Setup(repository => repository.FindFirstByConditionAsync(It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, It.IsAny<CancellationToken>())).ReturnsAsync(new User
         {
             Id = id,
             Email = "user@example.org",

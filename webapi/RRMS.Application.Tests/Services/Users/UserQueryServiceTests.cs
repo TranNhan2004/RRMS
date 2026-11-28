@@ -20,6 +20,7 @@ public class UserQueryServiceTests
         var id = Guid.NewGuid();
         var context = new Mock<ICurrentUserContext>();
         context.Setup(x => x.GetRequiredUserId()).Returns(id);
+        context.SetupGet(x => x.ActiveRole).Returns("Admin");
         var users = new Mock<IUserRepository>();
         var cache = new Mock<ICacheService>();
         var expected = new GetCurrentUserResponseModel
@@ -28,14 +29,14 @@ public class UserQueryServiceTests
             Email = "test@example.org"
         };
         cache.Setup(x => x.GetAsync<GetCurrentUserResponseModel>(It.IsAny<CacheKeyObject>(), CancellationToken.None)).ReturnsAsync(expected);
-        var service = new UserQueryService(context.Object, users.Object, cache.Object);
+        var service = new UserQueryService(Mock.Of<Serilog.ILogger>(), context.Object, users.Object, cache.Object);
 
         // Act
         var result = await service.GetCurrentUserAsync();
 
         // Assert
         result.Should().BeSameAs(expected);
-        users.Verify(x => x.FindCurrentUserAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        users.Verify(x => x.FindCurrentUserAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         cache.Verify(x => x.SetAsync(It.IsAny<CacheKeyObject>(), It.IsAny<GetCurrentUserResponseModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -46,6 +47,7 @@ public class UserQueryServiceTests
         var id = Guid.NewGuid();
         var context = new Mock<ICurrentUserContext>();
         context.Setup(x => x.GetRequiredUserId()).Returns(id);
+        context.SetupGet(x => x.ActiveRole).Returns("Admin");
         var users = new Mock<IUserRepository>();
         var cache = new Mock<ICacheService>();
         var expected = new GetCurrentUserResponseModel
@@ -53,15 +55,15 @@ public class UserQueryServiceTests
             Id = id,
             Email = "test@example.org"
         };
-        users.Setup(x => x.FindCurrentUserAsync(id, CancellationToken.None)).ReturnsAsync(expected);
-        var service = new UserQueryService(context.Object, users.Object, cache.Object);
+        users.Setup(x => x.FindCurrentUserAsync(id, "Admin", CancellationToken.None)).ReturnsAsync(expected);
+        var service = new UserQueryService(Mock.Of<Serilog.ILogger>(), context.Object, users.Object, cache.Object);
 
         // Act
         var result = await service.GetCurrentUserAsync();
 
         // Assert
         result.Should().BeSameAs(expected);
-        cache.Verify(x => x.SetAsync(It.Is<CacheKeyObject>(key => key.Key == $"rrms:users:current:v2:{id}"), expected, CancellationToken.None), Times.Once);
+        cache.Verify(x => x.SetAsync(It.Is<CacheKeyObject>(key => key.Key == UserCacheKeys.GetCurrentUserKey(id.ToString()).Key), expected, CancellationToken.None), Times.Once);
     }
 
     [Fact]
@@ -70,9 +72,10 @@ public class UserQueryServiceTests
         // Arrange
         var context = new Mock<ICurrentUserContext>();
         context.Setup(x => x.GetRequiredUserId()).Returns(Guid.NewGuid());
+        context.SetupGet(x => x.ActiveRole).Returns("Admin");
         var users = new Mock<IUserRepository>();
         var cache = new Mock<ICacheService>();
-        var service = new UserQueryService(context.Object, users.Object, cache.Object);
+        var service = new UserQueryService(Mock.Of<Serilog.ILogger>(), context.Object, users.Object, cache.Object);
 
         // Act
         var action = () => service.GetCurrentUserAsync();

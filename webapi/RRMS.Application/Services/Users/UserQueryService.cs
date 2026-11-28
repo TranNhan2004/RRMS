@@ -10,12 +10,18 @@ namespace RRMS.Application.Services.Users;
 
 public class UserQueryService : IUserQueryService
 {
+    private readonly Serilog.ILogger _logger;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IUserRepository _userRepository;
     private readonly ICacheService _cacheService;
 
-    public UserQueryService(ICurrentUserContext currentUserContext, IUserRepository userRepository, ICacheService cacheService)
+    public UserQueryService(
+        Serilog.ILogger logger,
+        ICurrentUserContext currentUserContext,
+        IUserRepository userRepository,
+        ICacheService cacheService)
     {
+        _logger = logger;
         _currentUserContext = currentUserContext;
         _userRepository = userRepository;
         _cacheService = cacheService;
@@ -24,14 +30,17 @@ public class UserQueryService : IUserQueryService
     public async Task<GetCurrentUserResponseModel> GetCurrentUserAsync(CancellationToken cancellationToken = default)
     {
         var id = _currentUserContext.GetRequiredUserId();
+        var activeRoleCode = _currentUserContext.ActiveRole!;
         var key = UserCacheKeys.GetCurrentUserKey(id.ToString());
         var cached = await _cacheService.GetAsync<GetCurrentUserResponseModel>(key, cancellationToken);
-        if (cached != null)
+        if (cached is not null)
         {
+            _logger.Information("[UserQueryService]: Current user cache hit.");
             return cached;
         }
 
-        var user = await _userRepository.FindCurrentUserAsync(id, cancellationToken)
+        _logger.Information("[UserQueryService]: Current user cache missed.");
+        var user = await _userRepository.FindCurrentUserAsync(id, activeRoleCode, cancellationToken)
             ?? throw new NotFoundException("User not found");
 
         await _cacheService.SetAsync(key, user, cancellationToken);

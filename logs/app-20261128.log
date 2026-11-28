@@ -414,3 +414,1062 @@ WHERE `p`.`name` LIKE '%Hà Nội%'
 ORDER BY `p`.`name`
 LIMIT @__p_1 OFFSET @__p_0
 2026-11-28 17:07:55.064 +07:00 [INF] HTTP POST /api/v1/addresses/provinces responded 200 in 9.9471 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 18:39:41.657 +07:00 [INF] Executed DbCommand (5ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id`, `u`.`created_at`, `u`.`created_by_id`, `u`.`email`, `u`.`is_deleted`, `u`.`is_email_verified`, `u`.`status`, `u`.`updated_at`, `u`.`updated_by_id`, `u`.`user_name`
+FROM `users` AS `u`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+LIMIT 1
+2026-11-28 18:39:41.757 +07:00 [INF] Executed DbCommand (40ms) [Parameters=[@__userId_0='?' (DbType = Guid)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id`, `u`.`user_name`, `u`.`email`, `u1`.`id` IS NULL, `u1`.`national_id_number`, `u1`.`first_name`, `u1`.`last_name`, `u1`.`birth_date`, `u1`.`sex`, `u1`.`address_updated_at`
+FROM `users` AS `u`
+LEFT JOIN (
+    SELECT `u0`.`id`, `u0`.`address_updated_at`, `u0`.`birth_date`, `u0`.`first_name`, `u0`.`last_name`, `u0`.`national_id_number`, `u0`.`sex`, `u0`.`user_id`
+    FROM `user_profiles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+WHERE NOT (`u`.`is_deleted`) AND ((`u`.`id` = @__userId_0) AND NOT (`u`.`is_deleted`))
+LIMIT 2
+2026-11-28 18:39:41.789 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 272.7235 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 18:55:29.789 +07:00 [INF] Application is shutting down...
+2026-11-28 18:55:47.707 +07:00 [INF] Executed DbCommand (45ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 18:55:47.726 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 18:55:47.728 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 18:55:47.707 +07:00 [INF] Executed DbCommand (45ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 18:55:47.740 +07:00 [INF] Executed DbCommand (11ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 18:55:48.117 +07:00 [INF] Now listening on: http://localhost:5000
+2026-11-28 18:55:48.120 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-28 18:55:48.121 +07:00 [INF] Hosting environment: Development
+2026-11-28 18:55:48.121 +07:00 [INF] Content root path: /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api
+2026-11-28 19:01:32.235 +07:00 [INF] Executed DbCommand (28ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id`, `u`.`created_at`, `u`.`created_by_id`, `u`.`email`, `u`.`is_deleted`, `u`.`is_email_verified`, `u`.`status`, `u`.`updated_at`, `u`.`updated_by_id`, `u`.`user_name`
+FROM `users` AS `u`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+LIMIT 1
+2026-11-28 19:01:32.336 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/users/me
+System.InvalidOperationException: The LINQ expression 'DbSet<User>()
+    .Where(u => !(u.IsDeleted))
+    .LeftJoin(
+        inner: DbSet<UserProfile>()
+            .Where(u0 => !(u0.IsDeleted)), 
+        outerKeySelector: u => (object)u.Id, 
+        innerKeySelector: u0 => (object)u0.UserId, 
+        resultSelector: (u, u0) => new TransparentIdentifier<User, UserProfile>(
+            Outer = u, 
+            Inner = u0
+        ))
+    .LeftJoin(
+        inner: DbSet<UserRole>()
+            .Where(u1 => !(u1.IsDeleted)), 
+        outerKeySelector: ti => (object)ti.Outer.Id, 
+        innerKeySelector: u1 => (object)u1.UserId, 
+        resultSelector: (ti, u1) => new TransparentIdentifier<TransparentIdentifier<User, UserProfile>, UserRole>(
+            Outer = ti, 
+            Inner = u1
+        ))
+    .LeftJoin(
+        inner: DbSet<Role>(), 
+        outerKeySelector: ti0 => (object)ti0.Inner.RoleId, 
+        innerKeySelector: r => (object)r.Id, 
+        resultSelector: (ti0, r) => new TransparentIdentifier<TransparentIdentifier<TransparentIdentifier<User, UserProfile>, UserRole>, Role>(
+            Outer = ti0, 
+            Inner = r
+        ))
+    .Where(ti1 => ti1.Outer.Outer.Outer.Id == __userId_0 && string.Equals(
+        a: ti1.Inner.Code, 
+        b: __activeRoleCode_1, 
+        comparisonType: OrdinalIgnoreCase))' could not be translated. Additional information: Translation of the 'String.Equals' overload with a 'StringComparison' parameter is not supported by default. To opt-in to translations of methods with a 'StringComparison' parameter, call `EnableStringComparisonTranslations` on your MySQL specific 'DbContext' options. For general EF Core information about this error, see https://go.microsoft.com/fwlink/?linkid=2129535 for more information. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.
+   at Microsoft.EntityFrameworkCore.Query.QueryableMethodTranslatingExpressionVisitor.Translate(Expression expression)
+   at Microsoft.EntityFrameworkCore.Query.QueryCompilationContext.CreateQueryExecutorExpression[TResult](Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryCompilationContext.CreateQueryExecutor[TResult](Expression query)
+   at Microsoft.EntityFrameworkCore.Storage.Database.CompileQuery[TResult](Expression query, Boolean async)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.CompileQueryCore[TResult](IDatabase database, Expression query, IModel model, Boolean async)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.<>c__DisplayClass11_0`1.<ExecuteCore>b__0()
+   at Microsoft.EntityFrameworkCore.Query.Internal.CompiledQueryCache.GetOrAddQuery[TResult](Object cacheKey, Func`1 compiler)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.ExecuteCore[TResult](Expression query, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.ExecuteAsync[TResult](Expression query, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.EntityQueryProvider.ExecuteAsync[TResult](Expression expression, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ExecuteAsync[TSource,TResult](MethodInfo operatorMethodInfo, IQueryable`1 source, Expression expression, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ExecuteAsync[TSource,TResult](MethodInfo operatorMethodInfo, IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at RRMS.Infrastructure.Repositories.UserRepository.FindCurrentUserAsync(Guid userId, String activeRoleCode, CancellationToken cancellationToken) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Repositories/UserRepository.cs:line 53
+   at RRMS.Application.Services.Users.UserQueryService.GetCurrentUserAsync(CancellationToken cancellationToken) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Application/Services/Users/UserQueryService.cs:line 35
+   at RRMS.Api.Controllers.V1.UserController.GetCurrentUserAsync(CancellationToken cancellationToken) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/UserController.cs:line 33
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 19:01:32.387 +07:00 [ERR] HTTP GET /api/v1/users/me responded 500 in 628.4295 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:33:24.540 +07:00 [INF] Application is shutting down...
+2026-11-28 21:33:34.908 +07:00 [INF] Executed DbCommand (45ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:33:34.908 +07:00 [INF] Executed DbCommand (46ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:33:34.945 +07:00 [INF] Executed DbCommand (13ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:33:34.946 +07:00 [INF] Executed DbCommand (11ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:33:34.949 +07:00 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:33:35.320 +07:00 [INF] Now listening on: http://localhost:5000
+2026-11-28 21:33:35.322 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-28 21:33:35.323 +07:00 [INF] Hosting environment: Development
+2026-11-28 21:33:35.323 +07:00 [INF] Content root path: /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api
+2026-11-28 21:36:41.072 +07:00 [INF] Executed DbCommand (27ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:36:41.158 +07:00 [INF] Executed DbCommand (4ms) [Parameters=[@__userId_0='?' (DbType = Guid), @__ToLower_1='?' (Size = 64)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id`, `u`.`user_name`, `u`.`email`, `r`.`display_name`, `u1`.`id` IS NULL, `u1`.`national_id_number`, `u1`.`first_name`, `u1`.`last_name`, `u1`.`birth_date`, `u1`.`sex`, `u1`.`address_updated_at`
+FROM `users` AS `u`
+LEFT JOIN (
+    SELECT `u0`.`id`, `u0`.`address_updated_at`, `u0`.`birth_date`, `u0`.`first_name`, `u0`.`last_name`, `u0`.`national_id_number`, `u0`.`sex`, `u0`.`user_id`
+    FROM `user_profiles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+LEFT JOIN (
+    SELECT `u2`.`role_id`, `u2`.`user_id`
+    FROM `user_roles` AS `u2`
+    WHERE NOT (`u2`.`is_deleted`)
+) AS `u3` ON `u`.`id` = `u3`.`user_id`
+LEFT JOIN `roles` AS `r` ON `u3`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND ((`u`.`id` = @__userId_0) AND (LOWER(`r`.`code`) = @__ToLower_1))
+LIMIT 1
+2026-11-28 21:36:41.242 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 712.6910 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:48:10.293 +07:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:48:10.301 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?' (DbType = Guid), @__ToLower_1='?' (Size = 64)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id`, `u`.`user_name`, `u`.`email`, `r`.`display_name`, `u1`.`id` IS NULL, `u1`.`national_id_number`, `u1`.`first_name`, `u1`.`last_name`, `u1`.`birth_date`, `u1`.`sex`, `u1`.`address_updated_at`
+FROM `users` AS `u`
+LEFT JOIN (
+    SELECT `u0`.`id`, `u0`.`address_updated_at`, `u0`.`birth_date`, `u0`.`first_name`, `u0`.`last_name`, `u0`.`national_id_number`, `u0`.`sex`, `u0`.`user_id`
+    FROM `user_profiles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+LEFT JOIN (
+    SELECT `u2`.`role_id`, `u2`.`user_id`
+    FROM `user_roles` AS `u2`
+    WHERE NOT (`u2`.`is_deleted`)
+) AS `u3` ON `u`.`id` = `u3`.`user_id`
+LEFT JOIN `roles` AS `r` ON `u3`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND ((`u`.`id` = @__userId_0) AND (LOWER(`r`.`code`) = @__ToLower_1))
+LIMIT 1
+2026-11-28 21:48:10.304 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 25.6866 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:48:12.210 +07:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:48:12.222 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 27.4030 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:48:26.892 +07:00 [INF] Application is shutting down...
+2026-11-28 21:48:48.227 +07:00 [INF] Executed DbCommand (72ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:48:48.228 +07:00 [INF] Executed DbCommand (70ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:48:48.396 +07:00 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:48:48.397 +07:00 [INF] Executed DbCommand (24ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:48:48.403 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:48:48.968 +07:00 [INF] Now listening on: http://localhost:5000
+2026-11-28 21:48:48.971 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-28 21:48:48.973 +07:00 [INF] Hosting environment: Development
+2026-11-28 21:48:48.973 +07:00 [INF] Content root path: /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api
+2026-11-28 21:52:50.401 +07:00 [INF] Executed DbCommand (28ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:52:50.492 +07:00 [INF] Executed DbCommand (5ms) [Parameters=[@__userId_0='?' (DbType = Guid), @__ToLower_1='?' (Size = 64)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id`, `u`.`user_name`, `u`.`email`, `r`.`display_name`, `u1`.`id` IS NULL, `u1`.`national_id_number`, `u1`.`first_name`, `u1`.`last_name`, `u1`.`birth_date`, `u1`.`sex`, `u1`.`address_updated_at`
+FROM `users` AS `u`
+LEFT JOIN (
+    SELECT `u0`.`id`, `u0`.`address_updated_at`, `u0`.`birth_date`, `u0`.`first_name`, `u0`.`last_name`, `u0`.`national_id_number`, `u0`.`sex`, `u0`.`user_id`
+    FROM `user_profiles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+LEFT JOIN (
+    SELECT `u2`.`role_id`, `u2`.`user_id`
+    FROM `user_roles` AS `u2`
+    WHERE NOT (`u2`.`is_deleted`)
+) AS `u3` ON `u`.`id` = `u3`.`user_id`
+LEFT JOIN `roles` AS `r` ON `u3`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND ((`u`.`id` = @__userId_0) AND (LOWER(`r`.`code`) = @__ToLower_1))
+LIMIT 1
+2026-11-28 21:52:50.568 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 694.1426 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:56:24.040 +07:00 [INF] Application is shutting down...
+2026-11-28 21:56:38.068 +07:00 [INF] Executed DbCommand (45ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:56:38.067 +07:00 [INF] Executed DbCommand (45ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:56:38.101 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:56:38.121 +07:00 [INF] Executed DbCommand (18ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:56:38.121 +07:00 [INF] Executed DbCommand (18ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 21:56:38.817 +07:00 [INF] Now listening on: http://localhost:5000
+2026-11-28 21:56:38.829 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-28 21:56:38.832 +07:00 [INF] Hosting environment: Development
+2026-11-28 21:56:38.832 +07:00 [INF] Content root path: /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api
+2026-11-28 21:56:47.482 +07:00 [INF] Executed DbCommand (32ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:56:47.571 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 609.0356 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:56:56.515 +07:00 [INF] Executed DbCommand (5ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:56:56.519 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 31.0089 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:56:58.675 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:56:58.678 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 25.3057 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:57:07.170 +07:00 [INF] Executed DbCommand (0ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:57:07.173 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 5.8104 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:57:07.870 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 21:57:07.873 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 6.0161 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 21:59:48.813 +07:00 [INF] Application is shutting down...
+2026-11-28 22:00:00.726 +07:00 [INF] Executed DbCommand (46ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:00:00.742 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:00:00.748 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:00:00.726 +07:00 [INF] Executed DbCommand (47ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:00:00.760 +07:00 [INF] Executed DbCommand (16ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:00:01.158 +07:00 [INF] Now listening on: http://localhost:5000
+2026-11-28 22:00:01.160 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-28 22:00:01.160 +07:00 [INF] Hosting environment: Development
+2026-11-28 22:00:01.160 +07:00 [INF] Content root path: /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api
+2026-11-28 22:00:49.932 +07:00 [INF] Executed DbCommand (29ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 22:00:50.023 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:00:50.057 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 765.1462 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:01:09.392 +07:00 [INF] Executed DbCommand (0ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 22:01:09.393 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:01:09.394 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 18.9417 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:18:14.946 +07:00 [INF] Application is shutting down...
+2026-11-28 22:24:14.920 +07:00 [INF] Executed DbCommand (45ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:24:14.933 +07:00 [INF] Executed DbCommand (10ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:24:14.924 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:24:14.920 +07:00 [INF] Executed DbCommand (45ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:24:14.933 +07:00 [INF] Executed DbCommand (8ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 22:24:15.325 +07:00 [INF] Now listening on: http://localhost:5000
+2026-11-28 22:24:15.328 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-28 22:24:15.329 +07:00 [INF] Hosting environment: Development
+2026-11-28 22:24:15.331 +07:00 [INF] Content root path: /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api
+2026-11-28 22:24:19.059 +07:00 [INF] [CurrentUserContext]: Local bypass user cache missed.
+2026-11-28 22:24:19.473 +07:00 [INF] Executed DbCommand (28ms) [Parameters=[@__normalizedEmail_0='?' (Size = 255)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id` AS `Id`, `u`.`user_name` AS `UserName`, `u`.`email` AS `Email`, `r`.`code` AS `RoleCode`, `r`.`display_name` AS `RoleName`
+FROM `users` AS `u`
+INNER JOIN (
+    SELECT `u0`.`role_id`, `u0`.`user_id`
+    FROM `user_roles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+INNER JOIN `roles` AS `r` ON `u1`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND (LOWER(`u`.`email`) = @__normalizedEmail_0)
+2026-11-28 22:24:19.554 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:24:19.577 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 641.6138 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:24:21.440 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:24:21.442 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:24:21.443 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 9.9975 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:24:31.015 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:24:31.016 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:24:31.016 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 15.8729 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:24:31.538 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:24:31.539 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:24:31.539 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.7792 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:41.416 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:41.417 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:41.418 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.3038 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:51.242 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:51.243 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:51.243 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.0380 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:51.634 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:51.635 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:51.635 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.4570 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:51.836 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:51.837 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:51.838 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.5388 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:52.301 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:52.301 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:52.302 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.0631 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:52.478 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:52.479 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:52.479 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.0964 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:52.654 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:52.655 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:52.655 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.4890 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:52.798 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:52.799 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:52.799 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.6438 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:58.369 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:58.370 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:58.371 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.5784 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:58.523 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:58.524 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:58.524 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.9222 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:58.699 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:58.701 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:58.702 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 4.3851 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:58.872 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:58.872 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:58.872 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.0754 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:59.181 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:59.182 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:59.182 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.2184 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:25:59.369 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:25:59.369 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:25:59.370 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.9034 ms IP=127.0.0.1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:48:55.882 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 1.2287 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:48:55.936 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.4564 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:48:55.941 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.7256 ms IP=::1 XFF= ClientActionId=a6c41905-8688-4f7a-a66a-9a7bc2d1672d ClientRequestId=cb54a929-91e1-4c75-89d6-3894f4e74ad8
+2026-11-28 22:49:01.645 +07:00 [INF] HTTP GET /swagger/index.html responded 200 in 66.2720 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:49:01.669 +07:00 [INF] HTTP GET /swagger/swagger-ui.css responded 200 in 17.1800 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:49:01.667 +07:00 [INF] HTTP GET /swagger/index.css responded 200 in 9.4234 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:49:01.676 +07:00 [INF] HTTP GET /swagger/index.js responded 200 in 0.5450 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:49:01.693 +07:00 [INF] HTTP GET /swagger/swagger-ui-standalone-preset.js responded 200 in 29.2125 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:49:01.693 +07:00 [INF] HTTP GET /swagger/swagger-ui-bundle.js responded 200 in 31.6616 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:49:01.949 +07:00 [INF] HTTP GET /swagger/favicon-32x32.png responded 200 in 1.0889 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:49:02.092 +07:00 [INF] HTTP GET /swagger/v1/swagger.json responded 200 in 165.6605 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:50:48.736 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.2136 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:50:49.004 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0867 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:50:49.015 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.6711 ms IP=::1 XFF= ClientActionId=0db16207-f8df-4c81-9520-f50ab65718a5 ClientRequestId=2a95e164-274e-440a-a281-fae44690eb54
+2026-11-28 22:51:56.460 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.2181 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:51:56.554 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0803 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:51:56.558 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1764 ms IP=::1 XFF= ClientActionId=43b004bf-5b7a-4a13-9094-9316dd50e50d ClientRequestId=958e0b3b-79dd-46f4-b6ca-3be076034978
+2026-11-28 22:52:21.596 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.6682 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:52:21.623 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.1470 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:52:21.633 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1905 ms IP=::1 XFF= ClientActionId=1255dfd4-e033-4355-bebd-f09d41139478 ClientRequestId=c94a85fc-a9b5-4304-9c8d-8a50d1ed93bd
+2026-11-28 22:52:36.132 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0877 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:52:36.212 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.2096 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:52:36.247 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0760 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:52:36.257 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1547 ms IP=::1 XFF= ClientActionId=ee13672a-fd05-4567-853c-4432eebe640b ClientRequestId=cd2f84f0-c860-4996-bbe0-3bd759be345c
+2026-11-28 22:52:36.263 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:52:36.265 +07:00 [INF] [UserQueryService]: Current user cache missed.
+2026-11-28 22:52:36.415 +07:00 [INF] Executed DbCommand (16ms) [Parameters=[@__userId_0='?' (DbType = Guid), @__ToLower_1='?' (Size = 64)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id`, `u`.`user_name`, `u`.`email`, `r`.`display_name`, `u1`.`id` IS NULL, `u1`.`national_id_number`, `u1`.`first_name`, `u1`.`last_name`, `u1`.`birth_date`, `u1`.`sex`, `u1`.`address_updated_at`
+FROM `users` AS `u`
+LEFT JOIN (
+    SELECT `u0`.`id`, `u0`.`address_updated_at`, `u0`.`birth_date`, `u0`.`first_name`, `u0`.`last_name`, `u0`.`national_id_number`, `u0`.`sex`, `u0`.`user_id`
+    FROM `user_profiles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+LEFT JOIN (
+    SELECT `u2`.`role_id`, `u2`.`user_id`
+    FROM `user_roles` AS `u2`
+    WHERE NOT (`u2`.`is_deleted`)
+) AS `u3` ON `u`.`id` = `u3`.`user_id`
+LEFT JOIN `roles` AS `r` ON `u3`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND ((`u`.`id` = @__userId_0) AND (LOWER(`r`.`code`) = @__ToLower_1))
+LIMIT 1
+2026-11-28 22:52:36.432 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 182.4958 ms IP=::1 XFF= ClientActionId=87e66e9c-5455-49fd-b4af-118b0040fe75 ClientRequestId=b8810401-96a1-487f-9c61-c2cb35e1b4c2
+2026-11-28 22:52:51.444 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.4970 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:52:51.453 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0882 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:52:51.460 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:52:51.461 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:52:51.461 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 6.9973 ms IP=::1 XFF= ClientActionId=d1533a9a-bf97-4dc6-b689-f0a607f65549 ClientRequestId=1f9d41d4-6af4-4ed3-bab5-8e01a5036631
+2026-11-28 22:52:51.483 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0785 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:52:51.485 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.3128 ms IP=::1 XFF= ClientActionId=c8b2fd11-c88b-4ee1-b6bc-6bce2fadfaa6 ClientRequestId=a9a4eb9d-b608-4973-a74a-2a180b4d0004
+2026-11-28 22:54:32.829 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 1.3156 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:54:33.033 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.1176 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:54:33.072 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:54:33.074 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:54:33.079 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 12.9053 ms IP=::1 XFF= ClientActionId=1fa3e142-0804-4239-9d4e-93e60cb3a849 ClientRequestId=4cbb9239-c1e1-41ff-9eb1-09e5d8f27e4c
+2026-11-28 22:54:33.111 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0695 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:54:33.123 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1573 ms IP=::1 XFF= ClientActionId=6a58fd36-e417-458e-b9b1-faa6df502e5e ClientRequestId=af5ce01e-d142-4eee-9d04-6d54f163380c
+2026-11-28 22:54:46.805 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.1690 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:54:46.850 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0780 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:54:46.887 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:54:46.896 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:54:46.899 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 24.7231 ms IP=::1 XFF= ClientActionId=3947feea-8e9e-4a49-bc1e-fe08343ac9b3 ClientRequestId=32688eaa-bb3d-41dc-a081-7136670574e6
+2026-11-28 22:54:46.975 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.6236 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:54:46.987 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.2219 ms IP=::1 XFF= ClientActionId=b82283e3-7e44-4af5-a8ae-3a491ac5e020 ClientRequestId=67189464-75c9-466f-b627-54f3454a6354
+2026-11-28 22:55:10.505 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0785 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:55:10.508 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:55:10.509 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:55:10.510 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.9513 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=0d5fc482-df18-4e87-85c8-bc22c122b33e
+2026-11-28 22:55:10.514 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.1063 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:55:10.525 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/csrf
+System.InvalidOperationException: The provided identity of type 'System.Security.Claims.ClaimsIdentity' is marked IsAuthenticated = true but does not have a value for Name. By default, the antiforgery system requires that all authenticated identities have a unique Name. If it is not possible to provide a unique Name for this identity, consider extending IAntiforgeryAdditionalDataProvider by overriding the DefaultAntiforgeryAdditionalDataProvider or a custom type that can provide some form of unique identifier for the current user.
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator.GenerateRequestToken(HttpContext httpContext, AntiforgeryToken cookieToken)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetTokensInternal(HttpContext httpContext)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetAndStoreTokens(HttpContext httpContext)
+   at RRMS.Infrastructure.Services.Csrf.CsrfService.IssueToken(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Services/Csrf/CsrfService.cs:line 24
+   at RRMS.Api.Controllers.V1.CsrfController.GetToken() in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/CsrfController.cs:line 27
+   at lambda_method17(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 22:55:10.537 +07:00 [ERR] HTTP GET /api/v1/csrf responded 500 in 21.9392 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=dc4eda54-520a-4f73-93a8-d3cf6e829fc1
+2026-11-28 22:55:13.258 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:55:13.258 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:55:13.258 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.1228 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=60c3c1d3-910f-4d57-a0bc-45703738b15f
+2026-11-28 22:55:13.261 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/csrf
+System.InvalidOperationException: The provided identity of type 'System.Security.Claims.ClaimsIdentity' is marked IsAuthenticated = true but does not have a value for Name. By default, the antiforgery system requires that all authenticated identities have a unique Name. If it is not possible to provide a unique Name for this identity, consider extending IAntiforgeryAdditionalDataProvider by overriding the DefaultAntiforgeryAdditionalDataProvider or a custom type that can provide some form of unique identifier for the current user.
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator.GenerateRequestToken(HttpContext httpContext, AntiforgeryToken cookieToken)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetTokensInternal(HttpContext httpContext)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetAndStoreTokens(HttpContext httpContext)
+   at RRMS.Infrastructure.Services.Csrf.CsrfService.IssueToken(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Services/Csrf/CsrfService.cs:line 24
+   at RRMS.Api.Controllers.V1.CsrfController.GetToken() in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/CsrfController.cs:line 27
+   at lambda_method17(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 22:55:13.263 +07:00 [ERR] HTTP GET /api/v1/csrf responded 500 in 2.0368 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=7f4483eb-8a4f-48f1-849d-19da292664a6
+2026-11-28 22:55:15.370 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:55:15.370 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:55:15.371 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.0899 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=f013cc15-80ad-4288-8437-eb4de4112ae1
+2026-11-28 22:55:15.375 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/csrf
+System.InvalidOperationException: The provided identity of type 'System.Security.Claims.ClaimsIdentity' is marked IsAuthenticated = true but does not have a value for Name. By default, the antiforgery system requires that all authenticated identities have a unique Name. If it is not possible to provide a unique Name for this identity, consider extending IAntiforgeryAdditionalDataProvider by overriding the DefaultAntiforgeryAdditionalDataProvider or a custom type that can provide some form of unique identifier for the current user.
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator.GenerateRequestToken(HttpContext httpContext, AntiforgeryToken cookieToken)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetTokensInternal(HttpContext httpContext)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetAndStoreTokens(HttpContext httpContext)
+   at RRMS.Infrastructure.Services.Csrf.CsrfService.IssueToken(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Services/Csrf/CsrfService.cs:line 24
+   at RRMS.Api.Controllers.V1.CsrfController.GetToken() in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/CsrfController.cs:line 27
+   at lambda_method17(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 22:55:15.376 +07:00 [ERR] HTTP GET /api/v1/csrf responded 500 in 3.1937 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=dcdb7383-d0ff-4cba-bdb8-01b29f693097
+2026-11-28 22:55:16.352 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0665 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:55:16.354 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:55:16.355 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:55:16.355 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.2242 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=4414ac5b-7f0c-4d2a-8bbc-77fd209af428
+2026-11-28 22:55:16.358 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.0575 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:55:16.359 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/csrf
+System.InvalidOperationException: The provided identity of type 'System.Security.Claims.ClaimsIdentity' is marked IsAuthenticated = true but does not have a value for Name. By default, the antiforgery system requires that all authenticated identities have a unique Name. If it is not possible to provide a unique Name for this identity, consider extending IAntiforgeryAdditionalDataProvider by overriding the DefaultAntiforgeryAdditionalDataProvider or a custom type that can provide some form of unique identifier for the current user.
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator.GenerateRequestToken(HttpContext httpContext, AntiforgeryToken cookieToken)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetTokensInternal(HttpContext httpContext)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetAndStoreTokens(HttpContext httpContext)
+   at RRMS.Infrastructure.Services.Csrf.CsrfService.IssueToken(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Services/Csrf/CsrfService.cs:line 24
+   at RRMS.Api.Controllers.V1.CsrfController.GetToken() in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/CsrfController.cs:line 27
+   at lambda_method17(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 22:55:16.360 +07:00 [ERR] HTTP GET /api/v1/csrf responded 500 in 1.2130 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=40d0402a-3890-4f9e-bd21-6ef55a84b41d
+2026-11-28 22:55:19.234 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:55:19.235 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:55:19.235 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.3191 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=32cf12c3-a5d6-4ffa-9f4f-ee254223ff1c
+2026-11-28 22:55:19.238 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/csrf
+System.InvalidOperationException: The provided identity of type 'System.Security.Claims.ClaimsIdentity' is marked IsAuthenticated = true but does not have a value for Name. By default, the antiforgery system requires that all authenticated identities have a unique Name. If it is not possible to provide a unique Name for this identity, consider extending IAntiforgeryAdditionalDataProvider by overriding the DefaultAntiforgeryAdditionalDataProvider or a custom type that can provide some form of unique identifier for the current user.
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator.GenerateRequestToken(HttpContext httpContext, AntiforgeryToken cookieToken)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetTokensInternal(HttpContext httpContext)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetAndStoreTokens(HttpContext httpContext)
+   at RRMS.Infrastructure.Services.Csrf.CsrfService.IssueToken(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Services/Csrf/CsrfService.cs:line 24
+   at RRMS.Api.Controllers.V1.CsrfController.GetToken() in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/CsrfController.cs:line 27
+   at lambda_method17(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 22:55:19.239 +07:00 [ERR] HTTP GET /api/v1/csrf responded 500 in 1.5275 ms IP=::1 XFF= ClientActionId=27b30dbf-9110-4ce0-9ed3-216ff2bf3179 ClientRequestId=8b66419e-6c7a-4082-91f7-6052db3ac5f6
+2026-11-28 22:55:22.025 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0771 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:55:22.068 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0616 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:55:22.070 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:55:22.071 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:55:22.071 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.6095 ms IP=::1 XFF= ClientActionId=9b612930-a7e9-47c1-912d-ff877b2709a9 ClientRequestId=a155b213-a621-4769-9a1f-eafc95bab834
+2026-11-28 22:55:22.082 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0543 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:55:22.088 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1415 ms IP=::1 XFF= ClientActionId=b63e445c-b26e-4885-9d2a-b8301be81634 ClientRequestId=a0116004-4874-43ae-9311-8fe11ab78253
+2026-11-28 22:56:11.940 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0902 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:11.959 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.6797 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:11.983 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:56:11.983 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0401 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:11.987 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:56:11.993 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.2208 ms IP=::1 XFF= ClientActionId=492618a7-628e-4673-ad26-b7bdf2a1bede ClientRequestId=843b3f28-11b2-4ee7-be90-c18bb32d5811
+2026-11-28 22:56:11.994 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 21.9514 ms IP=::1 XFF= ClientActionId=88d68104-34dd-43fd-89cf-ac36e6ce26b3 ClientRequestId=327929cb-d77d-4638-8a2c-4c45e8d1d4d0
+2026-11-28 22:56:39.407 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0489 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:39.425 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0797 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:39.434 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:56:39.437 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:56:39.441 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 9.8544 ms IP=::1 XFF= ClientActionId=ab53146f-2524-4c3b-954d-567691121dd9 ClientRequestId=b6ba377c-bf7c-43f5-8849-820af6f19ff5
+2026-11-28 22:56:39.441 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0460 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:39.445 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1206 ms IP=::1 XFF= ClientActionId=43fd02cf-4a26-46ec-ab19-51ac7fb4add3 ClientRequestId=d0f0a4d9-05f5-4cd3-aa7f-c196cd19be8d
+2026-11-28 22:56:50.623 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0517 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:50.640 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0530 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:50.647 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:56:50.648 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:56:50.649 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 5.7636 ms IP=::1 XFF= ClientActionId=1b9cc61d-e0d6-4526-99e9-61e4f0921adc ClientRequestId=aab80842-bd61-4018-8f3e-659a4c790dea
+2026-11-28 22:56:50.654 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.1329 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:50.659 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1410 ms IP=::1 XFF= ClientActionId=5b6d833d-45c9-482b-9b12-dc3c174bdfb2 ClientRequestId=dc7fd5fb-0fe6-402f-b85f-3e1eb262adff
+2026-11-28 22:56:59.898 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0605 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:59.968 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 3.4614 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:56:59.987 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0330 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:57:00.008 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:57:00.010 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:57:00.012 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 11.6143 ms IP=::1 XFF= ClientActionId=cfd3c8ae-dd9e-44bb-9c0a-d833a5a8310b ClientRequestId=72e9c27a-d15a-4224-a714-cc8bbb22bd88
+2026-11-28 22:57:00.014 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1182 ms IP=::1 XFF= ClientActionId=cb4f1123-ca80-4cc5-93c3-76094ad8145c ClientRequestId=9914d92e-9c89-4685-a49e-6cbb51f06793
+2026-11-28 22:57:31.192 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0399 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:57:31.395 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.1270 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:57:31.405 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0396 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:57:31.413 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.2318 ms IP=::1 XFF= ClientActionId=75ee2dd5-37f6-4f05-adf8-ed91ef597a3e ClientRequestId=9310afed-1746-4d6f-b399-4801b52d2a92
+2026-11-28 22:57:31.428 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:57:31.438 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:57:31.438 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 30.6916 ms IP=::1 XFF= ClientActionId=723913ff-4445-48df-8db4-aff56e6fb336 ClientRequestId=b09b6f05-f798-4ae2-b347-6b393fec8a37
+2026-11-28 22:57:40.918 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.2328 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:57:40.951 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0436 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:57:40.957 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:57:40.957 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:57:40.958 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.8415 ms IP=::1 XFF= ClientActionId=f09f5906-6b0a-4698-a52f-bb9125239fd5 ClientRequestId=037b1a5a-d7ec-4d9a-a2f1-e268386790a1
+2026-11-28 22:57:40.965 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0576 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:57:40.969 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1861 ms IP=::1 XFF= ClientActionId=0fdf009e-b488-4529-906b-27f183f96389 ClientRequestId=6fb16381-f8a0-43b5-b193-a0ac004e3960
+2026-11-28 22:58:09.376 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0337 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:58:09.384 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0443 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:58:09.478 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0356 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:58:09.484 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:58:09.485 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1071 ms IP=::1 XFF= ClientActionId=76755165-dd01-442a-86ec-19f0d4741271 ClientRequestId=50f92334-9903-4368-aa98-ec0b8c68e229
+2026-11-28 22:58:09.489 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:58:09.490 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 55.9441 ms IP=::1 XFF= ClientActionId=f141acdf-528d-4b7d-bf5c-c38321a769d7 ClientRequestId=77bf29b8-a1b7-49b3-a286-4ab764fea027
+2026-11-28 22:58:58.379 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0321 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:58:58.407 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.1468 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:58:58.415 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:58:58.421 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:58:58.421 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 12.4136 ms IP=::1 XFF= ClientActionId=1e69b45d-6dcf-4147-8fbe-3d4cb2db1687 ClientRequestId=7519a0c3-221f-4161-936c-b0cf4d7d0eca
+2026-11-28 22:58:58.445 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0983 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:58:58.451 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1237 ms IP=::1 XFF= ClientActionId=949ce94c-1247-4851-8c9b-2ba2e24f61b4 ClientRequestId=61602929-4afe-4b3e-9bc5-7cf9d43075a3
+2026-11-28 22:59:07.717 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0383 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:59:07.774 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0748 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:59:07.822 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 22:59:07.823 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 22:59:07.824 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 13.8912 ms IP=::1 XFF= ClientActionId=4ae24f0d-8737-4b26-9e01-301829176e37 ClientRequestId=1fe80078-053a-44ed-a31a-ce03c6f0af2e
+2026-11-28 22:59:07.829 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0327 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 22:59:07.836 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1886 ms IP=::1 XFF= ClientActionId=7c4f67e6-c55e-4bec-95f8-79766b77ae3c ClientRequestId=655dc40b-492d-4ce5-8a7d-396e57a3fc70
+2026-11-28 23:00:19.854 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0550 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:19.883 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0409 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:19.892 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:00:19.894 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:00:19.896 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 9.5138 ms IP=::1 XFF= ClientActionId=ab611965-bd0f-4db7-b8c4-066f2fcf2463 ClientRequestId=9a7cf590-fd6f-4baa-b00a-ff9e191655c1
+2026-11-28 23:00:19.914 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0551 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:19.918 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1461 ms IP=::1 XFF= ClientActionId=caced803-41c3-4aa8-89ae-2c4d505eefb1 ClientRequestId=e569363e-50e7-4bb4-ab4c-cdc5e0a40b31
+2026-11-28 23:00:42.198 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.1048 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:42.271 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0422 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:42.278 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:00:42.279 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:00:42.279 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.5681 ms IP=::1 XFF= ClientActionId=25c101b0-da25-43ef-9433-f632260dd837 ClientRequestId=c13d81d2-7630-452b-a7df-9d8713a10001
+2026-11-28 23:00:42.320 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0403 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:42.321 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1172 ms IP=::1 XFF= ClientActionId=06427b92-f5d9-42dc-aaa0-caf01f100187 ClientRequestId=008e33e5-5dd7-4c56-95c4-c8544d2bc518
+2026-11-28 23:00:56.494 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0424 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:56.531 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0475 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:56.537 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:00:56.538 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:00:56.538 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.9611 ms IP=::1 XFF= ClientActionId=84a6a1c7-0e0a-4dab-87ca-1acc28e277e8 ClientRequestId=647b1148-1c39-49dd-827a-a32a037dabb9
+2026-11-28 23:00:56.631 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0401 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:56.649 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.9617 ms IP=::1 XFF= ClientActionId=300b9189-ce04-4586-9190-cb1e05d11b67 ClientRequestId=6b4e73f8-aea7-4fb4-a284-21f705dd7b4a
+2026-11-28 23:00:57.979 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0500 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:00:58.014 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:00:58.015 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:00:58.015 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 8.5271 ms IP=::1 XFF= ClientActionId=e372b807-0621-4d8e-ad29-f24470a105af ClientRequestId=f432c337-2f60-4dd4-9181-de442defacb1
+2026-11-28 23:00:58.032 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1019 ms IP=::1 XFF= ClientActionId=33a390de-edfa-45df-83c5-14e656afada2 ClientRequestId=283c49db-edda-4050-9edd-0b9d507ffe58
+2026-11-28 23:02:28.398 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0453 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:02:28.420 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0461 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:02:28.434 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:02:28.435 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:02:28.435 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 11.5893 ms IP=::1 XFF= ClientActionId=236fd4e5-3f89-4b51-ba84-052e37405f7e ClientRequestId=63745bdc-ba0b-473e-a21e-9ef89995dc36
+2026-11-28 23:02:28.487 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0367 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:02:28.491 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1243 ms IP=::1 XFF= ClientActionId=d2e53e08-e904-4fda-8e4b-f5aca03b136a ClientRequestId=ec01d640-6f65-4478-8f43-e1222b89082f
+2026-11-28 23:02:38.990 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0411 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:02:39.022 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0569 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:02:39.029 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:02:39.032 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:02:39.033 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 5.9913 ms IP=::1 XFF= ClientActionId=b127b442-ed24-43fd-a0cb-588212111cfa ClientRequestId=1785fd44-9552-49f6-9dee-53cba179ad3f
+2026-11-28 23:02:39.081 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0762 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:02:39.088 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1719 ms IP=::1 XFF= ClientActionId=2f0dc0f3-e9b1-4308-b3dc-017a72052c6c ClientRequestId=82df3af5-a78b-418b-aaf3-d6da44b81216
+2026-11-28 23:05:47.155 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0564 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:05:47.186 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0481 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:05:47.193 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:05:47.195 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:05:47.196 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.8884 ms IP=::1 XFF= ClientActionId=50a7f135-7459-4140-bb4e-2eb09f96ca04 ClientRequestId=c2a06ef7-1b6e-4a13-82b6-6e72b07fcd93
+2026-11-28 23:05:47.221 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0325 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:05:47.223 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.0701 ms IP=::1 XFF= ClientActionId=d980ab8d-486c-4b13-8295-b2271f177931 ClientRequestId=3ba1d919-9a60-402f-b23f-c7937ea098aa
+2026-11-28 23:05:55.795 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.1065 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:05:55.824 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0545 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:05:55.833 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:05:55.835 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:05:55.835 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 8.6214 ms IP=::1 XFF= ClientActionId=da2de450-740a-4c70-b03b-fe5b0ef5a927 ClientRequestId=216082e8-a118-4668-9b7a-296c2a0021ea
+2026-11-28 23:05:55.868 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0391 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:05:55.869 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1229 ms IP=::1 XFF= ClientActionId=287d7424-fe30-42a4-ac93-999328babd95 ClientRequestId=e1b310a1-8e04-4bfa-b823-97953ff72277
+2026-11-28 23:06:02.270 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0383 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:06:02.272 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:06:02.273 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:06:02.273 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.4858 ms IP=::1 XFF= ClientActionId=0ec2681e-2862-467e-8c33-b77e95e5f536 ClientRequestId=6dad0d56-3313-4236-aa14-449357dced03
+2026-11-28 23:06:02.275 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.0494 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:06:02.276 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/csrf
+System.InvalidOperationException: The provided identity of type 'System.Security.Claims.ClaimsIdentity' is marked IsAuthenticated = true but does not have a value for Name. By default, the antiforgery system requires that all authenticated identities have a unique Name. If it is not possible to provide a unique Name for this identity, consider extending IAntiforgeryAdditionalDataProvider by overriding the DefaultAntiforgeryAdditionalDataProvider or a custom type that can provide some form of unique identifier for the current user.
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator.GenerateRequestToken(HttpContext httpContext, AntiforgeryToken cookieToken)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetTokensInternal(HttpContext httpContext)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetAndStoreTokens(HttpContext httpContext)
+   at RRMS.Infrastructure.Services.Csrf.CsrfService.IssueToken(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Services/Csrf/CsrfService.cs:line 24
+   at RRMS.Api.Controllers.V1.CsrfController.GetToken() in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/CsrfController.cs:line 27
+   at lambda_method17(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 23:06:02.278 +07:00 [ERR] HTTP GET /api/v1/csrf responded 500 in 1.6281 ms IP=::1 XFF= ClientActionId=0ec2681e-2862-467e-8c33-b77e95e5f536 ClientRequestId=8407f9a2-3e0d-488f-962e-d2325e107d1b
+2026-11-28 23:06:25.353 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0462 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:06:25.356 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:06:25.365 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:06:25.365 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 10.8717 ms IP=::1 XFF= ClientActionId=0ec2681e-2862-467e-8c33-b77e95e5f536 ClientRequestId=30c34ce0-9e7b-45f8-87de-1dd6c6660042
+2026-11-28 23:06:25.370 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.2923 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:06:25.377 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/csrf
+System.InvalidOperationException: The provided identity of type 'System.Security.Claims.ClaimsIdentity' is marked IsAuthenticated = true but does not have a value for Name. By default, the antiforgery system requires that all authenticated identities have a unique Name. If it is not possible to provide a unique Name for this identity, consider extending IAntiforgeryAdditionalDataProvider by overriding the DefaultAntiforgeryAdditionalDataProvider or a custom type that can provide some form of unique identifier for the current user.
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator.GenerateRequestToken(HttpContext httpContext, AntiforgeryToken cookieToken)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetTokensInternal(HttpContext httpContext)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetAndStoreTokens(HttpContext httpContext)
+   at RRMS.Infrastructure.Services.Csrf.CsrfService.IssueToken(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Services/Csrf/CsrfService.cs:line 24
+   at RRMS.Api.Controllers.V1.CsrfController.GetToken() in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/CsrfController.cs:line 27
+   at lambda_method17(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 23:06:25.380 +07:00 [ERR] HTTP GET /api/v1/csrf responded 500 in 4.3003 ms IP=::1 XFF= ClientActionId=0ec2681e-2862-467e-8c33-b77e95e5f536 ClientRequestId=5a6c5afb-0ad8-4599-8d0f-8f4fe778b5f5
+2026-11-28 23:07:22.781 +07:00 [INF] Application is shutting down...
+2026-11-28 23:07:40.301 +07:00 [INF] Executed DbCommand (29ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:07:40.301 +07:00 [INF] Executed DbCommand (30ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:07:40.343 +07:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:07:40.353 +07:00 [INF] Executed DbCommand (8ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:07:40.353 +07:00 [INF] Executed DbCommand (9ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:07:40.669 +07:00 [INF] Now listening on: http://localhost:5000
+2026-11-28 23:07:40.671 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-28 23:07:40.674 +07:00 [INF] Hosting environment: Development
+2026-11-28 23:07:40.674 +07:00 [INF] Content root path: /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api
+2026-11-28 23:08:18.659 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 92.5998 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:08:18.661 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 81.2363 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:08:18.722 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.5889 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:08:18.799 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 48.3053 ms IP=::1 XFF= ClientActionId=a2a5f0be-52ca-4bcf-9dd7-3c5bd16c31f7 ClientRequestId=49b04f60-9929-4ce9-85a8-5041bcd5387a
+2026-11-28 23:08:18.990 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:08:19.062 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:08:19.083 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 383.2790 ms IP=::1 XFF= ClientActionId=b7b7546c-3cd7-45ca-95d1-d5230b7b49a9 ClientRequestId=4919489e-45e4-4cc9-8692-94ba32ea6df5
+2026-11-28 23:08:23.774 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.2463 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:08:23.789 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:08:23.791 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:08:23.803 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 24.8601 ms IP=::1 XFF= ClientActionId=836771c9-8e2f-4887-9bc5-41134098de94 ClientRequestId=b7d91ce2-7b7b-4afb-b405-7c1a812125da
+2026-11-28 23:08:23.811 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.1401 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:08:23.826 +07:00 [ERR] Unhandled exception while processing [GET] /api/v1/csrf
+System.InvalidOperationException: The provided identity of type 'System.Security.Claims.ClaimsIdentity' is marked IsAuthenticated = true but does not have a value for Name. By default, the antiforgery system requires that all authenticated identities have a unique Name. If it is not possible to provide a unique Name for this identity, consider extending IAntiforgeryAdditionalDataProvider by overriding the DefaultAntiforgeryAdditionalDataProvider or a custom type that can provide some form of unique identifier for the current user.
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator.GenerateRequestToken(HttpContext httpContext, AntiforgeryToken cookieToken)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetTokensInternal(HttpContext httpContext)
+   at Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery.GetAndStoreTokens(HttpContext httpContext)
+   at RRMS.Infrastructure.Services.Csrf.CsrfService.IssueToken(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Infrastructure/Services/Csrf/CsrfService.cs:line 24
+   at RRMS.Api.Controllers.V1.CsrfController.GetToken() in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Controllers/V1/CsrfController.cs:line 27
+   at lambda_method11(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at RRMS.Api.Middlewares.GlobalExceptionHandlerMiddleware.InvokeAsync(HttpContext context) in /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api/Middlewares/GlobalExceptionHandlerMiddleware.cs:line 29
+2026-11-28 23:08:23.841 +07:00 [ERR] HTTP GET /api/v1/csrf responded 500 in 27.2474 ms IP=::1 XFF= ClientActionId=836771c9-8e2f-4887-9bc5-41134098de94 ClientRequestId=abf2628f-d4e8-463a-845d-c50f4caca76b
+2026-11-28 23:10:01.074 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.2535 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:10:01.106 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.1112 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:10:01.129 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:10:01.131 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:10:01.133 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 21.6392 ms IP=::1 XFF= ClientActionId=f4090ea7-e8cc-4683-8aa4-9ce9294907b8 ClientRequestId=0e5b92ad-b4e8-4194-a54b-f98f05ea1db2
+2026-11-28 23:10:01.174 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.1178 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:10:01.176 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.2928 ms IP=::1 XFF= ClientActionId=c4ab3d24-d4c3-4a95-9e2b-8a054b5d6c00 ClientRequestId=a450163a-c77d-46aa-9b0e-4f295d9bc325
+2026-11-28 23:10:13.422 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.1078 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:10:13.479 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.1066 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:10:13.490 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:10:13.495 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:10:13.499 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 15.0295 ms IP=::1 XFF= ClientActionId=743ae438-bad8-4dfd-b828-80af24ff56a0 ClientRequestId=9d2027d6-c689-4a6d-b11f-887f0cf3f036
+2026-11-28 23:10:13.507 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0850 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:10:13.518 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.3537 ms IP=::1 XFF= ClientActionId=868ed34b-98b8-42d8-ba36-378dce33de8c ClientRequestId=0dbb6d5b-ac73-4011-91a3-a06ea83a83da
+2026-11-28 23:13:38.544 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.1047 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:13:38.586 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0782 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:13:38.606 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:13:38.607 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:13:38.607 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 6.7218 ms IP=::1 XFF= ClientActionId=b1d3dcc4-3f1e-4179-8a22-a55f96fdf9d2 ClientRequestId=749f34e6-35da-4ffe-9b37-e463386f7304
+2026-11-28 23:13:38.644 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0853 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:13:38.647 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.2734 ms IP=::1 XFF= ClientActionId=cf325b29-f721-48e4-9f6e-3514ec816d62 ClientRequestId=41f78b29-ae39-4663-a843-039238f14ed5
+2026-11-28 23:14:27.130 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0893 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:14:27.159 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.2482 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:14:27.188 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:14:27.195 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:14:27.196 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 29.3268 ms IP=::1 XFF= ClientActionId=57a8ed9f-972a-462e-9a95-c80f3bf5022d ClientRequestId=b793d597-b06c-47ef-9b87-96a897d493de
+2026-11-28 23:14:27.198 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0671 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:14:27.214 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1995 ms IP=::1 XFF= ClientActionId=1acfd121-8713-4733-b1f9-e55e028b7f7c ClientRequestId=2b46dd21-18bb-4ca6-8c84-89e7275e7506
+2026-11-28 23:14:39.751 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0977 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:14:39.780 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0837 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:14:39.786 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:14:39.787 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:14:39.788 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.9009 ms IP=::1 XFF= ClientActionId=f880ceae-d07c-4139-972e-ad38fd99081e ClientRequestId=532cd17f-2469-429f-bf32-e2c6a535ae31
+2026-11-28 23:14:39.851 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.1106 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:14:39.855 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1946 ms IP=::1 XFF= ClientActionId=c02d46a9-0858-4d30-aba1-228abfadbd0b ClientRequestId=a1b40dc8-bb1a-4a24-830a-6b59f7d6c22d
+2026-11-28 23:15:02.020 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0963 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:15:02.055 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0796 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:15:02.064 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:15:02.064 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:15:02.065 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 5.1451 ms IP=::1 XFF= ClientActionId=38bdfa88-9afb-498e-8237-43e1c02a295b ClientRequestId=c6b0d78b-37dc-458d-a729-a2f123528afc
+2026-11-28 23:15:02.089 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0656 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:15:02.105 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1871 ms IP=::1 XFF= ClientActionId=bea863ed-0bf6-4344-90f7-3e6a9635cc42 ClientRequestId=00947959-5ad3-4485-8754-6074566476b3
+2026-11-28 23:15:14.916 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.1617 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:15:14.960 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.2096 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:15:14.973 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:15:14.975 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:15:14.976 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 5.8124 ms IP=::1 XFF= ClientActionId=01bdaa26-be18-462b-a3e5-54cf00aa2dba ClientRequestId=533dda42-421c-4558-8129-16f2065a90fd
+2026-11-28 23:15:15.039 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0533 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:15:15.047 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 0.1859 ms IP=::1 XFF= ClientActionId=ed0a56e0-2bb4-4130-9b59-5f5048e71c9f ClientRequestId=b31c3aa9-d3a3-4922-a799-f69dd891dd55
+2026-11-28 23:15:16.695 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:15:16.697 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:15:16.698 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 4.2102 ms IP=::1 XFF= ClientActionId=5a62f68a-ac0d-4ad3-90fc-1c47ffd5c973 ClientRequestId=9150377d-5580-4b71-921c-090092c929bf
+2026-11-28 23:26:53.186 +07:00 [INF] Application is shutting down...
+2026-11-28 23:27:06.208 +07:00 [INF] Executed DbCommand (81ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:27:06.210 +07:00 [INF] Executed DbCommand (79ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:27:06.250 +07:00 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:27:06.256 +07:00 [INF] Executed DbCommand (7ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:27:06.257 +07:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-11-28 23:27:06.656 +07:00 [INF] Now listening on: http://localhost:5000
+2026-11-28 23:27:06.658 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-28 23:27:06.659 +07:00 [INF] Hosting environment: Development
+2026-11-28 23:27:06.659 +07:00 [INF] Content root path: /home/nhan/Workspace/room-rental-system/webapi/RRMS.Api
+2026-11-28 23:28:46.675 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 95.9157 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:28:46.671 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 93.7801 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:28:46.709 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 3.1405 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:28:46.851 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:28:46.854 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:28:46.910 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 185.5915 ms IP=::1 XFF= ClientActionId=084e5e03-36f7-41be-8d01-b632bbfc419b ClientRequestId=8a6362bb-316f-4654-ba66-d46fe48319d0
+2026-11-28 23:28:47.028 +07:00 [INF] [UserQueryService]: Current user cache missed.
+2026-11-28 23:28:48.028 +07:00 [INF] Executed DbCommand (78ms) [Parameters=[@__userId_0='?' (DbType = Guid), @__ToLower_1='?' (Size = 64)], CommandType='"Text"', CommandTimeout='60']
+SELECT `u`.`id`, `u`.`user_name`, `u`.`email`, `r`.`display_name`, `u1`.`id` IS NULL, `u1`.`national_id_number`, `u1`.`first_name`, `u1`.`last_name`, `u1`.`birth_date`, `u1`.`sex`, `u1`.`address_updated_at`
+FROM `users` AS `u`
+LEFT JOIN (
+    SELECT `u0`.`id`, `u0`.`address_updated_at`, `u0`.`birth_date`, `u0`.`first_name`, `u0`.`last_name`, `u0`.`national_id_number`, `u0`.`sex`, `u0`.`user_id`
+    FROM `user_profiles` AS `u0`
+    WHERE NOT (`u0`.`is_deleted`)
+) AS `u1` ON `u`.`id` = `u1`.`user_id`
+LEFT JOIN (
+    SELECT `u2`.`role_id`, `u2`.`user_id`
+    FROM `user_roles` AS `u2`
+    WHERE NOT (`u2`.`is_deleted`)
+) AS `u3` ON `u`.`id` = `u3`.`user_id`
+LEFT JOIN `roles` AS `r` ON `u3`.`role_id` = `r`.`id`
+WHERE NOT (`u`.`is_deleted`) AND ((`u`.`id` = @__userId_0) AND (LOWER(`r`.`code`) = @__ToLower_1))
+LIMIT 1
+2026-11-28 23:28:48.140 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1439.6655 ms IP=::1 XFF= ClientActionId=29835159-64be-40f7-8386-88787a08851a ClientRequestId=e230f5f9-8d63-4ff3-ab6b-71d5b2e39b99
+2026-11-28 23:28:59.452 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.3928 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:28:59.476 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.5144 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:28:59.492 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:28:59.507 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:28:59.509 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 28.5419 ms IP=::1 XFF= ClientActionId=457eb88a-1bf9-4789-bd79-c30557abb5d6 ClientRequestId=2e4b6350-fe2c-49e2-92c4-c584d5f41596
+2026-11-28 23:28:59.587 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.1012 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:28:59.595 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:28:59.596 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 2.5405 ms IP=::1 XFF= ClientActionId=114c9795-0feb-48ac-ab6f-3a63b39502de ClientRequestId=f853d73a-9b93-41bd-a35b-ab10d9fdf4d4
+2026-11-28 23:29:03.261 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:29:03.265 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:29:03.266 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 7.5888 ms IP=::1 XFF= ClientActionId=c4cc6e2d-ebfc-4495-b416-97b685a379b7 ClientRequestId=17aaebfc-92a9-49a2-bb77-adbb867dae59
+2026-11-28 23:29:03.273 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.1633 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:29:03.278 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:29:03.296 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 19.7567 ms IP=::1 XFF= ClientActionId=c4cc6e2d-ebfc-4495-b416-97b685a379b7 ClientRequestId=0d60121f-2782-44e7-8fb9-db6e80a9da3b
+2026-11-28 23:29:03.309 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:29:03.311 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:29:03.312 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 4.5617 ms IP=::1 XFF= ClientActionId=c4cc6e2d-ebfc-4495-b416-97b685a379b7 ClientRequestId=f95ab12b-b808-4419-a86b-5c6ebea7f4a9
+2026-11-28 23:29:03.319 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:29:03.323 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 4.8705 ms IP=::1 XFF= ClientActionId=c4cc6e2d-ebfc-4495-b416-97b685a379b7 ClientRequestId=321588e0-d780-44c7-a0c0-9c4c2feb866c
+2026-11-28 23:29:11.457 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0801 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:29:11.465 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:29:11.467 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:29:11.468 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 7.7440 ms IP=::1 XFF= ClientActionId=23df609b-60be-469c-b960-83e78d4cfbc7 ClientRequestId=6999f02c-35eb-4993-be89-5b3ca48f7cbb
+2026-11-28 23:31:24.626 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 0.0848 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:31:24.669 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0803 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:31:24.675 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:31:24.677 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:31:24.678 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 7.4028 ms IP=::1 XFF= ClientActionId=61046c02-47ae-46d1-8fcd-337b546686ea ClientRequestId=68054ea9-2798-4e18-995b-91ab98928d79
+2026-11-28 23:31:24.683 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0860 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:31:24.695 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:31:24.698 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 5.5075 ms IP=::1 XFF= ClientActionId=ee1b2458-a5be-4d8b-b672-a814a257688f ClientRequestId=3fb8ec7e-2480-4286-b735-1bac28e7c240
+2026-11-28 23:37:00.961 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.1120 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:37:00.964 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:00.965 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:37:00.966 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.7393 ms IP=::1 XFF= ClientActionId=cd295a64-f3df-45ee-be7c-0fdf7c655c4f ClientRequestId=9195aec8-e543-4d79-baa3-6a561692badd
+2026-11-28 23:37:00.969 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.0743 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:37:00.972 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:00.973 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 1.9100 ms IP=::1 XFF= ClientActionId=cd295a64-f3df-45ee-be7c-0fdf7c655c4f ClientRequestId=436944d6-c5e3-4db5-a1a8-9554ba414ad7
+2026-11-28 23:37:00.976 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:00.977 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:37:00.977 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.8939 ms IP=::1 XFF= ClientActionId=cd295a64-f3df-45ee-be7c-0fdf7c655c4f ClientRequestId=0cd5f2ad-66e3-44e1-b809-63c856cee94a
+2026-11-28 23:37:00.981 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:00.981 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 1.2828 ms IP=::1 XFF= ClientActionId=cd295a64-f3df-45ee-be7c-0fdf7c655c4f ClientRequestId=7af3e2f3-2505-404b-9f3a-717a8bf57f2e
+2026-11-28 23:37:00.985 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:00.986 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:37:00.986 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.8324 ms IP=::1 XFF= ClientActionId=cd295a64-f3df-45ee-be7c-0fdf7c655c4f ClientRequestId=b80283af-3ed0-4ff4-994c-a0275f73b7e4
+2026-11-28 23:37:00.989 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:00.990 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 1.0973 ms IP=::1 XFF= ClientActionId=cd295a64-f3df-45ee-be7c-0fdf7c655c4f ClientRequestId=cf5a9861-3034-4a7e-a8a7-bdbb09eebc42
+2026-11-28 23:37:01.067 +07:00 [INF] HTTP OPTIONS /api/v1/users/all responded 204 in 0.0672 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:37:01.070 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:01.070 +07:00 [INF] HTTP POST /api/v1/users/all responded 404 in 1.4302 ms IP=::1 XFF= ClientActionId=6b6e45db-44a5-4730-b373-ca3cea9e003e ClientRequestId=815ab894-0cbc-4ef0-83da-033161152cb3
+2026-11-28 23:37:09.121 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0886 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:37:09.124 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:09.125 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:37:09.126 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.9144 ms IP=::1 XFF= ClientActionId=082325f7-0896-4808-b19b-e53bafaecede ClientRequestId=afae0a1f-4917-49d9-8b7f-8fbccae5ab5f
+2026-11-28 23:37:09.129 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.0808 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:37:09.131 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:37:09.131 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 1.2681 ms IP=::1 XFF= ClientActionId=082325f7-0896-4808-b19b-e53bafaecede ClientRequestId=0078b4ce-8cfb-4026-a930-27e0902b986f
+2026-11-28 23:56:53.727 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 1.3811 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:56:53.752 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.2532 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:56:53.756 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:56:53.757 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:56:53.758 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.9813 ms IP=::1 XFF= ClientActionId=d283f697-22a7-4c9a-a9de-4b88019589f0 ClientRequestId=f0f873d6-01d6-4681-8f93-3828bb89556c
+2026-11-28 23:56:53.775 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.0568 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:56:53.777 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:56:53.778 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 1.4992 ms IP=::1 XFF= ClientActionId=2ac1bdbb-7e25-4cbb-9ff6-9e935f5017c3 ClientRequestId=b5f9f579-6169-45cd-97fe-1e66dbcc18a8
+2026-11-28 23:58:01.850 +07:00 [INF] HTTP OPTIONS /api/v1/hubs/notifications/negotiate responded 204 in 2.7318 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:58:01.922 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0775 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:58:01.936 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:01.941 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:58:01.944 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 12.4687 ms IP=::1 XFF= ClientActionId=ef1fa531-14ec-49e8-950a-ce8c01d4ebda ClientRequestId=102177e7-9818-4f70-a511-0f9ed60c2750
+2026-11-28 23:58:01.950 +07:00 [INF] HTTP OPTIONS /api/v1/notifications/latest responded 204 in 0.1229 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:58:01.968 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:01.969 +07:00 [INF] HTTP POST /api/v1/notifications/latest responded 404 in 5.6759 ms IP=::1 XFF= ClientActionId=1caa70e1-14b9-4b3f-b867-95aeb15ffecf ClientRequestId=2eeddda7-4709-4867-a046-53d5920b5946
+2026-11-28 23:58:05.346 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:05.349 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:58:05.350 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 5.6880 ms IP=::1 XFF= ClientActionId=6e134182-6f77-4b6c-a298-36be0db78e85 ClientRequestId=7224d607-de1a-4223-bc18-7d2f77a71d62
+2026-11-28 23:58:05.357 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.0578 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:58:05.362 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:05.364 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 5.7739 ms IP=::1 XFF= ClientActionId=6e134182-6f77-4b6c-a298-36be0db78e85 ClientRequestId=929bee5c-c16d-4986-bccd-f4d724d9fa28
+2026-11-28 23:58:05.375 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:05.376 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:58:05.378 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 4.8290 ms IP=::1 XFF= ClientActionId=6e134182-6f77-4b6c-a298-36be0db78e85 ClientRequestId=85da75c4-b70f-408b-b987-53ed0d8e3b26
+2026-11-28 23:58:05.388 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:05.389 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 3.3540 ms IP=::1 XFF= ClientActionId=6e134182-6f77-4b6c-a298-36be0db78e85 ClientRequestId=fb8e189f-10c0-4456-8583-8a71028003f3
+2026-11-28 23:58:13.519 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0688 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:58:13.522 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:13.523 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:58:13.524 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 2.3760 ms IP=::1 XFF= ClientActionId=6e134182-6f77-4b6c-a298-36be0db78e85 ClientRequestId=f62d3899-5f83-40a6-b954-69742ea100ce
+2026-11-28 23:58:13.528 +07:00 [INF] HTTP OPTIONS /api/v1/csrf responded 204 in 0.0529 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:58:13.530 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:13.531 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 1.7651 ms IP=::1 XFF= ClientActionId=6e134182-6f77-4b6c-a298-36be0db78e85 ClientRequestId=cd4df52d-eb99-413d-a74b-b99fd9b510d0
+2026-11-28 23:58:13.534 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:13.535 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:58:13.535 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 1.7546 ms IP=::1 XFF= ClientActionId=6e134182-6f77-4b6c-a298-36be0db78e85 ClientRequestId=e86babac-da53-4a90-82a5-bf8ea636db12
+2026-11-28 23:58:13.539 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:13.540 +07:00 [INF] HTTP GET /api/v1/csrf responded 204 in 1.6093 ms IP=::1 XFF= ClientActionId=6e134182-6f77-4b6c-a298-36be0db78e85 ClientRequestId=4a8eb3ab-beeb-4b25-8e68-dd859fd9907e
+2026-11-28 23:58:13.618 +07:00 [INF] HTTP OPTIONS /api/v1/users/all responded 204 in 0.0508 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:58:13.625 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:13.626 +07:00 [INF] HTTP POST /api/v1/users/all responded 404 in 1.6620 ms IP=::1 XFF= ClientActionId=2d6325de-f018-4048-8674-1dff91283e2e ClientRequestId=bd8c1145-e631-4f0f-858d-052239bf3753
+2026-11-28 23:58:21.247 +07:00 [INF] HTTP OPTIONS /api/v1/users/me responded 204 in 0.0562 ms IP=::1 XFF= ClientActionId=null ClientRequestId=null
+2026-11-28 23:58:21.250 +07:00 [INF] [CurrentUserContext]: Local bypass user cache hit.
+2026-11-28 23:58:21.251 +07:00 [INF] [UserQueryService]: Current user cache hit.
+2026-11-28 23:58:21.252 +07:00 [INF] HTTP GET /api/v1/users/me responded 200 in 3.5138 ms IP=::1 XFF= ClientActionId=b9919ace-0492-4959-86ac-b6994cb3c93f ClientRequestId=227643d1-c2a1-4e22-ad9d-6611c237d4f5

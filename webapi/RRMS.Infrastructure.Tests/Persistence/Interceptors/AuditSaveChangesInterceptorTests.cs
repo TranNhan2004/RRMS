@@ -1,4 +1,10 @@
 using AwesomeAssertions;
+using Moq;
+using RRMS.Application.Interfaces.Contexts;
+using RRMS.Application.Interfaces.Services.Audit;
+using RRMS.Domain.Enums.Common;
+using RRMS.Domain.Enums.Users;
+using RRMS.Infrastructure.Persistence;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RRMS.Domain.Entities;
@@ -14,7 +20,7 @@ public class AuditSaveChangesInterceptorTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AuditTestContext>()
-            .UseMySql("Server=localhost;Database=tests;User=test;Password=test", new MySqlServerVersion(new Version(8, 0, 36)))
+            .UseNpgsql("Host=localhost;Database=tests;Username=test;Password=test")
             .Options;
         using var context = new AuditTestContext(options);
         var credential = new AuditTestEntity
@@ -34,6 +40,140 @@ public class AuditSaveChangesInterceptorTests
         json.Should().NotContain("PasswordHash").And.NotContain("secret");
         using var document = JsonDocument.Parse(json!);
         document.RootElement.GetProperty("Name").GetString().Should().Be("visible");
+    }
+
+    [Fact]
+    public async Task SavingChangesAsync_ShouldRecordDelete_WhenDeletedAtChangesFromNull()
+    {
+        // Arrange
+        var queue = new Mock<IAuditLogBackgroundQueue>();
+        IReadOnlyCollection<AuditLog>? logs = null;
+        queue.Setup(x => x.Enqueue(It.IsAny<IReadOnlyCollection<AuditLog>>()))
+            .Callback<IReadOnlyCollection<AuditLog>>(value => logs = value);
+        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), queue.Object);
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(interceptor)
+            .Options;
+        await using var context = new AppDbContext(options);
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "user@example.com",
+            Status = UserStatus.Active
+        };
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        user.DeletedAt = DateTimeOffset.UtcNow;
+        var actorId = Guid.NewGuid();
+
+        // Act
+        await context.SaveChangesAsync(actorId.ToString());
+        context.ChangeTracker.Clear();
+        var savedUser = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync();
+
+        // Assert
+        savedUser.Should().NotBeNull();
+        savedUser!.DeletedById.Should().Be(actorId);
+        logs.Should().ContainSingle();
+        var log = logs!.Single();
+        log.Action.Should().Be(AuditAction.Delete);
+        log.OldValues.Should().Contain("user@example.com");
+        log.NewValues.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task SavingChangesAsync_ShouldRecordUpdate_WhenAlreadyDeletedEntityChanges()
+    {
+        // Arrange
+        var queue = new Mock<IAuditLogBackgroundQueue>();
+        IReadOnlyCollection<AuditLog>? logs = null;
+        queue.Setup(x => x.Enqueue(It.IsAny<IReadOnlyCollection<AuditLog>>()))
+            .Callback<IReadOnlyCollection<AuditLog>>(value => logs = value);
+        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), queue.Object);
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(interceptor)
+            .Options;
+        await using var context = new AppDbContext(options);
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "old@example.com",
+            DeletedAt = DateTimeOffset.UtcNow
+        };
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        user.Email = "new@example.com";
+
+        // Act
+        await context.SaveChangesAsync(Guid.NewGuid().ToString());
+
+        // Assert
+        logs.Should().ContainSingle();
+        logs!.Single().Action.Should().Be(AuditAction.Update);
+        logs.Single().NewValues.Should().Contain("new@example.com");
+    }
+
+    [Fact]
+    public async Task SavingChangesAsync_ShouldClearDeletedById_WhenEntityIsRestored()
+    {
+        // Arrange
+        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IAuditLogBackgroundQueue>());
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(interceptor)
+            .Options;
+        await using var context = new AppDbContext(options);
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "user@example.com",
+            DeletedAt = DateTimeOffset.UtcNow,
+            DeletedById = Guid.NewGuid()
+        };
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        user.DeletedAt = null;
+
+        // Act
+        await context.SaveChangesAsync("system");
+        context.ChangeTracker.Clear();
+        var savedUser = await context.Users.FirstOrDefaultAsync();
+
+        // Assert
+        savedUser.Should().NotBeNull();
+        savedUser!.DeletedById.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task SavingChangesAsync_ShouldLeaveDeletedByIdNull_WhenActorIsNotAUserId()
+    {
+        // Arrange
+        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IAuditLogBackgroundQueue>());
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(interceptor)
+            .Options;
+        await using var context = new AppDbContext(options);
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "user@example.com",
+            Status = UserStatus.Active
+        };
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        user.DeletedAt = DateTimeOffset.UtcNow;
+
+        // Act
+        await context.SaveChangesAsync("system");
+        context.ChangeTracker.Clear();
+        var savedUser = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync();
+
+        // Assert
+        savedUser.Should().NotBeNull();
+        savedUser!.DeletedById.Should().BeNull();
     }
 
     private sealed class AuditTestContext : DbContext

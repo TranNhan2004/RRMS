@@ -6,7 +6,6 @@ using RRMS.Application.Interfaces.Contexts;
 using RRMS.Application.Models.Users;
 using RRMS.Domain.Exceptions;
 using RRMS.Domain.Constants.Authentication;
-using RRMS.Application.Interfaces.Services.Users;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Domain.Constants.CacheKeys;
@@ -45,13 +44,13 @@ public class CurrentUserContext : ICurrentUserContext
     private LocalBypassUserResponseModel? FindLocalUser()
     {
         var email = _configuration["LocalBypass:Email"];
-        var roleName = _configuration["LocalBypass:RoleName"];
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(roleName))
+        var activeRoleCode = _configuration["LocalBypass:ActiveRoleCode"];
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(activeRoleCode))
         {
             return null;
         }
 
-        var key = UserCacheKeys.LocalBypassUserKey(email, roleName);
+        var key = UserCacheKeys.LocalBypassUserKey(email, activeRoleCode);
         var cached = _cacheService.GetAsync<LocalBypassUserResponseModel>(key).GetAwaiter().GetResult();
         if (cached is not null)
         {
@@ -60,7 +59,7 @@ public class CurrentUserContext : ICurrentUserContext
         }
 
         _logger.Information("[CurrentUserContext]: Local bypass user cache missed.");
-        var user = _userRepository.FindLocalBypassUserAsync(email, roleName).GetAwaiter().GetResult();
+        var user = _userRepository.FindLocalBypassUserAsync(email, activeRoleCode).GetAwaiter().GetResult();
 
         if (user is not null)
         {

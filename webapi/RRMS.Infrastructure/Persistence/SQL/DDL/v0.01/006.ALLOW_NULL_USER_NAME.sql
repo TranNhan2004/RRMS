@@ -1,2 +1,2 @@
-ALTER TABLE `users`
-    MODIFY COLUMN `user_name` VARCHAR(64) NULL;
+ALTER TABLE users
+    ALTER COLUMN user_name DROP NOT NULL;

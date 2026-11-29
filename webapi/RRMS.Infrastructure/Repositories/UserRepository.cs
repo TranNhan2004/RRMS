@@ -36,6 +36,7 @@ public class UserRepository : GenericRepository<User>, IUserRepository
                         Id = user.Id,
                         UserName = user.UserName,
                         Email = user.Email,
+                        ActiveRoleCode = role.Code,
                         ActiveRoleName = role.DisplayName,
                         Profile = profile == null ? null : new GetCurrentUserProfileResponseModel
                         {
@@ -53,7 +54,7 @@ public class UserRepository : GenericRepository<User>, IUserRepository
 
     public async Task<LocalBypassUserResponseModel?> FindLocalBypassUserAsync(
         string email,
-        string activeRoleName,
+        string activeRoleCode,
         CancellationToken cancellationToken = default)
     {
         var normalizedEmail = email.Trim().ToLowerInvariant();
@@ -66,13 +67,12 @@ public class UserRepository : GenericRepository<User>, IUserRepository
                         user.Id,
                         user.UserName,
                         user.Email,
-                        RoleCode = role.Code,
-                        RoleName = role.DisplayName
+                        RoleCode = role.Code
                     };
 
         var rows = await query.AsNoTracking().ToListAsync(cancellationToken);
         var activeRole = rows.FirstOrDefault(row =>
-            string.Equals(row.RoleName, activeRoleName.Trim(), StringComparison.OrdinalIgnoreCase));
+            string.Equals(row.RoleCode, activeRoleCode.Trim(), StringComparison.OrdinalIgnoreCase));
 
         if (activeRole is null)
         {

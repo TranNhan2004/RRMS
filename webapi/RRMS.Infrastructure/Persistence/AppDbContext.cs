@@ -117,7 +117,7 @@ public class AppDbContext : DbContext, IUnitOfWork
 
             builder.Property(nameof(BaseEntity.Id))
                 .HasColumnName("id")
-                .HasColumnType("char(36)")
+                .HasColumnType("uuid")
                 .ValueGeneratedNever()
                 .IsRequired();
         }
@@ -136,12 +136,12 @@ public class AppDbContext : DbContext, IUnitOfWork
 
             builder.Property(nameof(AuditableEntity.CreatedAt))
                 .HasColumnName("created_at")
-                .HasColumnType("timestamp(6)")
+                .HasColumnType("timestamp with time zone")
                 .IsRequired();
 
             builder.Property(nameof(AuditableEntity.CreatedById))
                 .HasColumnName("created_by_id")
-                .HasColumnType("char(36)")
+                .HasColumnType("uuid")
                 .IsRequired(false);
 
             builder.HasOne(nameof(AuditableEntity.CreatedBy))
@@ -151,12 +151,12 @@ public class AppDbContext : DbContext, IUnitOfWork
 
             builder.Property(nameof(AuditableEntity.UpdatedAt))
                 .HasColumnName("updated_at")
-                .HasColumnType("timestamp(6)")
+                .HasColumnType("timestamp with time zone")
                 .IsRequired(false);
 
             builder.Property(nameof(AuditableEntity.UpdatedById))
                 .HasColumnName("updated_by_id")
-                .HasColumnType("char(36)")
+                .HasColumnType("uuid")
                 .IsRequired(false);
 
             builder.HasOne(nameof(AuditableEntity.UpdatedBy))
@@ -164,9 +164,20 @@ public class AppDbContext : DbContext, IUnitOfWork
                 .HasForeignKey(nameof(AuditableEntity.UpdatedById))
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Property(nameof(AuditableEntity.IsDeleted))
-                .HasColumnName("is_deleted")
-                .IsRequired();
+            builder.Property(nameof(AuditableEntity.DeletedAt))
+                .HasColumnName("deleted_at")
+                .HasColumnType("timestamp with time zone")
+                .IsRequired(false);
+
+            builder.Property(nameof(AuditableEntity.DeletedById))
+                .HasColumnName("deleted_by_id")
+                .HasColumnType("uuid")
+                .IsRequired(false);
+
+            builder.HasOne(nameof(AuditableEntity.DeletedBy))
+                .WithMany()
+                .HasForeignKey(nameof(AuditableEntity.DeletedById))
+                .OnDelete(DeleteBehavior.Restrict);
 
             ApplySoftDeleteFilter(modelBuilder, entityType.ClrType);
         }
@@ -175,8 +186,8 @@ public class AppDbContext : DbContext, IUnitOfWork
     private static void ApplySoftDeleteFilter(ModelBuilder modelBuilder, Type entityType)
     {
         var parameter = Expression.Parameter(entityType, "entity");
-        var isDeleted = Expression.Property(parameter, nameof(AuditableEntity.IsDeleted));
-        var condition = Expression.Not(isDeleted);
+        var deletedAt = Expression.Property(parameter, nameof(AuditableEntity.DeletedAt));
+        var condition = Expression.Equal(deletedAt, Expression.Constant(null, typeof(DateTimeOffset?)));
         var filter = Expression.Lambda(condition, parameter);
 
         modelBuilder.Entity(entityType)

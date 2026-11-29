@@ -1,26 +1,30 @@
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: room-rental-mysql-dev
+  postgres:
+    image: postgres:18-alpine
+    container_name: room-rental-postgres-dev
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      TZ: ${MYSQL_TIMEZONE}
+      POSTGRES_USER: ${POSTGRES_DEFAULT_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_DEFAULT_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DEFAULT_DB}
+
+      RRMS_DB_USER: ${RRMS_DB_USER}
+      RRMS_DB_PASSWORD: ${RRMS_DB_PASSWORD}
+      RRMS_DB: ${RRMS_DB}
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
     ports:
-      - "3306:3306"
+      - "5432:5432"
     healthcheck:
       test:
-        - CMD-SHELL
-        - 'MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}" mysqladmin ping -h 127.0.0.1 -u root --silent'
+        [
+          "CMD-SHELL",
+          'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
     networks:
       - room-rental-network-dev
 
@@ -100,7 +104,7 @@ services:
       - room-rental-network-dev
 
 volumes:
-  mysql_data:
+  postgres_data:
   redis_data:
   rustfs_data:
   redis_insight_data:

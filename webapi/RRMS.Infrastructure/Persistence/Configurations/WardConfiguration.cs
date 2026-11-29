@@ -20,7 +20,7 @@ public class WardConfiguration : IEntityTypeConfiguration<Ward>
 
         builder.Property(x => x.ProvinceId)
             .HasColumnName("province_id")
-            .HasColumnType("char(36)");
+            .HasColumnType("uuid");
 
         builder.HasOne(x => x.Province)
             .WithMany()

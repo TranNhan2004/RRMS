@@ -12,11 +12,11 @@ public class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
 
         builder.Property(x => x.UserId)
             .HasColumnName("user_id")
-            .HasColumnType("char(36)");
+            .HasColumnType("uuid");
 
         builder.Property(x => x.RoleId)
             .HasColumnName("role_id")
-            .HasColumnType("char(36)");
+            .HasColumnType("uuid");
 
         builder.HasOne(x => x.User)
             .WithMany()

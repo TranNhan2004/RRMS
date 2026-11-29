@@ -13,7 +13,7 @@ namespace RRMS.Infrastructure.Tests.Persistence;
 public class AppDbContextTests
 {
     [Fact]
-    public void Model_ShouldMapEveryEntityIdAsChar36_WhenEntitiesInheritBaseEntity()
+    public void Model_ShouldMapEveryEntityIdAsUuid_WhenEntitiesInheritBaseEntity()
     {
         // Arrange
         using var context = CreateContext();
@@ -31,7 +31,7 @@ public class AppDbContextTests
             var id = entity.FindProperty(nameof(BaseEntity.Id));
             id.Should().NotBeNull();
             id!.GetColumnName().Should().Be("id");
-            id.GetColumnType().Should().Be("char(36)");
+            id.GetColumnType().Should().Be("uuid");
             id.ValueGenerated.Should().Be(ValueGenerated.Never);
         }
     }
@@ -52,8 +52,39 @@ public class AppDbContextTests
         auditable!.GetQueryFilter().Should().NotBeNull();
         baseOnly!.GetQueryFilter().Should().BeNull();
         auditLog!.GetQueryFilter().Should().BeNull();
-        context.Users.ToQueryString().Should().Contain("is_deleted");
+        context.Users.ToQueryString().Should().Contain("deleted_at");
         context.Users.IgnoreQueryFilters().ToQueryString().Should().NotContain("WHERE");
+    }
+
+    [Fact]
+    public async Task Query_ShouldExcludeDeletedEntities_WhenDeletedAtIsSet()
+    {
+        // Arrange
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using var context = new AppDbContext(options);
+        context.Users.AddRange(
+            new User
+            {
+                Id = Guid.NewGuid(),
+                Email = "active@example.com"
+            },
+            new User
+            {
+                Id = Guid.NewGuid(),
+                Email = "deleted@example.com",
+                DeletedAt = DateTimeOffset.UtcNow
+            });
+        await context.SaveChangesAsync();
+
+        // Act
+        var visible = await context.Users.ToListAsync();
+        var all = await context.Users.IgnoreQueryFilters().ToListAsync();
+
+        // Assert
+        visible.Should().ContainSingle(user => user.Email == "active@example.com");
+        all.Should().HaveCount(2);
     }
 
     [Fact]
@@ -67,10 +98,15 @@ public class AppDbContextTests
 
         // Assert
         entity.Should().NotBeNull();
-        entity!.FindProperty(nameof(AuditableEntity.CreatedAt))!.GetColumnType().Should().Be("timestamp(6)");
-        entity.FindProperty(nameof(AuditableEntity.CreatedById))!.GetColumnType().Should().Be("char(36)");
-        entity.GetForeignKeys().Where(key => key.Properties.Any(property => property.Name == nameof(AuditableEntity.CreatedById) || property.Name == nameof(AuditableEntity.UpdatedById)))
-            .Should().HaveCount(2).And.OnlyContain(key => key.DeleteBehavior == DeleteBehavior.Restrict);
+        entity!.FindProperty(nameof(AuditableEntity.CreatedAt))!.GetColumnType().Should().Be("timestamp with time zone");
+        entity.FindProperty(nameof(AuditableEntity.DeletedAt))!.GetColumnType().Should().Be("timestamp with time zone");
+        entity.FindProperty(nameof(AuditableEntity.DeletedAt))!.IsNullable.Should().BeTrue();
+        entity.FindProperty(nameof(AuditableEntity.DeletedById))!.GetColumnName().Should().Be("deleted_by_id");
+        entity.FindProperty(nameof(AuditableEntity.DeletedById))!.GetColumnType().Should().Be("uuid");
+        entity.FindProperty(nameof(AuditableEntity.DeletedById))!.IsNullable.Should().BeTrue();
+        entity.FindProperty(nameof(AuditableEntity.CreatedById))!.GetColumnType().Should().Be("uuid");
+        entity.GetForeignKeys().Where(key => key.Properties.Any(property => property.Name == nameof(AuditableEntity.CreatedById) || property.Name == nameof(AuditableEntity.UpdatedById) || property.Name == nameof(AuditableEntity.DeletedById)))
+            .Should().HaveCount(3).And.OnlyContain(key => key.DeleteBehavior == DeleteBehavior.Restrict);
     }
 
     [Fact]
@@ -115,7 +151,7 @@ public class AppDbContextTests
     private static AppDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseMySql("Server=localhost;Database=tests;User=test;Password=test", new MySqlServerVersion(new Version(8, 0, 36)))
+            .UseNpgsql("Host=localhost;Database=tests;Username=test;Password=test")
             .Options;
         return new AppDbContext(options);
     }

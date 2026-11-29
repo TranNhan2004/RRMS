@@ -134,20 +134,18 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         // Database
-        var dbConnectionString = configuration.GetConnectionString("MySql")
-            ?? throw new InvalidOperationException("Connection string of 'MySql' not found.");
+        var dbConnectionString = configuration.GetConnectionString("PostgreSQL")
+            ?? throw new InvalidOperationException("Connection string of 'PostgreSQL' not found.");
 
 
         services.AddSingleton<AuditSaveChangesInterceptor>();
-
-        var serverVersion = ServerVersion.AutoDetect(dbConnectionString);
 
         services.AddDbContext<AppDbContext>((sp, options) =>
         {
             var interceptor = sp.GetRequiredService<AuditSaveChangesInterceptor>();
 
             options
-                .UseMySql(dbConnectionString, new MySqlServerVersion(serverVersion))
+                .UseNpgsql(dbConnectionString)
                 .AddInterceptors(interceptor);
         });
 

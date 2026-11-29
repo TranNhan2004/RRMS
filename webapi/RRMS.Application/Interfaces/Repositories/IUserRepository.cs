@@ -14,6 +14,6 @@ public interface IUserRepository : IGenericRepository<User>
 
     Task<LocalBypassUserResponseModel?> FindLocalBypassUserAsync(
         string email,
-        string activeRoleName,
+        string activeRoleCode,
         CancellationToken cancellationToken = default);
 }

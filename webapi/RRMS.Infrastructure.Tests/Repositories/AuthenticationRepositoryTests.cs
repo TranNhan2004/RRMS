@@ -105,7 +105,7 @@ public class AuthenticationRepositoryTests
         {
             Id = Guid.NewGuid(),
             Email = "USER@example.org",
-            IsDeleted = true
+            DeletedAt = DateTimeOffset.UtcNow
         });
         await context.SaveChangesAsync();
         var repository = new UserRepository(new Mock<Serilog.ILogger>().Object, context);

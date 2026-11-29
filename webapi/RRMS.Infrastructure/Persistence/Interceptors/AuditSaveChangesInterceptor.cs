@@ -124,6 +124,14 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
                     case EntityState.Modified:
                         auditable.UpdatedAt = now;
                         auditable.UpdatedById = parsedActorId == Guid.Empty ? null : parsedActorId;
+                        if (IsSoftDelete(entry))
+                        {
+                            auditable.DeletedById = parsedActorId == Guid.Empty ? null : parsedActorId;
+                        }
+                        else if (entry.Property(nameof(AuditableEntity.DeletedAt)).IsModified && auditable.DeletedAt is null)
+                        {
+                            auditable.DeletedById = null;
+                        }
                         entry.Property(nameof(AuditableEntity.CreatedAt)).IsModified = false;
                         entry.Property(nameof(AuditableEntity.CreatedById)).IsModified = false;
                         break;
@@ -150,7 +158,7 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
         {
             EntityState.Added => AuditAction.Create,
             EntityState.Deleted => AuditAction.Delete,
-            EntityState.Modified when entry.Entity is AuditableEntity { IsDeleted: true } => AuditAction.Delete,
+            EntityState.Modified when IsSoftDelete(entry) => AuditAction.Delete,
             _ => AuditAction.Update
         };
 
@@ -176,6 +184,17 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
         };
     }
 
+    private static bool IsSoftDelete(EntityEntry<BaseEntity> entry)
+    {
+        if (entry.State is not EntityState.Modified || entry.Entity is not AuditableEntity)
+        {
+            return false;
+        }
+
+        var deletedAt = entry.Property(nameof(AuditableEntity.DeletedAt));
+        return deletedAt.IsModified && deletedAt.OriginalValue is null && deletedAt.CurrentValue is not null;
+    }
+
     internal static string? SerializeValues(EntityEntry<BaseEntity> entry, bool useOriginalValues)
     {
         var values = entry.Properties
@@ -185,7 +204,7 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
                 and not nameof(AuditableEntity.UpdatedAt)
                 and not nameof(AuditableEntity.UpdatedById))
             .Where(property => entry.State != EntityState.Modified
-                || entry.Entity is AuditableEntity { IsDeleted: true }
+                || IsSoftDelete(entry)
                 || property.IsModified)
             .ToDictionary(
                 property => property.Metadata.Name,
@@ -196,7 +215,7 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
             var originalContent = SerializeComplexProperty(complexProperty, useOriginalValues: true);
             var currentContent = SerializeComplexProperty(complexProperty, useOriginalValues: false);
             if (entry.State != EntityState.Modified
-                || entry.Entity is AuditableEntity { IsDeleted: true }
+                || IsSoftDelete(entry)
                 || !string.Equals(originalContent, currentContent, StringComparison.Ordinal))
             {
                 values[complexProperty.Metadata.Name] = DeserializeJsonElement(

@@ -25,7 +25,7 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 
         builder.Property(x => x.TransactionId)
             .HasColumnName("transaction_id")
-            .HasColumnType("char(36)");
+            .HasColumnType("uuid");
 
         builder.Property(x => x.ClientActionId)
             .HasColumnName("client_action_id")

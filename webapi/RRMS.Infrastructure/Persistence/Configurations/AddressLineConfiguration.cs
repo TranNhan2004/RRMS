@@ -16,7 +16,7 @@ public class AddressLineConfiguration : IEntityTypeConfiguration<AddressLine>
 
         builder.Property(x => x.WardId)
             .HasColumnName("ward_id")
-            .HasColumnType("char(36)");
+            .HasColumnType("uuid");
 
         builder.HasOne(x => x.Ward)
             .WithMany()

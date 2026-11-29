@@ -1,17 +1,15 @@
-import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
-import { clientCorrelationInterceptor } from './core/interceptors/client-correlation.interceptor';
-import { AuthenticationService } from './core/services/authentication.service';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
+import { apiBaseUrlInterceptor } from './core/interceptors/api-base-url-interceptor';
+import { csrfInterceptor } from './core/interceptors/csrf-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([clientCorrelationInterceptor])),
-    provideAppInitializer(() => firstValueFrom(inject(AuthenticationService).initialize())),
-    provideRouter(routes)
-  ]
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([apiBaseUrlInterceptor, csrfInterceptor])),
+  ],
 };

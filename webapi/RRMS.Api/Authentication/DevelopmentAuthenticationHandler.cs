@@ -2,6 +2,8 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
+using RRMS.Application.Interfaces.Contexts;
+using RRMS.Domain.Constants.Authentication;
 
 namespace RRMS.Api.Authentication;
 
@@ -26,7 +28,14 @@ public sealed class DevelopmentAuthenticationHandler : AuthenticationHandler<Aut
             return Task.FromResult(AuthenticateResult.Fail("Development authentication is unavailable."));
         }
 
-        var identity = new ClaimsIdentity(SchemeName);
+        var currentUserContext = Context.RequestServices.GetRequiredService<ICurrentUserContext>();
+        var userId = currentUserContext.GetRequiredUserId().ToString();
+        var identity = new ClaimsIdentity(
+        [
+            new Claim(ClaimTypes.Name, userId),
+            new Claim(ClaimTypes.NameIdentifier, userId),
+            new Claim(AuthenticationClaimTypes.Subject, userId)
+        ], SchemeName);
         var principal = new ClaimsPrincipal(identity);
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName)));
     }

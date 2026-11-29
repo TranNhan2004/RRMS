@@ -27,13 +27,8 @@ public static class CsrfExtensions
         services.AddScoped<CsrfService>();
         return services;
     }
-    public static IApplicationBuilder UseApplicationCsrf(this IApplicationBuilder app, IHostEnvironment environment)
+    public static IApplicationBuilder UseApplicationCsrf(this IApplicationBuilder app)
     {
-        if (!environment.IsDevelopment())
-        {
-            app.UseMiddleware<CsrfMiddleware>();
-        }
-
-        return app;
+        return app.UseMiddleware<CsrfMiddleware>();
     }
 }

@@ -120,7 +120,7 @@ app.UseCors(CorsPolicies.Default);
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
-app.UseApplicationCsrf(app.Environment);
+app.UseApplicationCsrf();
 
 app.MapControllers();
 

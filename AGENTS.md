@@ -27,6 +27,9 @@
 - For C#, name injected repository and service fields using their full role, such as `_userRepository` and `_userService`, rather than abbreviated names such as `_users`.
 - For C#, reuse the existing generic filtering, pagination, and sorting utilities when a feature needs them.
 - For C#, use LINQ query syntax for joins; do not use method syntax for joins.
+- For C#, apply `AsNoTracking()` only when executing a read-only query with `ToListAsync()` or `FirstOrDefaultAsync()`, immediately before the execution method. Keep tracking enabled when the entity must be updated.
+- For C#, materialize query results using `ToListAsync()` or `FirstOrDefaultAsync()`; do not use `SingleOrDefaultAsync()`.
+- For C#, use `is null` and `is not null` for in-memory null checks. In LINQ expressions translated to SQL, use `== null` and `!= null` when needed for translation.
 - For C#, use conventional constructors and constructor-based dependency injection. Do not use primary constructors.
 - Keep database transactions short and use concurrency controls when needed.
 
@@ -87,6 +90,7 @@
 
 - Prioritize using `team-platform/ui` common components before implementing new components.
 - Reuse common SCSS variables from `team-platform/ui` for application-specific styling.
+- Prefix application-specific SCSS class names and custom properties with `rr-` (for example, `.rr-card` and `--rr-card-gap`); use the same names in templates and TypeScript.
 - Follow Material Design principles.
 - Avoid duplicating functionality already available in shared components.
 - Follow existing project conventions for routing, state management, and error handling.

@@ -12,30 +12,31 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     {
     }
 
-    public Guid? FindUserIdByEmail(string email) =>
-        _dbContext.Set<User>().AsNoTracking()
-            .Where(user => !user.IsDeleted && user.Email.ToLower() == email)
-            .Select(user => (Guid?)user.Id)
-            .SingleOrDefault();
-
-    public Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        _dbContext.Set<User>().AsNoTracking().SingleOrDefaultAsync(user => user.Id == userId, cancellationToken);
-
     public Task<bool> FindEmailExistsAsync(string email, CancellationToken cancellationToken = default) =>
         _dbContext.Set<User>().IgnoreQueryFilters().AnyAsync(user => user.Email.ToLower() == email, cancellationToken);
 
-    public Task<GetCurrentUserResponseModel?> FindCurrentUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    public Task<GetCurrentUserResponseModel?> FindCurrentUserAsync(
+        Guid userId,
+        string activeRoleCode,
+        CancellationToken cancellationToken = default)
     {
-        var query = from user in _dbContext.Set<User>().AsNoTracking()
-                    join profile in _dbContext.Set<UserProfile>().AsNoTracking().Where(p => !p.IsDeleted)
+        var query = from user in _dbContext.Set<User>()
+                    join profile in _dbContext.Set<UserProfile>()
                         on user.Id equals profile.UserId into profiles
                     from profile in profiles.DefaultIfEmpty()
-                    where user.Id == userId && !user.IsDeleted
+                    join userRole in _dbContext.Set<UserRole>()
+                        on user.Id equals userRole.UserId into userRoles
+                    from userRole in userRoles.DefaultIfEmpty()
+                    join role in _dbContext.Set<Role>()
+                        on userRole.RoleId equals role.Id into roles
+                    from role in roles.DefaultIfEmpty()
+                    where user.Id == userId && role.Code.ToLower() == activeRoleCode.ToLower()
                     select new GetCurrentUserResponseModel
                     {
                         Id = user.Id,
                         UserName = user.UserName,
                         Email = user.Email,
+                        ActiveRoleName = role.DisplayName,
                         Profile = profile == null ? null : new GetCurrentUserProfileResponseModel
                         {
                             NationalIdNumber = profile.NationalIdNumber,
@@ -46,6 +47,45 @@ public class UserRepository : GenericRepository<User>, IUserRepository
                             AddressUpdatedAt = profile.AddressUpdatedAt
                         }
                     };
-        return query.SingleOrDefaultAsync(cancellationToken);
+
+        return query.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<LocalBypassUserResponseModel?> FindLocalBypassUserAsync(
+        string email,
+        string activeRoleName,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var query = from user in _dbContext.Set<User>()
+                    join userRole in _dbContext.Set<UserRole>() on user.Id equals userRole.UserId
+                    join role in _dbContext.Set<Role>() on userRole.RoleId equals role.Id
+                    where user.Email.ToLower() == normalizedEmail
+                    select new
+                    {
+                        user.Id,
+                        user.UserName,
+                        user.Email,
+                        RoleCode = role.Code,
+                        RoleName = role.DisplayName
+                    };
+
+        var rows = await query.AsNoTracking().ToListAsync(cancellationToken);
+        var activeRole = rows.FirstOrDefault(row =>
+            string.Equals(row.RoleName, activeRoleName.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        if (activeRole is null)
+        {
+            return null;
+        }
+
+        return new LocalBypassUserResponseModel
+        {
+            Id = activeRole.Id,
+            UserName = activeRole.UserName,
+            Email = activeRole.Email,
+            ActiveRole = activeRole.RoleCode,
+            Roles = rows.Select(row => row.RoleCode).Distinct(StringComparer.Ordinal).ToArray()
+        };
     }
 }

@@ -1,0 +1,117 @@
+<app-title-dialog
+  [(open)]="open"
+  ariaLabel="Create a new user"
+  width="min(92vw, 860px)"
+  title="New User"
+  [bodyTemplate]="bodyTemplate"
+  [footerTemplate]="footerTemplate"
+>
+</app-title-dialog>
+
+<ng-template #bodyTemplate>
+  <div class="rr-new-user-dialog__form-grid">
+    <div class="rr-new-user-dialog__column">
+      <tp-input color="teal" title="First Name" [formField]="userForm.firstName"></tp-input>
+
+      <tp-input color="teal" title="Last Name" [formField]="userForm.lastName"></tp-input>
+
+      <tp-input color="teal" title="Display Name" [formField]="userForm.displayName"></tp-input>
+
+      <tp-input-date-picker color="teal"
+        title="Birth Date"
+        dateFormat="dd-MMM-yyyy"
+        [formField]="userForm.birthDate"
+      ></tp-input-date-picker>
+
+      <div class="rr-new-user-dialog__gender-field" role="radiogroup" aria-label="Gender">
+        <div class="rr-new-user-dialog__gender-options">
+          <span class="rr-new-user-dialog__gender-label">
+            Gender<span class="rr-new-user-dialog__required-marker" aria-hidden="true">*</span>:
+          </span>
+          <tp-radio color="teal"
+            name="user-gender"
+            [value]="genders.Male"
+            [checked]="selectedGender() === genders.Male"
+            [disabled]="isCreating()"
+            ariaLabel="Male"
+            (checkedChange)="onGenderChecked(genders.Male, $event)"
+          >
+            Male
+          </tp-radio>
+          <tp-radio color="teal"
+            name="user-gender"
+            [value]="genders.Female"
+            [checked]="selectedGender() === genders.Female"
+            [disabled]="isCreating()"
+            ariaLabel="Female"
+            (checkedChange)="onGenderChecked(genders.Female, $event)"
+          >
+            Female
+          </tp-radio>
+          <tp-radio color="teal"
+            name="user-gender"
+            [value]="genders.Unknown"
+            [checked]="selectedGender() === genders.Unknown"
+            [disabled]="isCreating()"
+            ariaLabel="Unknown"
+            (checkedChange)="onGenderChecked(genders.Unknown, $event)"
+          >
+            Unknown
+          </tp-radio>
+        </div>
+      </div>
+    </div>
+
+    <div class="rr-new-user-dialog__column">
+      <tp-input color="teal" title="Username" [formField]="userForm.username"></tp-input>
+
+      <div class="rr-new-user-dialog__email-field">
+        <div class="rr-new-user-dialog__email-input">
+          <tp-input color="teal"
+            title="Email"
+            [formField]="userForm.email"
+            width="100%"
+            (valueChange)="onEmailValueChange($event)"
+          ></tp-input>
+        </div>
+      </div>
+
+      <tp-input color="teal" title="Employee Code" [formField]="userForm.employeeCode"></tp-input>
+
+      <tp-input-singleselect color="teal"
+        title="Role"
+        ariaLabel="Role"
+        [options]="roleOptions()"
+        [displayWith]="displayRoleName"
+        [formField]="userForm.role"
+      ></tp-input-singleselect>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #footerTemplate>
+  <div class="rr-new-user-dialog__footer-actions">
+    <tp-button
+      color="teal"
+      variant="filled"
+      height="36px"
+      width="84px"
+      tooltipTitle="Create"
+      [disabled]="isCreating()"
+      (onClick)="createUser()"
+    >
+      Create
+    </tp-button>
+
+    <tp-button
+      color="gray"
+      variant="outlined"
+      height="36px"
+      width="84px"
+      tooltipTitle="Cancel"
+      (onClick)="cancel()"
+    >
+      Cancel
+    </tp-button>
+  </div>
+</ng-template>

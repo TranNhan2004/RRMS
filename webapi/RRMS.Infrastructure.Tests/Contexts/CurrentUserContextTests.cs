@@ -5,8 +5,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Moq;
 using RRMS.Application.Interfaces.Repositories;
+using RRMS.Application.Interfaces.Services.Cache;
+using RRMS.Application.Models.Users;
+using RRMS.Domain.Constants.Authentication;
 using RRMS.Domain.Exceptions;
-using RRMS.Domain.Entities;
 using RRMS.Infrastructure.Contexts;
 using Xunit;
 
@@ -15,22 +17,114 @@ namespace RRMS.Infrastructure.Tests.Contexts;
 public class CurrentUserContextTests
 {
     [Fact]
-    public void UserId_ShouldReturnSubject_WhenPrincipalIsAuthenticated()
+    public void Properties_ShouldReturnLocalUserAndQueryOnce_WhenEnvironmentIsDevelopment()
     {
         // Arrange
         var id = Guid.NewGuid();
-        var httpContext = new DefaultHttpContext();
-        httpContext.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", id.ToString())], "Bearer"));
-        var currentUser = CreateContext(new HttpContextAccessor
-        {
-            HttpContext = httpContext
-        });
+        var userRepository = new Mock<IUserRepository>();
+        userRepository.Setup(value => value.FindLocalBypassUserAsync("user@example.org", "Administrator", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new LocalBypassUserResponseModel
+            {
+                Id = id,
+                UserName = "alice",
+                Email = "user@example.org",
+                ActiveRole = "Admin",
+                Roles = ["Admin", "Tenant"]
+            });
+        var context = new DefaultHttpContext();
+        context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", Guid.NewGuid().ToString()), new Claim("sessionRef", "secret")], "Session"));
+        var currentUser = CreateContext(context, "Development", "user@example.org", "Administrator", userRepository);
 
         // Act
-        var result = currentUser.UserId;
+        var idResult = currentUser.UserId;
+        var requiredId = currentUser.GetRequiredUserId();
+        var userName = currentUser.UserName;
+        var email = currentUser.Email;
+        var activeRole = currentUser.ActiveRole;
+        var roles = currentUser.Roles;
+        var authenticated = currentUser.IsAuthenticated;
+        var session = currentUser.SessionReference;
 
         // Assert
-        result.Should().Be(id);
+        idResult.Should().Be(id);
+        requiredId.Should().Be(id);
+        userName.Should().Be("alice");
+        email.Should().Be("user@example.org");
+        activeRole.Should().Be("Admin");
+        roles.Should().Equal("Admin", "Tenant");
+        authenticated.Should().BeTrue();
+        session.Should().BeNull();
+        userRepository.Verify(value => value.FindLocalBypassUserAsync("user@example.org", "Administrator", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Dev")]
+    [InlineData("Test")]
+    public void Properties_ShouldUseClaims_WhenEnvironmentIsNotDevelopment(string environment)
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        var context = new DefaultHttpContext();
+        context.User = new ClaimsPrincipal(new ClaimsIdentity([
+            new Claim("sub", id.ToString()),
+            new Claim("email", "claim@example.org"),
+            new Claim(AuthenticationClaimTypes.UserName, "claim-user"),
+            new Claim(AuthenticationClaimTypes.ActiveRole, "Tenant"),
+            new Claim(ClaimTypes.Role, "Tenant"),
+            new Claim(AuthenticationClaimTypes.SessionReference, "session")
+        ], "Session"));
+        var userRepository = new Mock<IUserRepository>();
+        var currentUser = CreateContext(context, environment, "local@example.org", "Admin", userRepository);
+
+        // Act
+        var userId = currentUser.GetRequiredUserId();
+
+        // Assert
+        userId.Should().Be(id);
+        currentUser.UserName.Should().Be("claim-user");
+        currentUser.Email.Should().Be("claim@example.org");
+        currentUser.ActiveRole.Should().Be("Tenant");
+        currentUser.Roles.Should().Equal("Tenant");
+        currentUser.SessionReference.Should().Be("session");
+        currentUser.IsAuthenticated.Should().BeTrue();
+        userRepository.Verify(value => value.FindLocalBypassUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public void GetRequiredUserId_ShouldRejectRequest_WhenLocalUserOrRoleIsMissing()
+    {
+        // Arrange
+        var userRepository = new Mock<IUserRepository>();
+        var currentUser = CreateContext(null, "Development", "missing@example.org", "Admin", userRepository);
+
+        // Act
+        var action = () => currentUser.GetRequiredUserId();
+
+        // Assert
+        action.Should().Throw<UnauthorizedException>();
+        currentUser.UserId.Should().BeNull();
+        currentUser.Roles.Should().BeEmpty();
+        currentUser.IsAuthenticated.Should().BeFalse();
+        userRepository.Verify(value => value.FindLocalBypassUserAsync("missing@example.org", "Admin", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(null, "Admin")]
+    [InlineData("user@example.org", null)]
+    [InlineData(" ", "Admin")]
+    public void GetRequiredUserId_ShouldRejectRequest_WhenLocalConfigurationIsMissing(string? email, string? role)
+    {
+        // Arrange
+        var userRepository = new Mock<IUserRepository>();
+        var currentUser = CreateContext(null, "Development", email, role, userRepository);
+
+        // Act
+        var action = () => currentUser.GetRequiredUserId();
+
+        // Assert
+        action.Should().Throw<UnauthorizedException>();
+        userRepository.Verify(value => value.FindLocalBypassUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -38,20 +132,38 @@ public class CurrentUserContextTests
     {
         // Arrange
         var context = new DefaultHttpContext();
-        var currentUser = CreateContext(new HttpContextAccessor
-        {
-            HttpContext = context
-        });
-
-        // Act
+        var currentUser = CreateContext(context);
         var initialUserId = currentUser.UserId;
         var id = Guid.NewGuid();
         context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", id.ToString())], "Session"));
+
+        // Act
         var authenticatedUserId = currentUser.GetRequiredUserId();
 
         // Assert
         initialUserId.Should().BeNull();
         authenticatedUserId.Should().Be(id);
+    }
+
+    [Fact]
+    public void GetRequiredUserId_ShouldRejectIdentifier_WhenLocalUserIdIsEmpty()
+    {
+        // Arrange
+        var userRepository = new Mock<IUserRepository>();
+        userRepository.Setup(value => value.FindLocalBypassUserAsync("user@example.org", "Admin", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new LocalBypassUserResponseModel
+            {
+                Id = Guid.Empty,
+                Email = "user@example.org",
+                ActiveRole = "Admin"
+            });
+        var currentUser = CreateContext(null, "Development", "user@example.org", "Admin", userRepository);
+
+        // Act
+        var action = () => currentUser.GetRequiredUserId();
+
+        // Assert
+        action.Should().Throw<UnauthorizedException>();
     }
 
     [Theory]
@@ -62,10 +174,7 @@ public class CurrentUserContextTests
         // Arrange
         var context = new DefaultHttpContext();
         context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", subject)], "Session"));
-        var currentUser = CreateContext(new HttpContextAccessor
-        {
-            HttpContext = context
-        });
+        var currentUser = CreateContext(context);
 
         // Act
         var action = () => currentUser.GetRequiredUserId();
@@ -78,12 +187,9 @@ public class CurrentUserContextTests
     public void UserId_ShouldRejectSubject_WhenPrincipalIsAnonymous()
     {
         // Arrange
-        var httpContext = new DefaultHttpContext();
-        httpContext.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", Guid.NewGuid().ToString())]));
-        var currentUser = CreateContext(new HttpContextAccessor
-        {
-            HttpContext = httpContext
-        });
+        var context = new DefaultHttpContext();
+        context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", Guid.NewGuid().ToString())]));
+        var currentUser = CreateContext(context);
 
         // Act
         var userId = currentUser.UserId;
@@ -91,119 +197,22 @@ public class CurrentUserContextTests
 
         // Assert
         userId.Should().BeNull();
-        action.Should().Throw<UnauthorizedException>();
-    }
-    [Fact]
-    public void GetRequiredUserId_ShouldReturnConfiguredUser_WhenEnvironmentIsDevelopment()
-    {
-        // Arrange
-        var id = Guid.NewGuid();
-        var userRepository = new Mock<IUserRepository>();
-        var candidates = new[]
-        {
-            new User { Id = Guid.NewGuid(), Email = "other@example.org" },
-            new User { Id = id, Email = "USER@example.org" }
-        }.AsQueryable();
-        userRepository.Setup(repository => repository.FindFirstByConditionAsync(
-                It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Func<IQueryable<User>, IQueryable<User>> filter, bool _, CancellationToken _) => filter(candidates).FirstOrDefault());
-        var currentUser = CreateContext(new HttpContextAccessor(), "Development", " User@Example.org ", userRepository);
-
-        // Act
-        var result = currentUser.GetRequiredUserId();
-
-        // Assert
-        result.Should().Be(id);
-        userRepository.Verify(repository => repository.FindFirstByConditionAsync(
-            It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public void GetRequiredUserId_ShouldRejectRequest_WhenDevelopmentBypassUserDoesNotExist()
-    {
-        // Arrange
-        var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(repository => repository.FindFirstByConditionAsync(
-                It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((User?)null);
-        var currentUser = CreateContext(new HttpContextAccessor(), "Development", "missing@example.org", userRepository);
-
-        // Act
-        var action = () => currentUser.GetRequiredUserId();
-
-        // Assert
+        currentUser.IsAuthenticated.Should().BeFalse();
         action.Should().Throw<UnauthorizedException>();
     }
 
-    [Theory]
-    [InlineData("Production")]
-    [InlineData("Dev")]
-    [InlineData("Test")]
-    public void GetRequiredUserId_ShouldUseAuthenticatedUser_WhenEnvironmentIsNotDevelopment(string environment)
-    {
-        // Arrange
-        var id = Guid.NewGuid();
-        var context = new DefaultHttpContext();
-        context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", id.ToString())], "Session"));
-        var userRepository = new Mock<IUserRepository>();
-        var currentUser = CreateContext(new HttpContextAccessor { HttpContext = context }, environment, "user@example.org", userRepository);
-
-        // Act
-        var result = currentUser.GetRequiredUserId();
-
-        // Assert
-        result.Should().Be(id);
-        userRepository.Verify(repository => repository.FindFirstByConditionAsync(
-            It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public void GetRequiredUserId_ShouldRejectRequest_WhenDevelopmentBypassUserHasEmptyId()
-    {
-        // Arrange
-        var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(repository => repository.FindFirstByConditionAsync(
-                It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new User { Id = Guid.Empty, Email = "user@example.org" });
-        var currentUser = CreateContext(new HttpContextAccessor(), "Development", "user@example.org", userRepository);
-
-        // Act
-        var action = () => currentUser.GetRequiredUserId();
-
-        // Assert
-        action.Should().Throw<UnauthorizedException>();
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void GetRequiredUserId_ShouldUseAuthenticatedUser_WhenDevelopmentBypassEmailIsMissing(string? email)
-    {
-        // Arrange
-        var id = Guid.NewGuid();
-        var context = new DefaultHttpContext();
-        context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", id.ToString())], "Session"));
-        var userRepository = new Mock<IUserRepository>();
-        var currentUser = CreateContext(new HttpContextAccessor { HttpContext = context }, "Development", email, userRepository);
-
-        // Act
-        var result = currentUser.GetRequiredUserId();
-
-        // Assert
-        result.Should().Be(id);
-        userRepository.Verify(repository => repository.FindFirstByConditionAsync(
-            It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    private static CurrentUserContext CreateContext(IHttpContextAccessor accessor, string environment = "Production", string? email = null, Mock<IUserRepository>? userRepository = null)
+    private static CurrentUserContext CreateContext(HttpContext? context, string environment = "Production", string? email = null, string? role = null, Mock<IUserRepository>? userRepository = null)
     {
         var host = new Mock<IHostEnvironment>();
         host.SetupGet(value => value.EnvironmentName).Returns(environment);
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["LocalBypassUserEmail"] = email
+            ["LocalBypass:Email"] = email,
+            ["LocalBypass:RoleName"] = role
         }).Build();
-        return new CurrentUserContext(accessor, host.Object, configuration, (userRepository ?? new Mock<IUserRepository>()).Object);
+        return new CurrentUserContext(Mock.Of<Serilog.ILogger>(), new HttpContextAccessor
+        {
+            HttpContext = context
+        }, host.Object, configuration, (userRepository ?? new Mock<IUserRepository>()).Object, Mock.Of<ICacheService>());
     }
 }

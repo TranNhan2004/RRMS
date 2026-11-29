@@ -1,0 +1,26 @@
+<section class="rr-not-found" aria-labelledby="not-found-title">
+  <div class="rr-not-found__content">
+    <div class="rr-not-found__summary">
+      <span class="tp-icon rr-not-found__icon" aria-hidden="true">search_off</span>
+    </div>
+
+    <h1 id="not-found-title" class="rr-not-found__title">Không tìm thấy trang</h1>
+
+    <p class="rr-not-found__description">
+      Trang bạn yêu cầu không tồn tại, đã bị xóa hoặc được chuyển đến một địa chỉ khác. Vui lòng
+      kiểm tra lại đường dẫn hoặc quay về trang chủ.
+    </p>
+
+    <tp-button
+      class="rr-not-found__home-button"
+      color="teal"
+      variant="tonal"
+      width="150px"
+      height="32px"
+      (onClick)="goHome()"
+    >
+      <span class="tp-icon material-symbols-outlined">home</span>
+      <span>Về trang chủ</span>
+    </tp-button>
+  </div>
+</section>

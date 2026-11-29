@@ -1,6 +1,9 @@
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.DataProtection;
+using System.Security.Claims;
+using RRMS.Application.Interfaces.Contexts;
 using Microsoft.Extensions.Options;
 using RRMS.Infrastructure.Options;
 using RRMS.Infrastructure.Services.Csrf;
@@ -54,6 +57,7 @@ public class DevelopmentSecurityTests
         services.AddLogging();
         services.AddSingleton(Mock.Of<IHostEnvironment>(environment => environment.EnvironmentName == environmentName));
         services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, DevelopmentAuthenticationHandler>(DevelopmentAuthenticationHandler.SchemeName, _ => { });
+        services.AddSingleton(Mock.Of<ICurrentUserContext>(user => user.GetRequiredUserId() == Guid.Parse("1c708a1b-9220-4cb2-8a92-dc396109937e")));
         using var provider = services.BuildServiceProvider();
         var context = new DefaultHttpContext { RequestServices = provider };
 
@@ -65,32 +69,16 @@ public class DevelopmentSecurityTests
         if (expectedSuccess)
         {
             result.Principal!.Identity!.IsAuthenticated.Should().BeTrue();
+            result.Principal.Identity.Name.Should().Be("1c708a1b-9220-4cb2-8a92-dc396109937e");
+            result.Principal.FindFirstValue(ClaimTypes.NameIdentifier).Should().Be(result.Principal.Identity.Name);
         }
     }
 
-    [Fact]
-    public async Task UseApplicationCsrf_ShouldSkipMiddleware_WhenEnvironmentIsDevelopment()
-    {
-        // Arrange
-        var services = new ServiceCollection();
-        using var provider = services.BuildServiceProvider();
-        var app = new ApplicationBuilder(provider);
-        var environment = Mock.Of<IHostEnvironment>(value => value.EnvironmentName == "Development");
-        app.UseApplicationCsrf(environment);
-        app.Run(context => { context.Response.StatusCode = StatusCodes.Status204NoContent; return Task.CompletedTask; });
-        var context = new DefaultHttpContext { RequestServices = provider };
-        context.Request.Method = "POST";
-
-        // Act
-        await app.Build()(context);
-
-        // Assert
-        context.Response.StatusCode.Should().Be(StatusCodes.Status204NoContent);
-    }
     [Theory]
+    [InlineData("Development")]
     [InlineData("Production")]
     [InlineData("Dev")]
-    public async Task UseApplicationCsrf_ShouldRejectInvalidToken_WhenEnvironmentIsNotDevelopment(string environmentName)
+    public async Task UseApplicationCsrf_ShouldRejectInvalidToken_WhenEnvironmentIsConfigured(string environmentName)
     {
         // Arrange
         var environment = Mock.Of<IHostEnvironment>(value => value.EnvironmentName == environmentName);
@@ -101,7 +89,7 @@ public class DevelopmentSecurityTests
         services.AddSingleton(new CsrfService(antiforgery.Object, Options.Create(new CsrfOptions()), environment));
         using var provider = services.BuildServiceProvider();
         var app = new ApplicationBuilder(provider);
-        app.UseApplicationCsrf(environment);
+        app.UseApplicationCsrf();
         app.Run(context => { context.Response.StatusCode = StatusCodes.Status204NoContent; return Task.CompletedTask; });
         var context = new DefaultHttpContext { RequestServices = provider };
         context.Request.Method = "POST";
@@ -114,5 +102,43 @@ public class DevelopmentSecurityTests
         // Assert
         context.Response.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
         antiforgery.Verify(value => value.ValidateRequestAsync(context), Times.Once);
+    }
+    [Fact]
+    public async Task GetAndStoreTokens_ShouldIssueAndValidateToken_WhenDevelopmentUserIsAuthenticated()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton(Mock.Of<IHostEnvironment>(environment => environment.EnvironmentName == "Development"));
+        services.AddSingleton(Mock.Of<ICurrentUserContext>(user => user.GetRequiredUserId() == userId));
+        services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+        services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, DevelopmentAuthenticationHandler>(DevelopmentAuthenticationHandler.SchemeName, _ => { });
+        services.AddAntiforgery(options => options.HeaderName = "X-XSRF-TOKEN");
+        using var provider = services.BuildServiceProvider();
+        var antiforgery = provider.GetRequiredService<IAntiforgery>();
+        var getContext = new DefaultHttpContext
+        {
+            RequestServices = provider
+        };
+        var authentication = await getContext.AuthenticateAsync(DevelopmentAuthenticationHandler.SchemeName);
+        getContext.User = authentication.Principal!;
+
+        // Act
+        var tokens = antiforgery.GetAndStoreTokens(getContext);
+        var cookie = getContext.Response.Headers.SetCookie.ToString().Split(';')[0];
+        var postContext = new DefaultHttpContext
+        {
+            RequestServices = provider,
+            User = getContext.User
+        };
+        postContext.Request.Method = "POST";
+        postContext.Request.Headers.Cookie = cookie;
+        postContext.Request.Headers["X-XSRF-TOKEN"] = tokens.RequestToken;
+        var valid = await antiforgery.IsRequestValidAsync(postContext);
+
+        // Assert
+        tokens.RequestToken.Should().NotBeNullOrEmpty();
+        valid.Should().BeTrue();
     }
 }

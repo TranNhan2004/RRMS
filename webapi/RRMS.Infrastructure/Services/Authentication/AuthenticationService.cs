@@ -184,7 +184,7 @@ public class AuthenticationService : IAuthenticationService
     private async Task<RRMS.Domain.Entities.User> FindActiveUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await _data.FindUserAsync(userId, cancellationToken);
-        if (user == null || user.IsDeleted || !user.IsEmailVerified || user.Status != UserStatus.Active)
+        if (user == null || user.DeletedAt is not null || !user.IsEmailVerified || user.Status != UserStatus.Active)
         {
             throw InvalidCredentials();
         }

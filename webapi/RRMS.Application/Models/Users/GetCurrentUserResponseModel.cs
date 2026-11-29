@@ -7,6 +7,7 @@ public class GetCurrentUserResponseModel
     public Guid Id { get; init; }
     public string? UserName { get; init; }
     public string Email { get; init; } = null!;
+    public string ActiveRoleCode { get; init; } = null!;
     public string ActiveRoleName { get; init; } = null!;
     public GetCurrentUserProfileResponseModel? Profile { get; init; }
 }

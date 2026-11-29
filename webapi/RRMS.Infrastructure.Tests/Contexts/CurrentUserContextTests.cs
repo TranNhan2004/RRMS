@@ -22,7 +22,7 @@ public class CurrentUserContextTests
         // Arrange
         var id = Guid.NewGuid();
         var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(value => value.FindLocalBypassUserAsync("user@example.org", "Administrator", It.IsAny<CancellationToken>()))
+        userRepository.Setup(value => value.FindLocalBypassUserAsync("user@example.org", "Admin", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new LocalBypassUserResponseModel
             {
                 Id = id,
@@ -33,7 +33,7 @@ public class CurrentUserContextTests
             });
         var context = new DefaultHttpContext();
         context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", Guid.NewGuid().ToString()), new Claim("sessionRef", "secret")], "Session"));
-        var currentUser = CreateContext(context, "Development", "user@example.org", "Administrator", userRepository);
+        var currentUser = CreateContext(context, "Development", "user@example.org", "Admin", userRepository);
 
         // Act
         var idResult = currentUser.UserId;
@@ -54,7 +54,7 @@ public class CurrentUserContextTests
         roles.Should().Equal("Admin", "Tenant");
         authenticated.Should().BeTrue();
         session.Should().BeNull();
-        userRepository.Verify(value => value.FindLocalBypassUserAsync("user@example.org", "Administrator", It.IsAny<CancellationToken>()), Times.Once);
+        userRepository.Verify(value => value.FindLocalBypassUserAsync("user@example.org", "Admin", It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]
@@ -208,7 +208,7 @@ public class CurrentUserContextTests
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["LocalBypass:Email"] = email,
-            ["LocalBypass:RoleName"] = role
+            ["LocalBypass:ActiveRoleCode"] = role
         }).Build();
         return new CurrentUserContext(Mock.Of<Serilog.ILogger>(), new HttpContextAccessor
         {

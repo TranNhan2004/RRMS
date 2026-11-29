@@ -35,12 +35,12 @@
 
 ## 1.4. Database Scripts
 
-- Use MySQL `TIMESTAMP` for timestamp columns in DDL scripts.
-- Use `snake_case` for table, column, and constraint names in DDL and DML scripts, and enclose each name in backticks.
+- Use PostgreSQL `TIMESTAMPTZ` without explicit precision for timestamps representing instants, including audit and log times.
+- Use unquoted `snake_case` for table, column, index, and constraint names in DDL and DML scripts. Quote identifiers only when PostgreSQL requires it.
 - Format DDL for readability: put each column on its own indented line, align names, types, and constraints, and place `CREATE INDEX` and `ALTER TABLE` clauses on separate lines.
 - Add a new SQL script under the latest `DDL/vX.XX` directory for new or modified tables, columns, indexes, or constraints. Add predefined data changes under the latest `DML/vX.XX` directory.
 - Define primary keys inside `CREATE TABLE`. Define unique, foreign key, and check constraints in separate `ALTER TABLE` statements immediately below the corresponding `CREATE TABLE`.
-- Do not add a redundant index for a foreign key when MySQL creates a suitable index automatically.
+- PostgreSQL does not automatically index referencing foreign key columns. Add an index when queries or referential actions need one, and avoid redundant indexes.
 - Do not modify previously applied production scripts. Keep schema changes backward-compatible when required.
 
 ## 1.5. Security, Errors, and Logging

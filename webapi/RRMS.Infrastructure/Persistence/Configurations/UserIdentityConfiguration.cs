@@ -18,11 +18,11 @@ public class UserIdentityConfiguration : IEntityTypeConfiguration<UserIdentity>
         builder.Property(x => x.ProviderSubject)
             .HasColumnName("provider_subject")
             .HasMaxLength(255)
-            .UseCollation("utf8mb4_bin");
+            .UseCollation("C");
 
         builder.Property(x => x.UserId)
             .HasColumnName("user_id")
-            .HasColumnType("char(36)");
+            .HasColumnType("uuid");
 
         builder.HasIndex(x => new { x.Provider, x.ProviderSubject })
             .IsUnique();

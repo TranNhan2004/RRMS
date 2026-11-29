@@ -16,7 +16,7 @@ public class UserCredentialConfiguration : IEntityTypeConfiguration<UserCredenti
 
         builder.Property(x => x.UserId)
             .HasColumnName("user_id")
-            .HasColumnType("char(36)");
+            .HasColumnType("uuid");
 
         builder.HasOne(x => x.User)
             .WithOne()

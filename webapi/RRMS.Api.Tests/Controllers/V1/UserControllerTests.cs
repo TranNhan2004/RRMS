@@ -22,6 +22,8 @@ public class UserControllerTests
             Id = id,
             UserName = "alice",
             Email = "alice@example.com",
+            ActiveRoleCode = "Admin",
+            ActiveRoleName = "Administrator",
             Profile = new GetCurrentUserProfileResponseModel
             {
                 FirstName = "Alice"
@@ -37,6 +39,8 @@ public class UserControllerTests
         var response = ok.Value.Should().BeOfType<GetCurrentUserResponse>().Subject;
         response.Id.Should().Be(id);
         response.Email.Should().Be("alice@example.com");
+        response.ActiveRoleCode.Should().Be("Admin");
+        response.ActiveRoleName.Should().Be("Administrator");
         response.Profile!.FirstName.Should().Be("Alice");
         service.Verify(x => x.GetCurrentUserAsync(CancellationToken.None), Times.Once);
     }

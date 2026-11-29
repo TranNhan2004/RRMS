@@ -33,17 +33,17 @@ public sealed class UserInsertSqlGenerator
         var passwordHash = _passwordService.Hash(password);
 
         return $"""
-            START TRANSACTION;
-            INSERT INTO `users` (`id`, `user_name`, `email`, `status`, `is_email_verified`, `is_deleted`, `created_at`)
-            VALUES ('{userId}', {ToSqlText(userName)}, {ToSqlText(email)}, 'Active', TRUE, FALSE, CURRENT_TIMESTAMP(6));
-            INSERT INTO `user_credentials` (`id`, `user_id`, `password_hash`, `is_deleted`, `created_at`)
-            VALUES ('{credentialId}', '{userId}', {ToSqlText(passwordHash)}, FALSE, CURRENT_TIMESTAMP(6));
-            INSERT INTO `user_roles` (`id`, `user_id`, `role_id`, `is_deleted`, `created_at`)
-            VALUES ('{userRoleId}', '{userId}', (SELECT `id` FROM `roles` WHERE `code` = '{RoleCodes.Admin}'), FALSE, CURRENT_TIMESTAMP(6));
+            BEGIN;
+            INSERT INTO users (id, user_name, email, status, is_email_verified, created_at)
+            VALUES ('{userId}', {ToSqlText(userName)}, {ToSqlText(email)}, 'Active', TRUE, CURRENT_TIMESTAMP(6));
+            INSERT INTO user_credentials (id, user_id, password_hash, created_at)
+            VALUES ('{credentialId}', '{userId}', {ToSqlText(passwordHash)}, CURRENT_TIMESTAMP(6));
+            INSERT INTO user_roles (id, user_id, role_id, created_at)
+            VALUES ('{userRoleId}', '{userId}', (SELECT id FROM roles WHERE code = '{RoleCodes.Admin}'), CURRENT_TIMESTAMP(6));
             COMMIT;
             """;
     }
 
     private static string ToSqlText(string value) =>
-        $"CONVERT(0x{Convert.ToHexString(Encoding.UTF8.GetBytes(value))} USING utf8mb4)";
+        $"convert_from(decode('{Convert.ToHexString(Encoding.UTF8.GetBytes(value))}', 'hex'), 'UTF8')";
 }

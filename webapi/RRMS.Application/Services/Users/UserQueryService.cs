@@ -33,7 +33,8 @@ public class UserQueryService : IUserQueryService
         var activeRoleCode = _currentUserContext.ActiveRole!;
         var key = UserCacheKeys.GetCurrentUserKey(id.ToString());
         var cached = await _cacheService.GetAsync<GetCurrentUserResponseModel>(key, cancellationToken);
-        if (cached is not null)
+        if (cached is not null && !string.IsNullOrWhiteSpace(cached.ActiveRoleCode)
+            && string.Equals(cached.ActiveRoleCode, activeRoleCode, StringComparison.OrdinalIgnoreCase))
         {
             _logger.Information("[UserQueryService]: Current user cache hit.");
             return cached;

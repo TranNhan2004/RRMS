@@ -1,106 +1,39 @@
-import type { RoleCode, RoleName } from '../enums/uam';
-import type { UserGender } from '../enums/users';
-import { FilterRequest, FilterResult } from './common';
+import type { FilterRequest } from './common';
 
-export type UserStatus = 'Active' | 'Inactive' | 'Pending';
-
-export interface UserListItem {
+export interface CurrentUser {
   id: string;
-  employeeCode: string;
-  username: string;
+  userName: string | null;
   email: string;
-  firstName: string;
+  activeRoleCode: string;
+  activeRoleName: string;
+  profile: CurrentUserProfile | null;
+}
+
+export interface CurrentUserProfile {
+  nationalIdNumber: string | null;
+  firstName: string | null;
   lastName: string | null;
-  displayName: string;
-  avatarUrl: string | null;
-  status: UserStatus;
-  gender: UserGender;
   birthDate: string | null;
-  roleName: RoleName | null;
-  lastLoginAt: string | null;
-  isPendingDisabled: boolean;
-  isPendingChangedRole: boolean;
+  sex: string | null;
+  addressUpdatedAt: string | null;
+  addressLine: CurrentUserProfileAddressLine | null;
+}
+
+export interface CurrentUserProfileAddressLine {
+  addressLineId: string;
+  addressLineDetails: string;
+  wardId: string;
+  wardName: string;
+  provinceId: string;
+  provinceName: string;
+}
+
+export interface SetUserNameRequest {
+  userName: string;
+}
+
+export interface SetUserNameResponse {
+  userName: string;
 }
 
 export type GetUsersRequest = FilterRequest;
-export type GetUsersResponse = FilterResult<UserListItem>;
-
-export interface CreateNewUserRequest {
-  username: string;
-  email: string;
-  firstName: string;
-  lastName: string | null;
-  displayName: string;
-  employeeCode: string;
-  roleCode: RoleCode;
-  gender: UserGender;
-  birthDate: string | null;
-}
-
-export interface CreateNewUserResponse {
-  id: string;
-  identitySubject: string;
-  username: string;
-  email: string;
-  firstName: string;
-  lastName: string | null;
-  displayName: string;
-  employeeCode: string;
-  gender: UserGender;
-  birthDate: string | null;
-}
-
-export interface UpdateUserRequest {
-  firstName: string;
-  lastName: string | null;
-  displayName: string;
-  employeeCode: string;
-  gender: UserGender;
-  birthDate: string | null;
-}
-
-export interface UpdateUserResponse {
-  id: string;
-  identitySubject: string;
-  username: string;
-  email: string;
-  firstName: string;
-  lastName: string | null;
-  displayName: string;
-  employeeCode: string;
-  gender: UserGender;
-  birthDate: string | null;
-}
-
-export interface DisableUserResponse {
-  userId: string;
-  otpExpiresInMinutes: number;
-}
-
-export interface DisableUserConfirmationRequest {
-  otp: string;
-}
-
-export interface DisableUserConfirmationResponse {
-  userId: string;
-  status: UserStatus;
-}
-
-export interface ChangeRoleRequest {
-  roleCode: RoleCode.Admin | RoleCode.Landlord | RoleCode.Tenant;
-}
-
-export interface ChangeRoleResponse {
-  userId: string;
-  roleCode: RoleCode.Admin | RoleCode.Landlord | RoleCode.Tenant;
-  otpExpiresInMinutes: number;
-}
-
-export interface ChangeRoleConfirmationRequest {
-  otp: string;
-}
-
-export interface ChangeRoleConfirmationResponse {
-  userId: string;
-  roleCode: RoleCode.Admin | RoleCode.Landlord | RoleCode.Tenant;
-}

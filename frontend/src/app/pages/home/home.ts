@@ -3,13 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   inject,
   OnInit,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AuthService } from '../../core/services/auth-service';
 import { ClientCorrelationService } from '../../core/services/client-correlation-service';
+import { SessionStore } from '../../core/stores/session-store';
 
 @Component({
   selector: 'app-home',
@@ -19,14 +17,18 @@ import { ClientCorrelationService } from '../../core/services/client-correlation
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home implements OnInit {
-  private readonly authService = inject(AuthService);
-  private readonly clientCorrelationService = inject(ClientCorrelationService);
-  private readonly destroyRef = inject(DestroyRef);
-  readonly currentUser = computed(() => this.authService.currentUser());
+  private readonly sessionStore = inject(SessionStore);
+  private readonly correlation = inject(ClientCorrelationService);
+  readonly currentUser = computed(() => this.sessionStore.currentUser());
 
   ngOnInit(): void {
-    this.clientCorrelationService.startAction();
-    this.authService.checkAuthentication().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
-    this.clientCorrelationService.completeAction();
+    const actionId = this.correlation.startAction();
+    void this.sessionStore.load().catch(() => {
+      // Keep the home page available when the session cannot be loaded.
+    }).finally(() => {
+      if (this.correlation.getClientActionId() === actionId) {
+        this.correlation.completeAction();
+      }
+    });
   }
 }

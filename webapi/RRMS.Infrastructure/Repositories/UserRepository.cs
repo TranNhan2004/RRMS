@@ -24,6 +24,17 @@ public class UserRepository : GenericRepository<User>, IUserRepository
                     join profile in _dbContext.Set<UserProfile>()
                         on user.Id equals profile.UserId into profiles
                     from profile in profiles.DefaultIfEmpty()
+
+                    join addressLine in _dbContext.Set<AddressLine>()
+                        on profile.AddressLineId equals addressLine.Id into addressLines
+                    from addressLine in addressLines.DefaultIfEmpty()
+                    join ward in _dbContext.Set<Ward>()
+                        on addressLine.WardId equals ward.Id into wards
+                    from ward in wards.DefaultIfEmpty()
+                    join province in _dbContext.Set<Province>()
+                        on ward.ProvinceId equals province.Id into provinces
+                    from province in provinces.DefaultIfEmpty()
+
                     join userRole in _dbContext.Set<UserRole>()
                         on user.Id equals userRole.UserId into userRoles
                     from userRole in userRoles.DefaultIfEmpty()
@@ -38,14 +49,23 @@ public class UserRepository : GenericRepository<User>, IUserRepository
                         Email = user.Email,
                         ActiveRoleCode = role.Code,
                         ActiveRoleName = role.DisplayName,
-                        Profile = profile == null ? null : new GetCurrentUserProfileResponseModel
+                        Profile = profile == null ? null : new()
                         {
                             NationalIdNumber = profile.NationalIdNumber,
                             FirstName = profile.FirstName,
                             LastName = profile.LastName,
                             BirthDate = profile.BirthDate,
                             Sex = profile.Sex,
-                            AddressUpdatedAt = profile.AddressUpdatedAt
+                            AddressUpdatedAt = profile.AddressUpdatedAt,
+                            AddressLine = addressLine == null ? null : new()
+                            {
+                                AddressLineId = addressLine.Id,
+                                AddressLineDetails = addressLine.Details,
+                                WardId = ward.Id,
+                                WardName = ward.Name,
+                                ProvinceId = province.Id,
+                                ProvinceName = province.Name
+                            }
                         }
                     };
 

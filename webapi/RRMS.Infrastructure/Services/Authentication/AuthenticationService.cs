@@ -120,14 +120,14 @@ public class AuthenticationService : IAuthenticationService
         var challenge = await _challenges.FindAsync("role-selection", PendingToken, cancellationToken);
         var userId = ParseChallenge(challenge);
         var roles = await EligibleRolesAsync(userId, cancellationToken);
-        if (request.RoleCode == null || !roles.Contains(request.RoleCode, StringComparer.Ordinal))
+        if (request.RoleCode == null || !roles.Any(role => role.Code == request.RoleCode))
         {
             throw InvalidCredentials();
         }
 
         await FindActiveUserAsync(userId, cancellationToken);
         var consumed = await _challenges.ConsumeAsync("role-selection", PendingToken, cancellationToken);
-        if (consumed != challenge || !(await EligibleRolesAsync(userId, cancellationToken)).Contains(request.RoleCode, StringComparer.Ordinal))
+        if (consumed != challenge || !(await EligibleRolesAsync(userId, cancellationToken)).Any(role => role.Code == request.RoleCode))
         {
             throw InvalidCredentials();
         }
@@ -146,7 +146,7 @@ public class AuthenticationService : IAuthenticationService
         var roles = await EligibleRolesAsync(userId, cancellationToken);
         if (roles.Count == 1)
         {
-            return await IssueAsync(userId, roles[0], method, cancellationToken);
+            return await IssueAsync(userId, roles[0].Code, method, cancellationToken);
         }
 
         var challenge = await _challenges.IssueAsync("role-selection", $"{userId}:{method}", _authOptions.Credentials.RoleSelectionTtl, cancellationToken);
@@ -160,9 +160,9 @@ public class AuthenticationService : IAuthenticationService
         };
     }
 
-    private async Task<IReadOnlyList<string>> EligibleRolesAsync(Guid userId, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<GetEligibleRoleResponseModel>> EligibleRolesAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var roles = await _data.FindEligibleRolesAsync(userId, cancellationToken);
+        var roles = await _data.FindEligibleRoleDetailsAsync(userId, cancellationToken);
         return roles.Count == 0 ? throw InvalidCredentials() : roles;
     }
 

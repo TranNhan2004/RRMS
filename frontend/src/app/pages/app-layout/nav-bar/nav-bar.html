@@ -1,22 +1,25 @@
 <header class="rr-nav-bar">
   <div class="rr-nav-bar__start">
-    <tp-text-button
-      class="rr-nav-bar__collapse-button"
-      [attr.aria-label]="sideBarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
-      color="gray"
-      pressEffectShape="circle"
-      width="40px"
-      height="40px"
-      [tooltipTitle]="sideBarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
-      (onClick)="sideBarToggle.emit()"
-    >
-      <span class="tp-icon material-symbols-outlined" aria-hidden="true">
-        {{ sideBarCollapsed() ? 'left_panel_open' : 'left_panel_close' }}
-      </span>
-    </tp-text-button>
+    @if (showSideBar()) {
+      <tp-text-button
+        class="rr-nav-bar__collapse-button"
+        [attr.aria-label]="sideBarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        color="gray"
+        pressEffectShape="circle"
+        width="40px"
+        height="40px"
+        [tooltipTitle]="sideBarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        (onClick)="sideBarToggle.emit()"
+      >
+        <span class="tp-icon material-symbols-outlined" aria-hidden="true">
+          {{ sideBarCollapsed() ? 'left_panel_open' : 'left_panel_close' }}
+        </span>
+      </tp-text-button>
+    }
 
     <a class="rr-nav-bar__brand" href="/" aria-label="Room Rental Management System icon">
-      <img class="rr-nav-bar__logo" src="/logo.png" alt="" height="36" width="auto" />
+      <img class="rr-nav-bar__logo" src="/logo.png" alt="" height="24" width="auto" />
+      <span class="rr-nav-bar__name">ROOM RENTAL MS</span>
     </a>
   </div>
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { createUUIDV7 } from '../utils/common';
 
 export const CORRELATION_KEYS = {
   CLIENT_ACTION_ID: 'RRMS_CLIENT_ACTION_ID',
@@ -13,7 +14,7 @@ export class ClientCorrelationService {
   }
 
   startAction(): string {
-    const clientActionId = crypto.randomUUID();
+    const clientActionId = createUUIDV7();
 
     sessionStorage.setItem(CORRELATION_KEYS.CLIENT_ACTION_ID, clientActionId);
 
@@ -29,6 +30,6 @@ export class ClientCorrelationService {
   }
 
   createRequestId(): string {
-    return crypto.randomUUID();
+    return createUUIDV7();
   }
 }

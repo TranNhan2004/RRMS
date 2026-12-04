@@ -61,6 +61,7 @@
 
 ## 1.7. C# Formatting
 
+- Format Entity Framework configuration like `UserConfiguration`: put the initial builder call and each chained method on separate lines, and separate each configuration statement with a blank line.
 - Always use braces for control-flow bodies, including `if`, `else`, `for`, `foreach`, `while`, and `do`, even when the body contains only one statement.
 - Format non-empty object initializers over multiple lines, with each property assignment on its own indented line:
 

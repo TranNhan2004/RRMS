@@ -1,4 +1,5 @@
 using RRMS.Domain.Entities;
+using RRMS.Application.Models.Authentication;
 
 namespace RRMS.Application.Interfaces.Services.Authentication;
 
@@ -9,6 +10,7 @@ namespace RRMS.Application.Interfaces.Services.Authentication;
 public interface IAuthenticationDataService
 {
     Task<IReadOnlyList<UserCredential>> FindCredentialsAsync(string identity, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<GetEligibleRoleResponseModel>> FindEligibleRoleDetailsAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<string>> FindEligibleRolesAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<User?> FindUserAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<bool> FindEmailExistsAsync(string email, CancellationToken cancellationToken = default);

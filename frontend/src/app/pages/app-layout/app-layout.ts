@@ -11,35 +11,35 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TpSkeleton } from '@team-platform/ui';
 import { filter } from 'rxjs';
 import { MainSkeleton } from '../../components/main-skeleton/main-skeleton';
-import { AuthService } from '../../core/services/auth-service';
+import { RoleCode } from '../../core/enums/uam';
+import { SessionStore } from '../../core/stores/session-store';
+import { Footer } from './footer/footer';
 import { NavBar } from './nav-bar/nav-bar';
 import { SideBar } from './side-bar/side-bar';
 
 @Component({
   selector: 'app-app-layout',
-  imports: [NavBar, SideBar, RouterOutlet, MainSkeleton, TpSkeleton],
+  imports: [NavBar, SideBar, Footer, RouterOutlet, MainSkeleton, TpSkeleton],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppLayout {
-  private readonly authService = inject(AuthService);
+  private readonly sessionStore = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
 
   protected readonly latestSearch = signal('');
   protected readonly sideBarCollapsed = signal(false);
   protected readonly currentUrl = signal(this.router.url);
-  protected readonly sideBarSkeletonItems = [
-    { width: '58%', child: false },
-    { width: '74%', child: false },
-    { width: '64%', child: true },
-    { width: '48%', child: false },
-  ];
+  protected readonly showSideBar = computed(() => {
+    const roleCode = this.sessionStore.currentUser()?.activeRoleCode;
+    return roleCode === RoleCode.Admin || roleCode === RoleCode.Landlord;
+  });
   protected readonly showInitialSkeleton = computed(() => {
     const path = this.currentUrl().split(/[?#]/, 1)[0];
     return (
-      this.authService.currentUser() === null &&
+      this.sessionStore.currentUser() === null &&
       path !== '/' &&
       path !== '/home' &&
       !path.startsWith('/auth/login')

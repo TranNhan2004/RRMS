@@ -37,8 +37,6 @@ public class FileStorageQueryService : IFileStorageQueryService
         {
             case FileType.UserAvatar:
                 return;
-            case FileType.UserListView:
-                throw new ForbiddenException("Access to user exports is unavailable.");
             default:
                 throw new UnprocessableEntityException("File type is not supported");
         }

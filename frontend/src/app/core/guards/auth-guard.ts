@@ -1,28 +1,24 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { map, switchMap } from 'rxjs';
-import { AuthService } from '../services/auth-service';
-import { ClientCorrelationService } from '../services/client-correlation-service';
+import { SessionStore } from '../stores/session-store';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const authService = inject(AuthService);
+export const authGuard: CanActivateFn = async (_, state) => {
+  const sessionStore = inject(SessionStore);
   const router = inject(Router);
-  const correlationService = inject(ClientCorrelationService);
-  const clientActionId = correlationService.getOrStartAction();
 
-  return authService.checkAuthentication().pipe(
-    switchMap((isAuthenticated) => {
-      if (!isAuthenticated) {
-        return [
-          router.createUrlTree(['/auth/login'], {
-            queryParams: {
-              returnUrl: state.url,
-            },
-          }),
-        ];
-      }
+  try {
+    const authenticated = await sessionStore.load();
 
-      return authService.initializeCsrf().pipe(map(() => true));
-    }),
-  );
+    if (authenticated) {
+      return true;
+    }
+
+    return router.createUrlTree(['/auth/login'], {
+      queryParams: {
+        returnUrl: state.url,
+      },
+    });
+  } catch {
+    return router.createUrlTree(['/service-unavailable']);
+  }
 };

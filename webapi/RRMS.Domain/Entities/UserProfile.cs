@@ -1,6 +1,4 @@
-using RRMS.Domain.Enums.Common;
 using RRMS.Domain.Enums.Users;
-using RRMS.Domain.Enums.Uam;
 
 namespace RRMS.Domain.Entities;
 

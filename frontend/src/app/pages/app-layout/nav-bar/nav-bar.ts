@@ -1,14 +1,14 @@
 import { CdkOverlayOrigin } from '@angular/cdk/overlay';
 import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  input,
-  OnInit,
-  output,
-  signal,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    inject,
+    input,
+    OnInit,
+    output,
+    signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TpAvatar, TpBellNotification, TpTextButton } from '@team-platform/ui';
@@ -39,6 +39,7 @@ export class NavBar implements OnInit {
   private readonly clientCorrelationService = inject(ClientCorrelationService);
   private readonly notificationService = inject(NotificationService);
 
+  readonly showSideBar = input(false);
   readonly sideBarCollapsed = input(false);
   readonly sideBarToggle = output<void>();
 
@@ -151,12 +152,14 @@ export class NavBar implements OnInit {
         next: () => {
           this.successfulMarkAllReadCount++;
           for (const id of this.pendingMarkReadIds) {
-            if ((this.realtimeRevisions.get(id) ?? 0) <= requestRevision) this.pendingMarkReadIds.delete(id);
+            if ((this.realtimeRevisions.get(id) ?? 0) <= requestRevision)
+              this.pendingMarkReadIds.delete(id);
           }
           const readAt = new Date().toISOString();
           this.notifications.update((notifications) =>
             notifications.map((notification) =>
-              notification.isRead === true || (this.realtimeRevisions.get(notification.notificationId) ?? 0) > requestRevision
+              notification.isRead === true ||
+              (this.realtimeRevisions.get(notification.notificationId) ?? 0) > requestRevision
                 ? notification
                 : { ...notification, isRead: true, readAt },
             ),
@@ -175,9 +178,12 @@ export class NavBar implements OnInit {
   }
 
   private addNotification(notification: BellNotificationItem): void {
-    const current = this.notifications().find((item) => item.notificationId === notification.notificationId);
+    const current = this.notifications().find(
+      (item) => item.notificationId === notification.notificationId,
+    );
     if (current && Date.parse(notification.sentAt) < Date.parse(current.sentAt)) return;
-    if (current && notification.sentAt === current.sentAt && current.isRead && !notification.isRead) return;
+    if (current && notification.sentAt === current.sentAt && current.isRead && !notification.isRead)
+      return;
     this.realtimeRevisions.set(notification.notificationId, ++this.notificationRevision);
     this.pendingMarkReadIds.delete(notification.notificationId);
     this.notifications.update((notifications) => {
@@ -254,8 +260,8 @@ export class NavBar implements OnInit {
           if (this.successfulMarkAllReadCount === markAllReadCount) {
             this.notifications.update((notifications) =>
               notifications.map((notification) =>
-                notificationIdSet.has(notification.notificationId)
-                  && (this.realtimeRevisions.get(notification.notificationId) ?? 0) <= requestRevision
+                notificationIdSet.has(notification.notificationId) &&
+                (this.realtimeRevisions.get(notification.notificationId) ?? 0) <= requestRevision
                   ? { ...notification, isRead: false, readAt: null }
                   : notification,
               ),

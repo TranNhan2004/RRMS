@@ -42,7 +42,11 @@ public class AuthenticationServiceTests
             User = user,
             PasswordHash = "hash"
         }]);
-        _data.Setup(x => x.FindEligibleRolesAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(["Tenant"]);
+        _data.Setup(x => x.FindEligibleRoleDetailsAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync([new GetEligibleRoleResponseModel
+        {
+            Code = "Tenant",
+            DisplayName = "Tenant"
+        }]);
         _data.Setup(x => x.FindUserAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(user);
         _passwords.Setup(x => x.Verify("password", "hash")).Returns(true);
         var service = CreateService();
@@ -167,7 +171,15 @@ public class AuthenticationServiceTests
             PasswordHash = "hash"
         }]);
         _passwords.Setup(x => x.Verify("password", "hash")).Returns(true);
-        _data.Setup(x => x.FindEligibleRolesAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(["Landlord", "Tenant"]);
+        _data.Setup(x => x.FindEligibleRoleDetailsAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync([new GetEligibleRoleResponseModel
+        {
+            Code = "Landlord",
+            DisplayName = "Landlord"
+        }, new GetEligibleRoleResponseModel
+        {
+            Code = "Tenant",
+            DisplayName = "Tenant"
+        }]);
         _challenges.Setup(x => x.IssueAsync("role-selection", $"{id}:password", It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync("challenge");
         var service = CreateService();
 
@@ -180,7 +192,11 @@ public class AuthenticationServiceTests
 
         // Assert
         result.State.Should().Be("ROLE_SELECTION_REQUIRED");
-        result.Roles.Should().BeEquivalentTo(["Landlord", "Tenant"]);
+        result.Roles.Should().BeEquivalentTo(new[]
+        {
+            new { Code = "Landlord", DisplayName = "Landlord" },
+            new { Code = "Tenant", DisplayName = "Tenant" }
+        });
     }
 
     [Fact]
@@ -205,7 +221,11 @@ public class AuthenticationServiceTests
         // Arrange
         var id = Guid.NewGuid();
         _challenges.Setup(x => x.FindAsync("role-selection", "challenge", It.IsAny<CancellationToken>())).ReturnsAsync($"{id}:password");
-        _data.Setup(x => x.FindEligibleRolesAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(["Tenant"]);
+        _data.Setup(x => x.FindEligibleRoleDetailsAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync([new GetEligibleRoleResponseModel
+        {
+            Code = "Tenant",
+            DisplayName = "Tenant"
+        }]);
         var service = CreateService("challenge");
 
         // Act
@@ -225,7 +245,11 @@ public class AuthenticationServiceTests
         // Arrange
         var id = Guid.NewGuid();
         _challenges.Setup(x => x.FindAsync("role-selection", "challenge", It.IsAny<CancellationToken>())).ReturnsAsync($"{id}:password");
-        _data.Setup(x => x.FindEligibleRolesAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(["Tenant"]);
+        _data.Setup(x => x.FindEligibleRoleDetailsAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync([new GetEligibleRoleResponseModel
+        {
+            Code = "Tenant",
+            DisplayName = "Tenant"
+        }]);
         _data.Setup(x => x.FindUserAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(new User
         {
             Id = id,
@@ -253,7 +277,11 @@ public class AuthenticationServiceTests
         var challenge = $"{id}:password";
         _challenges.Setup(x => x.FindAsync("role-selection", "challenge", It.IsAny<CancellationToken>())).ReturnsAsync(challenge);
         _challenges.Setup(x => x.ConsumeAsync("role-selection", "challenge", It.IsAny<CancellationToken>())).ReturnsAsync(challenge);
-        _data.Setup(x => x.FindEligibleRolesAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(["Tenant"]);
+        _data.Setup(x => x.FindEligibleRoleDetailsAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync([new GetEligibleRoleResponseModel
+        {
+            Code = "Tenant",
+            DisplayName = "Tenant"
+        }]);
         _data.Setup(x => x.FindUserAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(new User
         {
             Id = id,
@@ -281,7 +309,15 @@ public class AuthenticationServiceTests
         var id = Guid.NewGuid();
         _challenges.Setup(x => x.FindAsync("role-selection", "challenge", It.IsAny<CancellationToken>())).ReturnsAsync($"{id}:password");
         _challenges.Setup(x => x.FindRemainingLifetimeAsync("role-selection", "challenge", It.IsAny<CancellationToken>())).ReturnsAsync(TimeSpan.FromMinutes(4));
-        _data.Setup(x => x.FindEligibleRolesAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(["Tenant", "Landlord"]);
+        _data.Setup(x => x.FindEligibleRoleDetailsAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync([new GetEligibleRoleResponseModel
+        {
+            Code = "Tenant",
+            DisplayName = "Tenant"
+        }, new GetEligibleRoleResponseModel
+        {
+            Code = "Landlord",
+            DisplayName = "Landlord"
+        }]);
         _data.Setup(x => x.FindUserAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(new User
         {
             Id = id,

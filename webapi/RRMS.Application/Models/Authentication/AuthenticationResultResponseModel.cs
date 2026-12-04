@@ -9,5 +9,5 @@ public class AuthenticationResultResponseModel
     public string? UserName { get; init; }
     public string? Email { get; init; }
     public string? ActiveRole { get; init; }
-    public IReadOnlyList<string>? Roles { get; init; }
+    public IReadOnlyList<GetEligibleRoleResponseModel>? Roles { get; init; }
 }

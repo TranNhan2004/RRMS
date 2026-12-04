@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Moq;
 using RRMS.Api.Controllers.V1;
+using RRMS.Api.Dtos.V1.Authentication;
 using RRMS.Application.Interfaces.Services.Authentication;
 using RRMS.Application.Models.Authentication;
 using RRMS.Infrastructure.Options;
@@ -16,6 +17,42 @@ namespace RRMS.Api.Tests.Controllers.V1;
 
 public class AuthenticationControllerTests
 {
+    [Fact]
+    public void FromModel_ShouldMapEligibleRoleDetails_WhenRolesArePresent()
+    {
+        // Arrange
+        var model = new AuthenticationResultResponseModel
+        {
+            Roles = [new GetEligibleRoleResponseModel
+            {
+                Code = "Tenant",
+                DisplayName = "Resident"
+            }]
+        };
+
+        // Act
+        var response = LoginResponse.FromModel(model);
+
+        // Assert
+        response.EligibleRoles.Should().BeEquivalentTo(new[]
+        {
+            new { Code = "Tenant", DisplayName = "Resident" }
+        });
+    }
+
+    [Fact]
+    public void FromModel_ShouldReturnNullEligibleRoles_WhenNoRolesAreProvided()
+    {
+        // Arrange
+        var model = new AuthenticationResultResponseModel();
+
+        // Act
+        var response = LoginResponse.FromModel(model);
+
+        // Assert
+        response.EligibleRoles.Should().BeNull();
+    }
+
     [Fact]
     public async Task GetPendingSessionAsync_ShouldReturnServiceResult_WhenPendingSessionIsAvailable()
     {

@@ -1,25 +1,25 @@
 import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-  Signal,
-  signal,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    output,
+    Signal,
+    signal,
 } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import {
-  isActive,
-  IsActiveMatchOptions,
-  Router,
-  RouterLink,
-  RouterLinkActive,
+    isActive,
+    IsActiveMatchOptions,
+    Router,
+    RouterLink,
+    RouterLinkActive,
 } from '@angular/router';
 import { TpTextButton } from '@team-platform/ui';
 import { HasAccess } from '../../../core/directives/has-access';
 import { RoleName } from '../../../core/enums/uam';
-import { AuthService } from '../../../core/services/auth-service';
+import { SessionStore } from '../../../core/stores/session-store';
 
 interface SideBarNavigationItem {
   label: string;
@@ -41,9 +41,9 @@ interface SideBarNavigationItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SideBar {
-  private readonly authService = inject(AuthService);
+  private readonly sessionStore = inject(SessionStore);
   private readonly router = inject(Router);
-  readonly currentUser = computed(() => this.authService.currentUser());
+  readonly currentUser = computed(() => this.sessionStore.currentUser());
 
   protected readonly expandedDropdownLabels = signal<ReadonlySet<string>>(new Set());
   private readonly childRouteMatchOptions: IsActiveMatchOptions = {

@@ -97,6 +97,84 @@ public class AuthenticationRepositoryTests
     }
 
     [Fact]
+    public async Task FindEligibleRoleDetailsAsync_ShouldReturnDistinctCodeAndDisplayName_WhenUserIsActiveAndVerified()
+    {
+        // Arrange
+        await using var context = CreateContext();
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "user@example.org",
+            Status = UserStatus.Active,
+            IsEmailVerified = true
+        };
+        var role = new Role
+        {
+            Id = Guid.NewGuid(),
+            Code = "Tenant",
+            DisplayName = "Resident"
+        };
+        context.Users.Add(user);
+        context.Roles.Add(role);
+        context.UserRoles.AddRange(new UserRole
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            RoleId = role.Id
+        }, new UserRole
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            RoleId = role.Id
+        });
+        await context.SaveChangesAsync();
+        var repository = new UserRoleRepository(Mock.Of<Serilog.ILogger>(), context);
+
+        // Act
+        var roles = await repository.FindEligibleRoleDetailsAsync(user.Id);
+
+        // Assert
+        roles.Should().BeEquivalentTo(new[]
+        {
+            new { Code = "Tenant", DisplayName = "Resident" }
+        });
+    }
+
+    [Fact]
+    public async Task FindEligibleRoleDetailsAsync_ShouldReturnNoRoles_WhenUserIsUnverified()
+    {
+        // Arrange
+        await using var context = CreateContext();
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "user@example.org",
+            Status = UserStatus.Active,
+            IsEmailVerified = false
+        };
+        var role = new Role
+        {
+            Id = Guid.NewGuid(),
+            Code = "Tenant",
+            DisplayName = "Resident"
+        };
+        context.AddRange(user, role, new UserRole
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            RoleId = role.Id
+        });
+        await context.SaveChangesAsync();
+        var repository = new UserRoleRepository(Mock.Of<Serilog.ILogger>(), context);
+
+        // Act
+        var roles = await repository.FindEligibleRoleDetailsAsync(user.Id);
+
+        // Assert
+        roles.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task FindEmailExistsAsync_ShouldIncludeDeletedUsers_WhenCheckingEmailReuse()
     {
         // Arrange

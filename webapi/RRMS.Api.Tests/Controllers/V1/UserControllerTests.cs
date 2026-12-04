@@ -16,6 +16,9 @@ public class UserControllerTests
     {
         // Arrange
         var id = Guid.NewGuid();
+        var addressLineId = Guid.NewGuid();
+        var wardId = Guid.NewGuid();
+        var provinceId = Guid.NewGuid();
         var service = new Mock<IUserQueryService>();
         service.Setup(x => x.GetCurrentUserAsync(CancellationToken.None)).ReturnsAsync(new GetCurrentUserResponseModel
         {
@@ -26,7 +29,16 @@ public class UserControllerTests
             ActiveRoleName = "Administrator",
             Profile = new GetCurrentUserProfileResponseModel
             {
-                FirstName = "Alice"
+                FirstName = "Alice",
+                AddressLine = new GetCurrentUserProfileAddressLineResponseModel
+                {
+                    AddressLineId = addressLineId,
+                    AddressLineDetails = "123 Main Street",
+                    WardId = wardId,
+                    WardName = "Ward",
+                    ProvinceId = provinceId,
+                    ProvinceName = "Province"
+                }
             }
         });
         var controller = new UserController(service.Object, Mock.Of<IUserCommandService>());
@@ -42,8 +54,30 @@ public class UserControllerTests
         response.ActiveRoleCode.Should().Be("Admin");
         response.ActiveRoleName.Should().Be("Administrator");
         response.Profile!.FirstName.Should().Be("Alice");
+        response.Profile.AddressLine.Should().BeEquivalentTo(new
+        {
+            AddressLineId = addressLineId,
+            AddressLineDetails = "123 Main Street",
+            WardId = wardId,
+            WardName = "Ward",
+            ProvinceId = provinceId,
+            ProvinceName = "Province"
+        });
         service.Verify(x => x.GetCurrentUserAsync(CancellationToken.None), Times.Once);
     }
+    [Fact]
+    public void FromModel_ShouldReturnNullAddressLine_WhenProfileHasNoAddress()
+    {
+        // Arrange
+        var model = new GetCurrentUserProfileResponseModel();
+
+        // Act
+        var response = GetCurrentUserProfileResponse.FromModel(model);
+
+        // Assert
+        response.AddressLine.Should().BeNull();
+    }
+
     [Fact]
     public async Task SetUserNameAsync_ShouldReturnUpdatedUserName_WhenServiceSucceeds()
     {

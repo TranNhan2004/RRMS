@@ -19,19 +19,6 @@
     </header>
 
     <div class="rr-app-layout-skeleton__workspace">
-      <aside class="rr-app-layout-skeleton__sidebar" aria-hidden="true">
-        <nav class="rr-app-layout-skeleton__sidebar-items">
-          @for (item of sideBarSkeletonItems; track $index) {
-            <div
-              class="rr-app-layout-skeleton__sidebar-item"
-              [class.rr-app-layout-skeleton__sidebar-item--child]="item.child"
-            >
-              <tp-skeleton variant="text" [width]="item.width" height="14px"></tp-skeleton>
-            </div>
-          }
-        </nav>
-      </aside>
-
       <main class="rr-app-layout-skeleton__main">
         <app-main-skeleton></app-main-skeleton>
       </main>
@@ -39,18 +26,24 @@
   </div>
 } @else {
   <app-nav-bar
+    [showSideBar]="showSideBar()"
     [sideBarCollapsed]="sideBarCollapsed()"
     (sideBarToggle)="toggleSideBar()"
   ></app-nav-bar>
 
   <div class="rr-app-shell">
-    <app-side-bar
-      [collapsed]="sideBarCollapsed()"
-      (expandRequested)="expandSideBar()"
-    ></app-side-bar>
+    @if (showSideBar()) {
+      <app-side-bar
+        [collapsed]="sideBarCollapsed()"
+        (expandRequested)="expandSideBar()"
+      ></app-side-bar>
+    }
 
     <main class="rr-app-shell__content">
-      <router-outlet></router-outlet>
+      <div class="rr-app-shell__page">
+        <router-outlet></router-outlet>
+      </div>
+      <app-footer [alignRight]="showSideBar()"></app-footer>
     </main>
   </div>
 }

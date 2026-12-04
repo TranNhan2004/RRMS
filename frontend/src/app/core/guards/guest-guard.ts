@@ -1,21 +1,17 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { map } from 'rxjs';
-import { AuthService } from '../services/auth-service';
 
-export const guestGuard: CanActivateFn = (route, state) => {
-  const authService = inject(AuthService);
+import { SessionStore } from '../stores/session-store';
+
+export const guestGuard: CanActivateFn = async () => {
+  const sessionStore = inject(SessionStore);
   const router = inject(Router);
 
-  return authService.checkAuthentication().pipe(
-    map((isAuthenticated) => {
-      if (!isAuthenticated) {
-        return true;
-      }
+  try {
+    const authenticated = await sessionStore.load(true);
 
-      const returnUrl = route.queryParamMap.get('returnUrl') ?? '/';
-
-      return router.parseUrl(returnUrl);
-    }),
-  );
+    return authenticated ? router.createUrlTree(['/home']) : true;
+  } catch {
+    return router.createUrlTree(['/service-unavailable']);
+  }
 };

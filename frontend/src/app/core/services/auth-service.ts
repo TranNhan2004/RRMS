@@ -1,50 +1,79 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
-import { catchError, map, Observable, of, tap } from 'rxjs';
-import { CurrentUser, LogoutRequest, LogoutResponse } from '../models/auth';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import type {
+  GoogleLinkResponse,
+  LoginRequest,
+  LoginResponse,
+  RegistrationRequest,
+  RegistrationResponse,
+  SelectRoleRequest,
+  SessionResponse,
+  VerifyEmailRequest,
+  VerifyEmailResponse,
+} from '../models/auth';
+import { skipAuthErrorHandling } from '../utils/auth';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly httpClient = inject(HttpClient);
 
-  private readonly _currentUser = signal<CurrentUser | null>(null);
-
-  readonly currentUser = this._currentUser.asReadonly();
-
-  checkAuthentication(): Observable<boolean> {
-    return this.httpClient
-      .get<CurrentUser>('users/me', {
-        withCredentials: true,
-      })
-      .pipe(
-        tap((user) => {
-          console.log(user);
-          this._currentUser.set(user);
-          console.log(this.currentUser());
-        }),
-        map(() => true),
-        catchError(() => {
-          this._currentUser.set(null);
-          return of(false);
-        }),
-      );
-  }
-
-  initializeCsrf(): Observable<void> {
-    return this.httpClient.get<void>('csrf', {
-      withCredentials: true,
+  register(request: RegistrationRequest): Observable<RegistrationResponse> {
+    return this.httpClient.post<RegistrationResponse>('auth/register', request, {
+      context: skipAuthErrorHandling(),
     });
   }
 
-  login(returnUrl: string = '/'): void {
-    window.location.href = '/api/v1/auth/login' + '?returnUrl=' + encodeURIComponent(returnUrl);
+  verifyEmail(request: VerifyEmailRequest): Observable<VerifyEmailResponse> {
+    return this.httpClient.post<VerifyEmailResponse>('auth/verify-email', request, {
+      context: skipAuthErrorHandling(),
+    });
   }
 
-  logout(req: LogoutRequest): Observable<LogoutResponse> {
-    return this.httpClient.post<LogoutResponse>('logout', req, {
-      withCredentials: true,
+  login(request: LoginRequest): Observable<LoginResponse> {
+    return this.httpClient.post<LoginResponse>('auth/login', request, {
+      context: skipAuthErrorHandling(),
     });
+  }
+
+  getPendingSession(): Observable<LoginResponse> {
+    return this.httpClient.get<LoginResponse>('auth/pending-session', {
+      context: skipAuthErrorHandling(),
+    });
+  }
+
+  selectRole(request: SelectRoleRequest): Observable<LoginResponse> {
+    return this.httpClient.post<LoginResponse>('auth/select-role', request, {
+      context: skipAuthErrorHandling(),
+    });
+  }
+
+  loginWithGoogle(): void {
+    window.location.assign(`${environment.api.baseUrl.replace(/\/+$/, '')}/auth/google/login`);
+  }
+
+  linkGoogle(): Observable<GoogleLinkResponse> {
+    return this.httpClient.post<GoogleLinkResponse>('auth/google/link', {});
+  }
+
+  switchRole(request: SelectRoleRequest): Observable<void> {
+    return this.httpClient.post<void>('auth/switch-role', request);
+  }
+
+  logout(): Observable<void> {
+    return this.httpClient.post<void>('auth/logout', {});
+  }
+
+  logoutAll(): Observable<void> {
+    return this.httpClient.post<void>('auth/logout-all', {});
+  }
+
+  getSessions(): Observable<SessionResponse[]> {
+    return this.httpClient.get<SessionResponse[]>('auth/sessions');
+  }
+
+  revokeSession(reference: string): Observable<void> {
+    return this.httpClient.delete<void>(`auth/sessions/${encodeURIComponent(reference)}`);
   }
 }

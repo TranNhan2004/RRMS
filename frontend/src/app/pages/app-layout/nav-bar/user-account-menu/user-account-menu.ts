@@ -1,17 +1,9 @@
 import { CdkOverlayOrigin } from '@angular/cdk/overlay';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  model,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import { Router } from '@angular/router';
 import { TpDivider, TpPopoverMenu, TpTextButton } from '@team-platform/ui';
-import { LogoutRequest } from '../../../../core/models/auth';
-import { AuthService } from '../../../../core/services/auth-service';
-import { ClientCorrelationService } from '../../../../core/services/client-correlation-service';
+import { AuthStore } from '../../../../core/stores/auth-store';
+import { SessionStore } from '../../../../core/stores/session-store';
 
 @Component({
   selector: 'app-user-account-menu',
@@ -21,30 +13,22 @@ import { ClientCorrelationService } from '../../../../core/services/client-corre
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserAccountMenu {
-  private readonly authService = inject(AuthService);
-  private readonly clientCorrelationService = inject(ClientCorrelationService);
+  private readonly authStore = inject(AuthStore);
+  private readonly sessionStore = inject(SessionStore);
   private readonly router = inject(Router);
 
   readonly open = model(false);
   readonly origin = input<CdkOverlayOrigin | null>(null);
-  readonly currentUser = computed(() => this.authService.currentUser());
+  readonly currentUser = computed(() => this.sessionStore.currentUser());
 
   protected navigateTo(path: string): void {
     this.open.set(false);
     this.router.navigateByUrl(path);
   }
 
-  logout(): void {
+  async logout(): Promise<void> {
     this.open.set(false);
-    const returnUrl = window.location.origin;
-    const request: LogoutRequest = { returnUrl };
-
-    this.clientCorrelationService.startAction();
-    this.authService.logout(request).subscribe({
-      next: (res) => {
-        window.location.assign(res.logoutUrl);
-      },
-    });
-    this.clientCorrelationService.completeAction();
+    await this.authStore.logout();
+    await this.router.navigateByUrl('/auth/login');
   }
 }

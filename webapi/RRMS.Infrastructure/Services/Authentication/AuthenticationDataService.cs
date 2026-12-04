@@ -1,4 +1,5 @@
 using RRMS.Application.Interfaces.Repositories;
+using RRMS.Application.Models.Authentication;
 using RRMS.Application.Interfaces.Services.Authentication;
 using RRMS.Domain.Entities;
 using RRMS.Domain.Constants.Uam;
@@ -42,6 +43,9 @@ public class AuthenticationDataService : IAuthenticationDataService
 
     public Task<IReadOnlyList<UserCredential>> FindCredentialsAsync(string identity, CancellationToken cancellationToken = default) =>
         _userCredentialRepository.FindByIdentityAsync(identity, cancellationToken);
+
+    public Task<IReadOnlyList<GetEligibleRoleResponseModel>> FindEligibleRoleDetailsAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        _userRoleRepository.FindEligibleRoleDetailsAsync(userId, cancellationToken);
 
     public Task<IReadOnlyList<string>> FindEligibleRolesAsync(Guid userId, CancellationToken cancellationToken = default) =>
         _userRoleRepository.FindEligibleRoleCodesAsync(userId, cancellationToken);

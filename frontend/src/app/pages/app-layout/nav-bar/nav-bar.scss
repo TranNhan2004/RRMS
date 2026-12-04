@@ -35,13 +35,16 @@
   &__logo {
     display: block;
     flex: 0 0 auto;
+    margin-left: 10px;
     border-radius: var(--tp-radius-md);
   }
 
   &__name {
+    font-family: 'Bricolage Grotesque';
     font-size: var(--tp-text-xl);
     color: var(--tp-color-teal-500);
-    font-weight: 600;
+    margin-left: 10px;
+    font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.01em;
     white-space: nowrap;

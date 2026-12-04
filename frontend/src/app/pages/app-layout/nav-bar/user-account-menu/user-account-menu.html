@@ -10,7 +10,7 @@
     <div class="rr-user-account-menu__content">
       <div class="rr-user-account-menu__identity">
         <p class="rr-user-account-menu__display-name">
-          {{ currentUser()?.displayName || 'Account' }}
+          {{ currentUser()?.profile?.firstName || currentUser()?.userName || 'Account' }}
         </p>
         <p class="rr-user-account-menu__username">{{ currentUser()?.userName ?? '' }}</p>
       </div>

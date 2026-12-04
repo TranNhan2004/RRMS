@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { RoleName } from './core/enums/uam';
+import { RoleCode } from './core/enums/uam';
 import { authGuard } from './core/guards/auth-guard';
 import { authorizationGuard } from './core/guards/authorization-guard';
 import { guestGuard } from './core/guards/guest-guard';
@@ -13,6 +13,7 @@ export const routes: Routes = [
   // Public routes
   {
     path: 'auth/login',
+    title: 'Đăng nhập',
     component: Login,
     canActivate: [guestGuard],
   },
@@ -23,6 +24,7 @@ export const routes: Routes = [
   },
   {
     path: 'home',
+    title: 'Trang chủ',
     component: Home,
   },
 
@@ -37,14 +39,12 @@ export const routes: Routes = [
         children: [
           {
             path: 'users-management',
+            title: 'QL người dùng',
             canActivate: [authorizationGuard],
             data: {
-              roles: [RoleName.Admin],
+              roles: [RoleCode.Admin],
             },
-            loadComponent: () =>
-              import('./pages/admin-settings/users-management/users-management').then(
-                (m) => m.UsersManagement,
-              ),
+            component: NotFound,
           },
         ],
       },

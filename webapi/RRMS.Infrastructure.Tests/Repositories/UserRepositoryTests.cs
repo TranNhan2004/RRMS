@@ -59,6 +59,118 @@ public class UserRepositoryTests
     }
 
     [Fact]
+    public async Task FindCurrentUserAsync_ShouldReturnAddressDetails_WhenProfileHasAddress()
+    {
+        // Arrange
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var context = new AppDbContext(options);
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "user@example.org"
+        };
+        var role = new Role
+        {
+            Id = Guid.NewGuid(),
+            Code = "Tenant",
+            DisplayName = "Tenant"
+        };
+        var province = new Province
+        {
+            Id = Guid.NewGuid(),
+            Name = "Province",
+            ProvinceCode = "01",
+            ShortName = "P",
+            Code = "P",
+            PlaceType = "Province",
+            Country = "VN"
+        };
+        var ward = new Ward
+        {
+            Id = Guid.NewGuid(),
+            Name = "Ward",
+            WardCode = "001",
+            ProvinceId = province.Id
+        };
+        var addressLine = new AddressLine
+        {
+            Id = Guid.NewGuid(),
+            Details = "123 Main Street",
+            WardId = ward.Id
+        };
+        context.AddRange(user, role, province, ward, addressLine);
+        context.Add(new UserRole
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            RoleId = role.Id
+        });
+        context.Add(new UserProfile
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            AddressLineId = addressLine.Id
+        });
+        await context.SaveChangesAsync();
+        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+
+        // Act
+        var result = await repository.FindCurrentUserAsync(user.Id, "Tenant");
+
+        // Assert
+        result!.Profile!.AddressLine.Should().BeEquivalentTo(new
+        {
+            AddressLineId = addressLine.Id,
+            AddressLineDetails = addressLine.Details,
+            WardId = ward.Id,
+            WardName = ward.Name,
+            ProvinceId = province.Id,
+            ProvinceName = province.Name
+        });
+    }
+
+    [Fact]
+    public async Task FindCurrentUserAsync_ShouldReturnNullAddressLine_WhenProfileHasNoAddress()
+    {
+        // Arrange
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var context = new AppDbContext(options);
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "user@example.org"
+        };
+        var role = new Role
+        {
+            Id = Guid.NewGuid(),
+            Code = "Tenant",
+            DisplayName = "Tenant"
+        };
+        context.AddRange(user, role);
+        context.Add(new UserRole
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            RoleId = role.Id
+        });
+        context.Add(new UserProfile
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id
+        });
+        await context.SaveChangesAsync();
+        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+
+        // Act
+        var result = await repository.FindCurrentUserAsync(user.Id, "Tenant");
+
+        // Assert
+        result.Should().NotBeNull();
+        result!.Profile.Should().NotBeNull();
+        result.Profile!.AddressLine.Should().BeNull();
+    }
+
+    [Fact]
     public async Task FindLocalBypassUserAsync_ShouldReturnAllAssignedRoleCodes_WhenActiveRoleCodeMatches()
     {
         // Arrange

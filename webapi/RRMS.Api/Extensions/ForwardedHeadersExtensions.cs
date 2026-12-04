@@ -27,7 +27,7 @@ public static class ForwardedHeadersExtensions
                 "ForwardedHeaders:KnownNetworks must contain valid CIDR networks.")
             .ValidateOnStart();
 
-        services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(options =>
+        services.Configure<ForwardedHeadersOptions>(options =>
         {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             foreach (var proxy in config.KnownProxies)

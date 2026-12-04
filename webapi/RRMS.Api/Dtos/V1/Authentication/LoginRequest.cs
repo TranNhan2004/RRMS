@@ -1,4 +1,3 @@
-using RRMS.Domain.Constants.Authentication;
 using System.ComponentModel.DataAnnotations;
 using RRMS.Application.Models.Authentication;
 

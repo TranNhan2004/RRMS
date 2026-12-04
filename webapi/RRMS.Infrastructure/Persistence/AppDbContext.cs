@@ -25,6 +25,8 @@ public class AppDbContext : DbContext, IUnitOfWork
     public DbSet<UserIdentity> UserIdentities => Set<UserIdentity>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<FileStorage> FileStorages => Set<FileStorage>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public async Task<int> SaveChangesAsync(

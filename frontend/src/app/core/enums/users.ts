@@ -7,5 +7,4 @@ export enum UserStatus {
 export enum UserGender {
   Male = 'Male',
   Female = 'Female',
-  Unknown = 'Unknown',
 }

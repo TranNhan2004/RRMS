@@ -1,23 +1,23 @@
 import { CdkOverlayOrigin } from '@angular/cdk/overlay';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
-  Component,
-  TemplateRef,
-  computed,
-  inject,
-  input,
-  model,
-  output,
-  viewChild,
+    ChangeDetectionStrategy,
+    Component,
+    TemplateRef,
+    computed,
+    inject,
+    input,
+    model,
+    output,
+    viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  TpDivider,
-  TpPopoverMenu,
-  TpSkeleton,
-  TpSlideToggle,
-  TpTextButton,
+    TpDivider,
+    TpPopoverMenu,
+    TpSkeleton,
+    TpSlideToggle,
+    TpTextButton,
 } from '@team-platform/ui';
 import { finalize } from 'rxjs';
 import { BELL_NOTIFICATION_TITLES } from '../../../../core/constants/notifications';

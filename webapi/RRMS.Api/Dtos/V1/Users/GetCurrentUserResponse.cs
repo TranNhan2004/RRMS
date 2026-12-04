@@ -18,7 +18,7 @@ public class GetCurrentUserResponse
         Email = model.Email,
         ActiveRoleCode = model.ActiveRoleCode,
         ActiveRoleName = model.ActiveRoleName,
-        Profile = model.Profile == null ? null : GetCurrentUserProfileResponse.FromModel(model.Profile)
+        Profile = model.Profile is null ? null : GetCurrentUserProfileResponse.FromModel(model.Profile)
     };
 }
 
@@ -30,6 +30,7 @@ public class GetCurrentUserProfileResponse
     public DateOnly? BirthDate { get; init; }
     public string? Sex { get; init; }
     public DateTimeOffset? AddressUpdatedAt { get; init; }
+    public GetCurrentUserProfileAddressLineResponse? AddressLine { get; init; }
 
     public static GetCurrentUserProfileResponse FromModel(GetCurrentUserProfileResponseModel model) => new()
     {
@@ -38,6 +39,27 @@ public class GetCurrentUserProfileResponse
         LastName = model.LastName,
         BirthDate = model.BirthDate,
         Sex = model.Sex?.ToString().ToUpperInvariant(),
-        AddressUpdatedAt = model.AddressUpdatedAt
+        AddressUpdatedAt = model.AddressUpdatedAt,
+        AddressLine = model.AddressLine is null ? null : GetCurrentUserProfileAddressLineResponse.FromModel(model.AddressLine)
+    };
+}
+
+public class GetCurrentUserProfileAddressLineResponse
+{
+    public Guid AddressLineId { get; init; }
+    public string AddressLineDetails { get; init; } = null!;
+    public Guid WardId { get; init; }
+    public string WardName { get; init; } = null!;
+    public Guid ProvinceId { get; init; }
+    public string ProvinceName { get; init; } = null!;
+
+    public static GetCurrentUserProfileAddressLineResponse FromModel(GetCurrentUserProfileAddressLineResponseModel model) => new()
+    {
+        AddressLineId = model.AddressLineId,
+        AddressLineDetails = model.AddressLineDetails,
+        WardId = model.WardId,
+        WardName = model.WardName,
+        ProvinceId = model.ProvinceId,
+        ProvinceName = model.ProvinceName
     };
 }

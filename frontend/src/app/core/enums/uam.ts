@@ -1,7 +1,7 @@
 export enum RoleName {
-  Admin = 'Admin',
-  Landlord = 'Landlord',
-  Tenant = 'Tenant',
+  Admin = 'Quản trị viên',
+  Landlord = 'Chủ trọ',
+  Tenant = 'Người thuê',
 }
 
 export enum RoleCode {

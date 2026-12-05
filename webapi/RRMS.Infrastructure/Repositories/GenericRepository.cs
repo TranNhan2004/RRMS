@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using RRMS.Application.Interfaces.Repositories;
 
@@ -27,19 +28,44 @@ public abstract class GenericRepository<T> : IGenericRepository<T> where T : cla
     }
 
     public virtual async Task<T?> FindFirstByConditionAsync(
-        Func<IQueryable<T>, IQueryable<T>> condition,
+        Expression<Func<T, bool>>? conditions = null,
+        IReadOnlyList<Expression<Func<T, object?>>>? include = null,
+        IReadOnlyList<(Expression<Func<T, object?>> Field, bool IsAscending)>? orderBy = null,
         bool trackChanges = false,
-        CancellationToken cancellationToken = default
-   )
+        bool ignoreSoftDeletedQueryFilter = false,
+        CancellationToken cancellationToken = default)
     {
         IQueryable<T> query = _dbContext.Set<T>();
-
+        if (ignoreSoftDeletedQueryFilter)
+        {
+            query = query.IgnoreQueryFilters();
+        }
+        if (conditions is not null)
+        {
+            query = query.Where(conditions);
+        }
+        if (include is not null)
+        {
+            foreach (var navigation in include)
+            {
+                query = query.Include(navigation);
+            }
+        }
+        if (orderBy is { Count: > 0 })
+        {
+            IOrderedQueryable<T>? orderedQuery = null;
+            foreach (var (field, isAscending) in orderBy)
+            {
+                orderedQuery = orderedQuery is null
+                    ? isAscending ? query.OrderBy(field) : query.OrderByDescending(field)
+                    : isAscending ? orderedQuery.ThenBy(field) : orderedQuery.ThenByDescending(field);
+            }
+            query = orderedQuery!;
+        }
         if (!trackChanges)
         {
-            query = query.AsNoTracking();
+            return await query.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
         }
-
-        query = condition(query);
         return await query.FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -48,44 +74,63 @@ public abstract class GenericRepository<T> : IGenericRepository<T> where T : cla
         CancellationToken cancellationToken = default)
     {
         IQueryable<T> query = _dbContext.Set<T>();
-
         if (!trackChanges)
         {
-            query = query.AsNoTracking();
+            return await query.AsNoTracking().ToListAsync(cancellationToken);
         }
-
         return await query.ToListAsync(cancellationToken);
     }
 
     public virtual async Task<IReadOnlyList<T>> FindAllByConditionAsync(
-        Func<IQueryable<T>, IQueryable<T>> condition,
+        Expression<Func<T, bool>>? conditions = null,
+        IReadOnlyList<Expression<Func<T, object?>>>? include = null,
+        IReadOnlyList<(Expression<Func<T, object?>> Field, bool IsAscending)>? orderBy = null,
+        int? limit = null,
         bool trackChanges = false,
+        bool ignoreSoftDeletedQueryFilter = false,
         CancellationToken cancellationToken = default)
     {
+        if (limit is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(limit));
+        }
+
         IQueryable<T> query = _dbContext.Set<T>();
+        if (ignoreSoftDeletedQueryFilter)
+        {
+            query = query.IgnoreQueryFilters();
+        }
+        if (conditions is not null)
+        {
+            query = query.Where(conditions);
+        }
+        if (include is not null)
+        {
+            foreach (var navigation in include)
+            {
+                query = query.Include(navigation);
+            }
+        }
+        if (orderBy is { Count: > 0 })
+        {
+            IOrderedQueryable<T>? orderedQuery = null;
+            foreach (var (field, isAscending) in orderBy)
+            {
+                orderedQuery = orderedQuery is null
+                    ? isAscending ? query.OrderBy(field) : query.OrderByDescending(field)
+                    : isAscending ? orderedQuery.ThenBy(field) : orderedQuery.ThenByDescending(field);
+            }
+            query = orderedQuery!;
+        }
+        if (limit is not null)
+        {
+            query = query.Take(limit.Value);
+        }
 
         if (!trackChanges)
         {
-            query = query.AsNoTracking();
+            return await query.AsNoTracking().ToListAsync(cancellationToken);
         }
-
-        query = condition(query);
         return await query.ToListAsync(cancellationToken);
     }
-
-    public IQueryable<T> QueryByCondition(
-        Func<IQueryable<T>, IQueryable<T>> condition,
-        bool trackChanges = false)
-    {
-        IQueryable<T> query = _dbContext.Set<T>();
-
-        if (!trackChanges)
-        {
-            query = query.AsNoTracking();
-        }
-
-        query = condition(query);
-        return query;
-    }
-
 }

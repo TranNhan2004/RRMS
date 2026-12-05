@@ -1,7 +1,6 @@
 export const environment = {
   local: false,
   production: false,
-  api: {
-    baseUrl: 'http://localhost:5000/api/v1/',
-  },
+  apiUrl: '/api/v1',
+  hubUrl: '/hubs/realtime',
 };

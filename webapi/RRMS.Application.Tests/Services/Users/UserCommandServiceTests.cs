@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AwesomeAssertions;
 using Moq;
 using RRMS.Application.Interfaces.Contexts;
@@ -101,13 +102,13 @@ public class UserCommandServiceTests
 
         // Assert
         await action.Should().ThrowAsync<UnprocessableEntityException>();
-        userRepository.Verify(value => value.FindFirstByConditionAsync(It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        userRepository.Verify(value => value.FindFirstByConditionAsync(It.IsAny<Expression<Func<User, bool>>>(), null, null, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private static Mock<IUserRepository> CreateRepository(User? user)
     {
         var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(value => value.FindFirstByConditionAsync(It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), true, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        userRepository.Setup(value => value.FindFirstByConditionAsync(It.IsAny<Expression<Func<User, bool>>>(), null, null, true, false, It.IsAny<CancellationToken>())).ReturnsAsync(user);
         return userRepository;
     }
 

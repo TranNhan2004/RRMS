@@ -50,7 +50,7 @@ export class AuthService {
   }
 
   loginWithGoogle(): void {
-    window.location.assign(`${environment.api.baseUrl.replace(/\/+$/, '')}/auth/google/login`);
+    window.location.assign(`${environment.apiUrl.replace(/\/+$/, '')}/auth/google/login`);
   }
 
   linkGoogle(): Observable<GoogleLinkResponse> {

@@ -1,22 +1,22 @@
 import { CdkOverlayOrigin } from '@angular/cdk/overlay';
 import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    DestroyRef,
-    inject,
-    input,
-    OnInit,
-    output,
-    signal,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TpAvatar, TpBellNotification, TpTextButton } from '@team-platform/ui';
 import { finalize } from 'rxjs';
-import { BellNotificationItem, NotificationItem } from '../../../core/models/notifications';
 import { ClientCorrelationService } from '../../../core/services/client-correlation-service';
 import { NotificationService } from '../../../core/services/notification-service';
 import { mergeNotifications } from '../../../core/utils/notifications';
+import { NotificationItem } from './../../../core/models/notifications';
 import { BellNotificationMenu } from './bell-notification-menu/bell-notification-menu';
 import { UserAccountMenu } from './user-account-menu/user-account-menu';
 
@@ -50,11 +50,11 @@ export class NavBar implements OnInit {
   readonly notifications = signal<NotificationItem[]>([]);
   readonly visibleNotifications = computed(() =>
     this.isUnreadOnly()
-      ? this.notifications().filter((notification) => notification.isRead !== true)
+      ? this.notifications().filter((notification) => notification.readAt === null)
       : this.notifications(),
   );
   readonly unreadCount = computed(
-    () => this.notifications().filter((notification) => notification.isRead !== true).length,
+    () => this.notifications().filter((notification) => notification.readAt === null).length,
   );
   readonly isMarkingAllNotificationsRead = signal(false);
 
@@ -111,12 +111,12 @@ export class NavBar implements OnInit {
     const notification = this.notifications().find(
       (item) => item.notificationId === notificationId,
     );
-    if (!notification || notification.isRead === true) return;
+    if (!notification || notification.readAt !== null) return;
 
     const readAt = new Date().toISOString();
     this.notifications.update((notifications) =>
       notifications.map((item) =>
-        item.notificationId === notificationId ? { ...item, isRead: true, readAt } : item,
+        item.notificationId === notificationId ? { ...item, readAt } : item,
       ),
     );
     this.pendingMarkReadIds.add(notificationId);
@@ -126,7 +126,7 @@ export class NavBar implements OnInit {
   markAllNotificationsRead(): void {
     if (
       this.isMarkingAllNotificationsRead() ||
-      !this.notifications().some((notification) => notification.isRead !== true)
+      !this.notifications().some((notification) => notification.readAt === null)
     ) {
       return;
     }
@@ -158,10 +158,10 @@ export class NavBar implements OnInit {
           const readAt = new Date().toISOString();
           this.notifications.update((notifications) =>
             notifications.map((notification) =>
-              notification.isRead === true ||
+              notification.readAt !== null ||
               (this.realtimeRevisions.get(notification.notificationId) ?? 0) > requestRevision
                 ? notification
-                : { ...notification, isRead: true, readAt },
+                : { ...notification, readAt },
             ),
           );
         },
@@ -177,12 +177,17 @@ export class NavBar implements OnInit {
     this.isUserAccountMenuOpen.update((isOpen) => !isOpen);
   }
 
-  private addNotification(notification: BellNotificationItem): void {
+  private addNotification(notification: NotificationItem): void {
     const current = this.notifications().find(
       (item) => item.notificationId === notification.notificationId,
     );
     if (current && Date.parse(notification.sentAt) < Date.parse(current.sentAt)) return;
-    if (current && notification.sentAt === current.sentAt && current.isRead && !notification.isRead)
+    if (
+      current &&
+      notification.sentAt === current.sentAt &&
+      current.readAt !== null &&
+      notification.readAt === null
+    )
       return;
     this.realtimeRevisions.set(notification.notificationId, ++this.notificationRevision);
     this.pendingMarkReadIds.delete(notification.notificationId);

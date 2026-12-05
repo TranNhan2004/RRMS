@@ -95,11 +95,11 @@
               ],
               "outputHashing": "all"
             },
-            "test": {
+            "tst": {
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.test.ts"
+                  "with": "src/environments/environment.tst.ts"
                 }
               ],
               "budgets": [
@@ -139,16 +139,20 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "frontend:build:production"
+              "buildTarget": "frontend:build:production",
+              "proxyConfig": "proxy/proxy.production.json"
             },
             "dev": {
-              "buildTarget": "frontend:build:dev"
+              "buildTarget": "frontend:build:dev",
+              "proxyConfig": "proxy/proxy.dev.json"
             },
-            "test": {
-              "buildTarget": "frontend:build:test"
+            "tst": {
+              "buildTarget": "frontend:build:tst",
+              "proxyConfig": "proxy/proxy.tst.json"
             },
             "development": {
-              "buildTarget": "frontend:build:development"
+              "buildTarget": "frontend:build:development",
+              "proxyConfig": "proxy/proxy.development.json"
             }
           },
           "defaultConfiguration": "development"

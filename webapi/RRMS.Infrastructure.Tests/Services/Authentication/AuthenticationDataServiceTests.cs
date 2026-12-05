@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AwesomeAssertions;
 using Moq;
 using RRMS.Application.Interfaces.Repositories;
@@ -39,9 +40,10 @@ public class AuthenticationDataServiceTests
         }.AsQueryable();
         using var cancellationSource = new CancellationTokenSource();
         _users.Setup(repository => repository.FindFirstByConditionAsync(
-                It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, cancellationSource.Token))
-            .ReturnsAsync((Func<IQueryable<User>, IQueryable<User>> condition, bool _, CancellationToken _) =>
-                condition(candidates).FirstOrDefault());
+                It.IsAny<Expression<Func<User, bool>>>(), null, null, false, false, cancellationSource.Token))
+            .ReturnsAsync((Expression<Func<User, bool>> condition, IReadOnlyList<Expression<Func<User, object?>>>? _,
+                IReadOnlyList<(Expression<Func<User, object?>> Field, bool IsAscending)>? _, bool _, bool _, CancellationToken _) =>
+                candidates.FirstOrDefault(condition.Compile()));
 
         // Act
         var result = await CreateService().FindUserAsync(userId, cancellationSource.Token);
@@ -49,7 +51,7 @@ public class AuthenticationDataServiceTests
         // Assert
         result.Should().BeSameAs(expected);
         _users.Verify(repository => repository.FindFirstByConditionAsync(
-            It.IsAny<Func<IQueryable<User>, IQueryable<User>>>(), false, cancellationSource.Token), Times.Once);
+            It.IsAny<Expression<Func<User, bool>>>(), null, null, false, false, cancellationSource.Token), Times.Once);
     }
 
     [Fact]

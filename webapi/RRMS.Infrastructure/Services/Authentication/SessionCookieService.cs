@@ -34,6 +34,14 @@ public class SessionCookieService
         _session = _auth.Session;
     }
 
+    public string? ReadSessionKey(HttpContext context)
+    {
+        var options = _options.Get(AuthenticationSchemes.Session);
+        var encrypted = options.CookieManager.GetRequestCookie(context, options.Cookie.Name!);
+        var ticket = encrypted is null ? null : options.TicketDataFormat.Unprotect(encrypted);
+        return ticket?.Principal.FindFirst(SessionIdClaim)?.Value;
+    }
+
     public string? ReadPending(HttpContext context) => context.Request.Cookies[_auth.PendingSession.Cookie.Name];
 
     public void WritePending(HttpContext context, string token)

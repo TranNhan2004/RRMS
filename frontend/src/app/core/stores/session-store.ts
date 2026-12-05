@@ -2,7 +2,9 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { SessionState } from '../models/auth';
+import { CsrfService } from '../services/csrf-service';
 import { UserService } from '../services/user-service';
 
 @Injectable({
@@ -10,6 +12,7 @@ import { UserService } from '../services/user-service';
 })
 export class SessionStore {
   private readonly userService = inject(UserService);
+  private readonly csrfService = inject(CsrfService);
 
   private readonly _state = signal<SessionState>({
     status: 'unknown',
@@ -57,6 +60,10 @@ export class SessionStore {
 
   private async fetchSession(revision: number): Promise<boolean> {
     try {
+      if (environment.local) {
+        await firstValueFrom(this.csrfService.getCsrf());
+      }
+
       const currentUser = await firstValueFrom(this.userService.getCurrentUser());
 
       if (revision !== this.revision) {

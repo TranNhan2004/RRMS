@@ -118,7 +118,10 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
                 switch (state)
                 {
                     case EntityState.Added:
-                        auditable.CreatedAt = now;
+                        if (auditable is not Notification || auditable.CreatedAt == default)
+                        {
+                            auditable.CreatedAt = now;
+                        }
                         auditable.CreatedById = parsedActorId == Guid.Empty ? null : parsedActorId;
                         break;
                     case EntityState.Modified:

@@ -25,6 +25,8 @@ using RRMS.Application.Interfaces.Services.ObjectStorages;
 using RRMS.Infrastructure.Services.ObjectStorages;
 using RRMS.Application.Interfaces.Services.Exports;
 using RRMS.Infrastructure.Services.ExportJobs;
+using RRMS.Application.Interfaces.Services.Notifications;
+using RRMS.Infrastructure.Services.Realtime;
 
 namespace RRMS.Infrastructure;
 
@@ -111,9 +113,6 @@ public static class DependencyInjection
             .AddOptions<CorsOptions>()
             .BindConfiguration(CorsOptions.SectionName)
             .Validate(options => options.AllowedOrigins != null && options.AllowedOrigins.All(OptionsValidation.CorsOrigin), "Cors:AllowedOrigins must contain explicit HTTP or HTTPS origins.")
-            .Validate(options => OptionsValidation.NonEmptyValues(options.AllowedMethods), "Cors:AllowedMethods must not contain empty values.")
-            .Validate(options => OptionsValidation.NonEmptyValues(options.AllowedHeaders), "Cors:AllowedHeaders must not contain empty values.")
-            .Validate(options => options.AllowedOrigins == null || options.AllowedOrigins.Length == 0 || (options.AllowedMethods?.Length > 0 && options.AllowedHeaders?.Length > 0), "CORS methods and headers are required when origins are configured.")
             .ValidateOnStart();
 
         services
@@ -131,7 +130,10 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string environmentName = "Development")
     {
         // Database
         var dbConnectionString = configuration.GetConnectionString("PostgreSQL")
@@ -161,6 +163,22 @@ public static class DependencyInjection
 
         var cacheConnectionString = configuration.GetConnectionString("Redis")
             ?? throw new InvalidOperationException("Connection string of 'Redis' not found.");
+
+        // SignalR 
+        var signalRPrefix = $"rrms:{environmentName.ToLowerInvariant()}:signalr";
+
+        services
+            .AddSignalR(options =>
+            {
+                options.KeepAliveInterval = TimeSpan.FromSeconds(15);
+                options.ClientTimeoutInterval = TimeSpan.FromSeconds(30);
+            })
+            .AddStackExchangeRedis(cacheConnectionString, options =>
+            {
+                options.Configuration.ChannelPrefix = RedisChannel.Literal(signalRPrefix);
+            });
+
+        services.AddScoped<INotificationSenderService, NotificationSenderService>();
 
         // Cache service
         services.AddSingleton<IConnectionMultiplexer>(sp =>

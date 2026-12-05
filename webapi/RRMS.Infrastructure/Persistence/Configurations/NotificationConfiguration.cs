@@ -26,11 +26,9 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
                 value => value == null ? null : value.RootElement.GetRawText(),
                 value => value == null ? null : JsonDocument.Parse(value, default));
 
-        builder.Property(x => x.IsRead)
-            .HasColumnName("is_read");
-
         builder.Property(x => x.ReadAt)
-            .HasColumnName("read_at");
+            .HasColumnName("read_at")
+            .IsConcurrencyToken();
 
         builder.Property(x => x.UserId)
             .HasColumnName("user_id");
@@ -42,5 +40,17 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
 
         builder.HasIndex(x => x.UserId)
             .HasDatabaseName("idx_notifications_user_id");
+
+        builder.HasIndex(x => new { x.UserId, x.ReadAt })
+            .HasDatabaseName("idx_notifications_user_id_read_at");
+
+        builder.HasIndex(x => new { x.UserId, x.CreatedAt, x.Id })
+            .IsDescending(false, true, true)
+            .HasFilter("deleted_at IS NULL")
+            .HasDatabaseName("idx_notifications_user_created_id");
+
+        builder.HasIndex(x => x.UserId, "idx_notifications_user_unread")
+            .HasFilter("read_at IS NULL AND deleted_at IS NULL")
+            .HasDatabaseName("idx_notifications_user_unread");
     }
 }

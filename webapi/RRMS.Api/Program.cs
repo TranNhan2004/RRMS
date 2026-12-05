@@ -9,6 +9,10 @@ using RRMS.Infrastructure.Persistence.Extensions;
 using RRMS.Infrastructure.Persistence;
 using RRMS.Domain.Constants.Policies;
 using RRMS.Api;
+using Microsoft.AspNetCore.Http.Connections;
+using RRMS.Api.Hubs;
+using RRMS.Infrastructure.Services.Realtime;
+using RRMS.Application.Interfaces.Realtime;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,7 +45,8 @@ var exposeApiDocs =
 
 builder.Services.AddApplicationOptions(builder.Configuration);
 builder.Services.AddApplication(builder.Configuration);
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.EnvironmentName);
+builder.Services.AddSingleton<IRealtimePublisher, SignalRRealtimePublisher<RealtimeHub>>();
 builder.Services.AddApplicationAuthentication(builder.Configuration);
 builder.Services.AddApplicationAuthorization();
 builder.Services.AddApplicationCsrf();
@@ -114,6 +119,9 @@ if (exposeApiDocs)
     app.UseSwaggerUI();
 }
 
+app.UseWebSockets();
+app.UseMiddleware<RealtimeOriginMiddleware>();
+
 app.UseRouting();
 app.UseCors(CorsPolicies.Default);
 
@@ -123,6 +131,11 @@ app.UseAuthorization();
 app.UseApplicationCsrf();
 
 app.MapControllers();
+app.MapHub<RealtimeHub>("/hubs/realtime", options =>
+{
+    options.Transports = HttpTransportType.WebSockets;
+    options.CloseOnAuthenticationExpiration = true;
+}).RequireAuthorization();
 
 await app.RunAsync();
 

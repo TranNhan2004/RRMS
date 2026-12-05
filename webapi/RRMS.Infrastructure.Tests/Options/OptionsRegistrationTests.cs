@@ -149,8 +149,6 @@ public class OptionsRegistrationTests
         // Arrange
         var values = ValidConfiguration();
         values.Remove("Cors:AllowedOrigins:0");
-        values.Remove("Cors:AllowedMethods:0");
-        values.Remove("Cors:AllowedHeaders:0");
         using var provider = CreateProvider(values);
 
         // Act
@@ -158,23 +156,6 @@ public class OptionsRegistrationTests
 
         // Assert
         cors.AllowedOrigins.Should().BeEmpty();
-        cors.AllowedMethods.Should().BeEmpty();
-        cors.AllowedHeaders.Should().BeEmpty();
-    }
-
-    [Fact]
-    public void CorsOptions_ShouldRejectMissingMethods_WhenOriginsAreConfigured()
-    {
-        // Arrange
-        var values = ValidConfiguration();
-        values.Remove("Cors:AllowedMethods:0");
-        using var provider = CreateProvider(values);
-
-        // Act
-        var action = () => provider.GetRequiredService<IOptions<CorsOptions>>().Value;
-
-        // Assert
-        action.Should().Throw<OptionsValidationException>();
     }
 
     [Fact]
@@ -290,8 +271,6 @@ public class OptionsRegistrationTests
         ["Email:Port"] = "587",
         ["Email:DefaultFromEmail"] = "sender@example.org",
         ["Email:QueueCapacity"] = "32",
-        ["Cors:AllowedOrigins:0"] = "https://example.org",
-        ["Cors:AllowedMethods:0"] = "GET",
-        ["Cors:AllowedHeaders:0"] = "Content-Type"
+        ["Cors:AllowedOrigins:0"] = "https://example.org"
     };
 }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Models.Users;
 using RRMS.Domain.Entities;
+using RRMS.Domain.Enums.Users;
 using RRMS.Infrastructure.Persistence;
 
 namespace RRMS.Infrastructure.Repositories;
@@ -11,6 +12,9 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     public UserRepository(Serilog.ILogger logger, AppDbContext context) : base(logger, context)
     {
     }
+
+    public Task<int> FindActiveUserCountAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default) =>
+        _dbContext.Set<User>().CountAsync(user => userIds.Contains(user.Id) && user.Status == UserStatus.Active, cancellationToken);
 
     public Task<bool> FindEmailExistsAsync(string email, CancellationToken cancellationToken = default) =>
         _dbContext.Set<User>().IgnoreQueryFilters().AnyAsync(user => user.Email.ToLower() == email, cancellationToken);

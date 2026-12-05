@@ -1,10 +1,15 @@
+using System.Linq.Expressions;
+
 namespace RRMS.Application.Interfaces.Repositories;
 
 public interface IGenericRepository<T> where T : class
 {
     Task<T?> FindFirstByConditionAsync(
-        Func<IQueryable<T>, IQueryable<T>> condition,
+        Expression<Func<T, bool>>? conditions = null,
+        IReadOnlyList<Expression<Func<T, object?>>>? include = null,
+        IReadOnlyList<(Expression<Func<T, object?>> Field, bool IsAscending)>? orderBy = null,
         bool trackChanges = false,
+        bool ignoreSoftDeletedQueryFilter = false,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<T>> FindAllAsync(
@@ -12,13 +17,13 @@ public interface IGenericRepository<T> where T : class
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<T>> FindAllByConditionAsync(
-        Func<IQueryable<T>, IQueryable<T>> condition,
+        Expression<Func<T, bool>>? conditions = null,
+        IReadOnlyList<Expression<Func<T, object?>>>? include = null,
+        IReadOnlyList<(Expression<Func<T, object?>> Field, bool IsAscending)>? orderBy = null,
+        int? limit = null,
         bool trackChanges = false,
+        bool ignoreSoftDeletedQueryFilter = false,
         CancellationToken cancellationToken = default);
-
-    IQueryable<T> QueryByCondition(
-        Func<IQueryable<T>, IQueryable<T>> condition,
-        bool trackChanges = false);
 
     T Add(T entity);
     IReadOnlyList<T> AddRange(IReadOnlyList<T> entities);

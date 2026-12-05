@@ -32,7 +32,7 @@ public class UserCommandService : IUserCommandService
 
         var userId = _currentUserContext.GetRequiredUserId();
         var user = await _userRepository.FindFirstByConditionAsync(
-            query => query.Where(item => item.Id == userId), true, cancellationToken)
+            item => item.Id == userId, trackChanges: true, cancellationToken: cancellationToken)
             ?? throw new NotFoundException("User not found.");
 
         if (user.UserName != null)

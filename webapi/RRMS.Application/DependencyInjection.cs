@@ -15,6 +15,9 @@ public static class DependencyInjection
         services.AddScoped<RRMS.Application.Interfaces.Services.Users.IUserCommandService, RRMS.Application.Services.Users.UserCommandService>();
         services.AddScoped<RRMS.Application.Interfaces.Services.Users.IUserQueryService, RRMS.Application.Services.Users.UserQueryService>();
 
+        services.AddScoped<RRMS.Application.Interfaces.Services.Notifications.INotificationQueryService, RRMS.Application.Services.Notifications.NotificationQueryService>();
+        services.AddScoped<RRMS.Application.Interfaces.Services.Notifications.INotificationCommandService, RRMS.Application.Services.Notifications.NotificationCommandService>();
+
         services.AddScoped<IFileStorageCommandService, FileStorageCommandService>();
         services.AddScoped<IFileStorageQueryService, FileStorageQueryService>();
 

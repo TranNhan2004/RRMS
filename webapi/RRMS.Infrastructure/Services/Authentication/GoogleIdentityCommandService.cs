@@ -36,7 +36,7 @@ public class GoogleIdentityCommandService : IGoogleIdentityCommandService
         }
 
         var user = await _userRepository.FindFirstByConditionAsync(
-            query => query.Where(user => user.Id == userId), cancellationToken: cancellationToken);
+            user => user.Id == userId, cancellationToken: cancellationToken);
         if (user == null || !user.IsEmailVerified || user.Status != UserStatus.Active ||
             !string.Equals(user.Email, email.Trim(), StringComparison.OrdinalIgnoreCase))
         {

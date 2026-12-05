@@ -1,3 +1,7 @@
+# General
+
+- Strictly follow the existing code structure and reuse available functions. Do not create any new function without the requester's permission.
+
 # 1. BACKEND
 
 ## 1.1. Structure

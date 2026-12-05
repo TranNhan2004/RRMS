@@ -16,12 +16,9 @@ public static class CorsExtensions
         services.AddCors(options => options.AddPolicy(CorsPolicies.Default, policy =>
         {
             policy.WithOrigins(cors.AllowedOrigins)
-                .WithMethods(cors.AllowedMethods)
-                .WithHeaders(cors.AllowedHeaders);
-            if (cors.AllowCredentials)
-            {
-                policy.AllowCredentials();
-            }
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
         }));
         return services;
     }

@@ -15,15 +15,24 @@ import {
   CSRF_HEADER_NAME,
 } from '../constants/interceptors';
 import {
-  BellNotificationItem,
   GetAllNotificationsRequest,
   GetAllNotificationsResponse,
   GetLatestNotificationForUserResponse,
   MarkNotificationsRequest,
   MarkNotificationsResponse,
+  NotificationItem
 } from '../models/notifications';
 import { getCookie } from '../utils/cookie';
 import { ClientCorrelationService } from './client-correlation-service';
+
+interface RealtimeNotificationPayload {
+  id: string;
+  title: string;
+  content: string;
+  data: unknown;
+  createdAt: string;
+  readAt: string | null;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -32,12 +41,12 @@ export class NotificationService {
   private readonly httpClient = inject(HttpClient);
   private readonly clientCorrelationService = inject(ClientCorrelationService);
 
-  private readonly bellNotificationSubject = new Subject<BellNotificationItem>();
+  private readonly bellNotificationSubject = new Subject<NotificationItem>();
 
   private hubConnection: HubConnection | null = null;
   private hubConnectionStart: Promise<void> | null = null;
 
-  readonly bellNotifications$: Observable<BellNotificationItem> =
+  readonly bellNotifications$: Observable<NotificationItem> =
     this.bellNotificationSubject.asObservable();
 
   getLatestNotificationForUser(
@@ -83,7 +92,7 @@ export class NotificationService {
 
   private getHubConnection(): HubConnection {
     if (!this.hubConnection) {
-      const hubUrl = `${environment.api.baseUrl.replace(/\/+$/, '')}/hubs/notifications`;
+      const hubUrl = environment.hubUrl;
       const headers: Record<string, string> = {
         [CLIENT_ACTION_ID_HEADER]: this.clientCorrelationService.getOrStartAction(),
         [CLIENT_REQUEST_ID_HEADER]: this.clientCorrelationService.createRequestId(),
@@ -98,13 +107,21 @@ export class NotificationService {
         .withUrl(hubUrl, {
           headers,
           withCredentials: true,
+          skipNegotiation: true,
           transport: HttpTransportType.WebSockets,
         })
         .withAutomaticReconnect()
         .build();
 
-      this.hubConnection.on('BellNotification', (notification: BellNotificationItem) => {
-        this.bellNotificationSubject.next(notification);
+      this.hubConnection.on('NotificationCreated', (notification: RealtimeNotificationPayload) => {
+        this.bellNotificationSubject.next({
+          notificationId: notification.id,
+          title: notification.title,
+          content: notification.content,
+          data: notification.data,
+          sentAt: notification.createdAt,
+          readAt: notification.readAt,
+        });
       });
     }
 

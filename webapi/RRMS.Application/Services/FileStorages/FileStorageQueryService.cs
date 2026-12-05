@@ -58,10 +58,10 @@ public class FileStorageQueryService : IFileStorageQueryService
         }
 
         var files = await _fileStorageRepository.FindAllByConditionAsync(
-                query => query.Where(x => x.DeletedAt == null && ((fileId.HasValue && x.Id == fileId.Value)
-                    || (referenceId != null && x.ReferenceId == referenceId)))
-                    .OrderBy(x => x.Id)
-                    .Take(2),
+                file => file.DeletedAt == null && ((fileId.HasValue && file.Id == fileId.Value)
+                    || (referenceId != null && file.ReferenceId == referenceId)),
+                orderBy: [(file => file.Id, true)],
+                limit: 2,
                 cancellationToken: cancellationToken);
 
         if (files.Count == 0)

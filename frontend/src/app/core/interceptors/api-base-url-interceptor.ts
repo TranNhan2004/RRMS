@@ -11,7 +11,7 @@ export const apiBaseUrlInterceptor: HttpInterceptorFn = (req, next) => {
   let requestUrl = req.url;
 
   if (!/^https?:\/\//i.test(requestUrl)) {
-    const baseUrl = environment.api.baseUrl.replace(/\/+$/, '');
+    const baseUrl = environment.apiUrl.replace(/\/+$/, '');
     const endpoint = requestUrl.replace(/^\/+/, '');
     requestUrl = `${baseUrl}/${endpoint}`;
   }

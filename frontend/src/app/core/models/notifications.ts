@@ -6,7 +6,6 @@ export interface NotificationItem {
   content: string | null;
   data: unknown;
   sentAt: string;
-  isRead: boolean;
   readAt?: string | null;
 }
 
@@ -21,8 +20,4 @@ export interface MarkNotificationsRequest {
 
 export interface MarkNotificationsResponse {
   markedCount: number;
-}
-
-export interface BellNotificationItem extends NotificationItem {
-  recipientId: string;
 }

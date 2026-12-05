@@ -16,6 +16,34 @@ namespace RRMS.Infrastructure.Tests.Persistence.Interceptors;
 public class AuditSaveChangesInterceptorTests
 {
     [Fact]
+    public async Task SavingChangesAsync_ShouldPreserveCreationTime_WhenNotificationIsStaged()
+    {
+        // Arrange
+        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IAuditLogBackgroundQueue>());
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(interceptor)
+            .Options;
+        await using var context = new AppDbContext(options);
+        var createdAt = DateTimeOffset.UtcNow.AddMinutes(-1);
+        var notification = new Notification
+        {
+            Id = Guid.NewGuid(),
+            UserId = Guid.NewGuid(),
+            Title = "Title",
+            Content = "Content",
+            CreatedAt = createdAt
+        };
+        context.Notifications.Add(notification);
+
+        // Act
+        await context.SaveChangesAsync(Guid.NewGuid().ToString());
+
+        // Assert
+        notification.CreatedAt.Should().Be(createdAt);
+    }
+
+    [Fact]
     public void SerializeValues_ShouldOmitSensitiveFields_WhenPropertyIsMarkedAuditIgnore()
     {
         // Arrange

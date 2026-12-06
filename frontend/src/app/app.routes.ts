@@ -5,8 +5,9 @@ import { authGuard } from './core/guards/auth-guard';
 import { authorizationGuard } from './core/guards/authorization-guard';
 import { guestGuard } from './core/guards/guest-guard';
 
+import { Login } from './pages/auth/login/login';
+import { Register } from './pages/auth/register/register';
 import { Home } from './pages/home/home';
-import { Login } from './pages/login/login';
 import { NotFound } from './pages/not-found/not-found';
 
 export const routes: Routes = [
@@ -16,6 +17,17 @@ export const routes: Routes = [
     title: 'Đăng nhập',
     component: Login,
     canActivate: [guestGuard],
+  },
+  {
+    path: 'auth/register',
+    title: 'Đăng ký',
+    component: Register,
+    canActivate: [guestGuard],
+  },
+  {
+    path: 'verify-email',
+    pathMatch: 'full',
+    redirectTo: 'auth/register',
   },
   {
     path: '',

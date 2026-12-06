@@ -148,7 +148,7 @@ mat-horizontal-stepper.rr-change-role-dialog__stepper {
 }
 
 @media (max-width: 1023.98px) {
-  .cdk-overlay-container {
+  body:not(:has(app-login)):not(:has(app-register)) .cdk-overlay-container {
     display: none;
   }
 }

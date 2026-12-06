@@ -113,17 +113,34 @@ public class CurrentUserContextTests
     [InlineData(null, "Admin")]
     [InlineData("user@example.org", null)]
     [InlineData(" ", "Admin")]
-    public void GetRequiredUserId_ShouldRejectRequest_WhenLocalConfigurationIsMissing(string? email, string? role)
+    [InlineData(null, null)]
+    public void Properties_ShouldUseClaims_WhenLocalConfigurationIsMissing(string? email, string? role)
     {
         // Arrange
+        var id = Guid.NewGuid();
+        var context = new DefaultHttpContext();
+        context.User = new ClaimsPrincipal(new ClaimsIdentity([
+            new Claim("sub", id.ToString()),
+            new Claim("email", "claim@example.org"),
+            new Claim(AuthenticationClaimTypes.UserName, "claim-user"),
+            new Claim(AuthenticationClaimTypes.ActiveRole, "Tenant"),
+            new Claim(ClaimTypes.Role, "Tenant"),
+            new Claim(AuthenticationClaimTypes.SessionReference, "session")
+        ], "Session"));
         var userRepository = new Mock<IUserRepository>();
-        var currentUser = CreateContext(null, "Development", email, role, userRepository);
+        var currentUser = CreateContext(context, "Development", email, role, userRepository);
 
         // Act
-        var action = () => currentUser.GetRequiredUserId();
+        var userId = currentUser.GetRequiredUserId();
 
         // Assert
-        action.Should().Throw<UnauthorizedException>();
+        userId.Should().Be(id);
+        currentUser.Email.Should().Be("claim@example.org");
+        currentUser.UserName.Should().Be("claim-user");
+        currentUser.ActiveRole.Should().Be("Tenant");
+        currentUser.Roles.Should().Equal("Tenant");
+        currentUser.SessionReference.Should().Be("session");
+        currentUser.IsAuthenticated.Should().BeTrue();
         userRepository.Verify(value => value.FindLocalBypassUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

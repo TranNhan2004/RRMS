@@ -14,19 +14,43 @@ describe('AuthStore', () => {
   let session: SessionStore;
   let http: HttpTestingController;
   let correlation: ClientCorrelationService;
-  const user = { id: 'id', userName: 'alice', email: 'a@example.com', activeRoleCode: 'TENANT', activeRoleName: 'Tenant', profile: null };
-  const response = { state: 'AUTHENTICATED', userId: 'id', userName: 'alice', activeRole: 'TENANT', pendingExpiresAt: null, eligibleRoles: null };
-  const requestFor = (endpoint: string) => http.expectOne(request => request.url.endsWith(endpoint));
+  const user = {
+    id: 'id',
+    userName: 'alice',
+    email: 'a@example.com',
+    activeRoleCode: 'TENANT',
+    activeRoleName: 'Tenant',
+    profile: null,
+  };
+  const response = {
+    state: 'AUTHENTICATED',
+    userId: 'id',
+    userName: 'alice',
+    activeRole: 'TENANT',
+    pendingExpiresAt: null,
+    eligibleRoles: null,
+  };
+  const requestFor = (endpoint: string) =>
+    http.expectOne((request) => request.url.endsWith(endpoint));
 
   beforeEach(() => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(withInterceptors([apiBaseUrlInterceptor, authInterceptor])), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([apiBaseUrlInterceptor, authInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
     store = TestBed.inject(AuthStore);
     session = TestBed.inject(SessionStore);
     http = TestBed.inject(HttpTestingController);
     correlation = TestBed.inject(ClientCorrelationService);
   });
-  afterEach(() => { http.verify(); sessionStorage.clear(); });
+  afterEach(() => {
+    http.verify();
+    sessionStorage.clear();
+  });
 
   it('loads the session with the same correlation ID after login', async () => {
     const result = store.login({ identity: 'alice', password: 'password' });
@@ -35,6 +59,8 @@ describe('AuthStore', () => {
     expect(actionId).toBeTruthy();
     expect(store.isLoggingIn()).toBe(true);
     login.flush(response);
+    await Promise.resolve();
+    requestFor('/csrf').flush(null);
     await Promise.resolve();
     const me = requestFor('/users/me');
     expect(me.request.headers.get(CLIENT_ACTION_ID_HEADER)).toBe(actionId);
@@ -47,9 +73,13 @@ describe('AuthStore', () => {
 
   it('returns role objects and does not load a pending session', async () => {
     const result = store.login({ identity: 'alice', password: 'password' });
-    requestFor('/auth/login').flush({ ...response, state: 'ROLE_SELECTION_REQUIRED', eligibleRoles: [{ code: 'TENANT', displayName: 'Tenant' }] });
+    requestFor('/auth/login').flush({
+      ...response,
+      state: 'ROLE_SELECTION_REQUIRED',
+      eligibleRoles: [{ code: 'TENANT', displayName: 'Tenant' }],
+    });
     expect((await result).eligibleRoles).toEqual([{ code: 'TENANT', displayName: 'Tenant' }]);
-    http.expectNone(request => request.url.endsWith('/users/me'));
+    http.expectNone((request) => request.url.endsWith('/users/me'));
     expect(correlation.getClientActionId()).toBeNull();
   });
 
@@ -66,6 +96,8 @@ describe('AuthStore', () => {
     const call = requestFor('/auth/switch-role');
     const actionId = call.request.headers.get(CLIENT_ACTION_ID_HEADER);
     call.flush(null, { status: 204, statusText: 'No Content' });
+    await Promise.resolve();
+    requestFor('/csrf').flush(null);
     await Promise.resolve();
     const me = requestFor('/users/me');
     expect(me.request.headers.get(CLIENT_ACTION_ID_HEADER)).toBe(actionId);
@@ -84,6 +116,8 @@ describe('AuthStore', () => {
 
   it('clears an authenticated session on a protected unauthorized response', async () => {
     const load = session.load();
+    requestFor('/csrf').flush(null);
+    await Promise.resolve();
     requestFor('/users/me').flush(user);
     await load;
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

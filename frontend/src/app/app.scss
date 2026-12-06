@@ -27,4 +27,14 @@
   .rr-screen-size-message {
     display: block;
   }
+
+  .rr-app-shell:has(app-login),
+  .rr-app-shell:has(app-register) {
+    display: block;
+  }
+
+  :host:has(app-login) .rr-screen-size-message,
+  :host:has(app-register) .rr-screen-size-message {
+    display: none;
+  }
 }

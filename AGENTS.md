@@ -99,6 +99,7 @@
 - Follow Material Design principles.
 - Avoid duplicating functionality already available in shared components.
 - Follow existing project conventions for routing, state management, and error handling.
+- Use Angular Signal Forms (`@angular/forms/signals`) for form state and validation instead of `FormControl` or reactive forms. Bind shared controls with `FormField`.
 - Always integrate `clientCorrelationService` for API requests:
   - Use `startAction()` at the beginning of a user action that triggers API calls.
   - Use `completeAction()` when the action completes, whether successful or unsuccessful.

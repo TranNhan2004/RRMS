@@ -11,10 +11,12 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TpAvatar, TpBellNotification, TpTextButton } from '@team-platform/ui';
+import { Router } from '@angular/router';
+import { TpAvatar, TpBellNotification, TpButton, TpTextButton } from '@team-platform/ui';
 import { finalize } from 'rxjs';
 import { ClientCorrelationService } from '../../../core/services/client-correlation-service';
 import { NotificationService } from '../../../core/services/notification-service';
+import { SessionStore } from '../../../core/stores/session-store';
 import { mergeNotifications } from '../../../core/utils/notifications';
 import { NotificationItem } from './../../../core/models/notifications';
 import { BellNotificationMenu } from './bell-notification-menu/bell-notification-menu';
@@ -26,6 +28,7 @@ import { UserAccountMenu } from './user-account-menu/user-account-menu';
     CdkOverlayOrigin,
     TpAvatar,
     TpBellNotification,
+    TpButton,
     TpTextButton,
     BellNotificationMenu,
     UserAccountMenu,
@@ -35,6 +38,8 @@ import { UserAccountMenu } from './user-account-menu/user-account-menu';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavBar implements OnInit {
+  protected readonly sessionStore = inject(SessionStore);
+  protected readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly clientCorrelationService = inject(ClientCorrelationService);
   private readonly notificationService = inject(NotificationService);

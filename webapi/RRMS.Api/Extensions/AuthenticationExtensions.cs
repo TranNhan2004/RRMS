@@ -32,7 +32,9 @@ public static class AuthenticationExtensions
 
         services.AddOptions<AuthenticationOptions>().Configure<IHostEnvironment>((options, environment) =>
         {
-            if (environment.IsDevelopment())
+            if (environment.IsDevelopment()
+                && !string.IsNullOrWhiteSpace(configuration["LocalBypass:Email"])
+                && !string.IsNullOrWhiteSpace(configuration["LocalBypass:ActiveRoleCode"]))
             {
                 options.DefaultScheme = DevelopmentAuthenticationHandler.SchemeName;
             }

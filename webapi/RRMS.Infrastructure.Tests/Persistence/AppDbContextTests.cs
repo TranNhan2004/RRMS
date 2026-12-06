@@ -49,9 +49,9 @@ public class AppDbContextTests
 
         // Assert
         auditable.Should().NotBeNull();
-        auditable!.GetQueryFilter().Should().NotBeNull();
-        baseOnly!.GetQueryFilter().Should().BeNull();
-        auditLog!.GetQueryFilter().Should().BeNull();
+        auditable!.GetDeclaredQueryFilters().Should().NotBeEmpty();
+        baseOnly!.GetDeclaredQueryFilters().Should().BeEmpty();
+        auditLog!.GetDeclaredQueryFilters().Should().BeEmpty();
         context.Users.ToQueryString().Should().Contain("deleted_at");
         context.Users.IgnoreQueryFilters().ToQueryString().Should().NotContain("WHERE");
     }

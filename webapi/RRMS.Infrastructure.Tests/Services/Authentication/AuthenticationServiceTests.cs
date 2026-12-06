@@ -112,8 +112,12 @@ public class AuthenticationServiceTests
         result.CompletionToken.Should().Be("completion");
     }
 
-    [Fact]
-    public async Task RegisterAsync_ShouldRejectExpiredToken_WhenCompletingRegistration()
+    [Theory]
+    [InlineData("Password1234", true)]
+    [InlineData("abc1234", false)]
+    [InlineData("Password1234567890123", false)]
+    [InlineData("Password_", false)]
+    public async Task RegisterAsync_ShouldRejectExpiredToken_WhenCompletingRegistration(string password, bool tokenShouldBeChecked)
     {
         // Arrange
         var service = CreateRegistrationService();
@@ -123,20 +127,24 @@ public class AuthenticationServiceTests
         {
             Stage = "COMPLETE",
             Token = "expired",
-            Password = "long-enough-password"
+            Password = password
         });
 
         // Assert
         await action.Should().ThrowAsync<UnprocessableEntityException>();
+        _challenges.Verify(x => x.ConsumeAsync("registration-complete", "expired", It.IsAny<CancellationToken>()), tokenShouldBeChecked ? Times.Once() : Times.Never());
         _data.Verify(x => x.CreateVerifiedUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Fact]
-    public async Task RegisterAsync_ShouldCreateUser_WhenCompletionChallengeIsValid()
+    [Theory]
+    [InlineData("Abc12345")]
+    [InlineData("!@#$%^&*()")]
+    [InlineData("Abc12345678901234567")]
+    public async Task RegisterAsync_ShouldCreateUser_WhenCompletionChallengeIsValid(string password)
     {
         // Arrange
         _challenges.Setup(x => x.ConsumeAsync("registration-complete", "valid", It.IsAny<CancellationToken>())).ReturnsAsync("new@example.org");
-        _passwords.Setup(x => x.Hash("long-enough-password")).Returns("hash");
+        _passwords.Setup(x => x.Hash(password)).Returns("hash");
         var service = CreateRegistrationService();
 
         // Act
@@ -144,7 +152,7 @@ public class AuthenticationServiceTests
         {
             Stage = "COMPLETE",
             Token = "valid",
-            Password = "long-enough-password"
+            Password = password
         });
 
         // Assert

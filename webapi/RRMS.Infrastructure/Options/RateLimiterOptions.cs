@@ -11,25 +11,25 @@ public sealed class RateLimiterOptions
 
 public sealed class AuthRateLimiterOptions
 {
-    public int PermitLimit { get; init; }
-    public TimeSpan Window { get; init; }
-    public int SegmentsPerWindow { get; init; }
+    public int TokenLimit { get; init; }
+    public int TokensPerPeriod { get; init; }
+    public TimeSpan ReplenishmentPeriod { get; init; }
     public int QueueLimit { get; init; }
 }
 
 public sealed class StandardRateLimiterOptions
 {
-    public int PermitLimit { get; init; }
-    public TimeSpan Window { get; init; }
-    public int SegmentsPerWindow { get; init; }
+    public int TokenLimit { get; init; }
+    public int TokensPerPeriod { get; init; }
+    public TimeSpan ReplenishmentPeriod { get; init; }
     public int QueueLimit { get; init; }
 }
 
 
 public sealed class ExportRateLimiterOptions
 {
-    public int PermitLimit { get; init; }
-    public TimeSpan Window { get; init; }
-    public int SegmentsPerWindow { get; init; }
+    public int TokenLimit { get; init; }
+    public int TokensPerPeriod { get; init; }
+    public TimeSpan ReplenishmentPeriod { get; init; }
     public int QueueLimit { get; init; }
 }

@@ -73,9 +73,9 @@ public class RegistrationService : IRegistrationService
         }
         if (request.Stage == RegistrationStages.Complete)
         {
-            if (request.Password is null || request.Password.Length < 12 || request.Password.Length > 256)
+            if (request.Password is null || !PasswordRegexes.Password().IsMatch(request.Password))
             {
-                throw new UnprocessableEntityException("Password must contain 12 to 256 characters.");
+                throw new UnprocessableEntityException("Password must contain 8 to 20 ASCII letters, digits, or the characters !@#$%^&*().");
             }
 
             var email = await _challenges.ConsumeAsync("registration-complete", request.Token, cancellationToken)

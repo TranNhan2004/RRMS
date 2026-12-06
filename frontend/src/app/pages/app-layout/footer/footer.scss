@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.rr-footer {
+  padding: var(--tp-space-4) var(--tp-space-6);
+  color: var(--tp-color-teal-700);
+  text-align: center;
+
+  &--right {
+    text-align: right;
+  }
+
+  &__copyright,
+  &__attribution {
+    margin: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  &__copyright {
+    font-weight: 600;
+    font-size: var(--tp-text-md);
+  }
+
+  &__attribution {
+    margin-top: var(--tp-space-1);
+    font-size: var(--tp-text-sm);
+    color: var(--tp-color-teal-600);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}

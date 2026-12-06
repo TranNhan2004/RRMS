@@ -1,0 +1,53 @@
+@if (showInitialSkeleton()) {
+  <div
+    class="rr-app-layout-skeleton"
+    role="status"
+    aria-label="Loading application"
+    aria-busy="true"
+  >
+    <header class="rr-app-layout-skeleton__navbar" aria-hidden="true">
+      <div class="rr-app-layout-skeleton__navbar-start">
+        <tp-skeleton variant="circle" width="40px" height="40px"></tp-skeleton>
+        <tp-skeleton variant="circle" width="32px" height="32px"></tp-skeleton>
+        <tp-skeleton variant="text" width="168px" height="18px"></tp-skeleton>
+      </div>
+
+      <div class="rr-app-layout-skeleton__navbar-actions">
+        <tp-skeleton variant="circle" width="40px" height="40px"></tp-skeleton>
+        <tp-skeleton variant="circle" width="40px" height="40px"></tp-skeleton>
+      </div>
+    </header>
+
+    <div class="rr-app-layout-skeleton__workspace">
+      <main class="rr-app-layout-skeleton__main">
+        <app-main-skeleton></app-main-skeleton>
+      </main>
+    </div>
+  </div>
+} @else {
+  <app-nav-bar
+    [attr.inert]="showAuth() ? '' : null"
+    [showSideBar]="showSideBar()"
+    [sideBarCollapsed]="sideBarCollapsed()"
+    (sideBarToggle)="toggleSideBar()"
+  ></app-nav-bar>
+
+  <div class="rr-app-shell">
+    @if (showSideBar()) {
+      <app-side-bar
+        [collapsed]="sideBarCollapsed()"
+        (expandRequested)="expandSideBar()"
+      ></app-side-bar>
+    }
+
+    <main class="rr-app-shell__content">
+      <div class="rr-app-shell__page">
+        @if (showAuth()) {
+          <div inert aria-hidden="true"><app-home></app-home></div>
+        }
+        <router-outlet></router-outlet>
+      </div>
+      <app-footer [alignRight]="showSideBar()" [attr.inert]="showAuth() ? '' : null"></app-footer>
+    </main>
+  </div>
+}

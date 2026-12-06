@@ -1,0 +1,125 @@
+<tp-popover-menu
+  [(open)]="open"
+  [origin]="origin()"
+  ariaLabel="Notifications"
+  position="bottom-end"
+  width="500px"
+  maxWidth="500px"
+  maxHeight="min(600px, 80vh)"
+>
+  <div class="rr-bell-notification-menu">
+    <header class="rr-bell-notification-menu__header">
+      <h2>Thông báo</h2>
+      <tp-slide-toggle
+        color="teal"
+        class="rr-bell-notification-menu__unread-toggle"
+        ariaLabel="View unread only"
+        width="52px"
+        height="22px"
+        [(checked)]="isUnreadOnly"
+      >
+        Chỉ xem thông báo chưa đọc
+      </tp-slide-toggle>
+    </header>
+
+    <tp-divider class="rr-bell-notification-menu__divider"></tp-divider>
+
+    @if (loading()) {
+      <div
+        class="rr-bell-notification-menu__loading-list"
+        aria-label="Loading notifications"
+        aria-busy="true"
+      >
+        @for (skeleton of skeletonItems; track skeleton; let last = $last) {
+          <div class="rr-bell-notification-menu__loading-item" aria-hidden="true">
+            <tp-skeleton variant="text" width="36%" height="10px"></tp-skeleton>
+            <tp-skeleton variant="rectangle" width="100%" height="36px"></tp-skeleton>
+          </div>
+
+          @if (!last) {
+            <tp-divider class="rr-bell-notification-menu__item-divider" mode="dash"></tp-divider>
+          }
+        }
+      </div>
+    } @else if (notifications().length === 0) {
+      <p class="rr-bell-notification-menu__empty">Không có thông báo nào để hiển thị.</p>
+    } @else {
+      <div class="rr-bell-notification-menu__list" aria-label="Notifications">
+        @for (
+          notification of notifications();
+          track notification.notificationId;
+          let last = $last
+        ) {
+          <article
+            class="rr-bell-notification-menu__item"
+            [class.rr-bell-notification-menu__item--interactive]="notification.readAt === null"
+            [attr.role]="notification.readAt !== null ? null : 'button'"
+            [attr.tabindex]="notification.readAt !== null ? null : 0"
+            [attr.aria-label]="
+              notification.readAt !== null
+                ? null
+                : 'Mark notification as read: ' + notification.title
+            "
+            (click)="markNotificationRead(notification)"
+            (keydown)="handleNotificationKeydown($event, notification)"
+          >
+            <div class="rr-bell-notification-menu__item-heading">
+              <h3>{{ notification.title }}</h3>
+              @if (notification.readAt === null) {
+                <span class="rr-bell-notification-menu__unread-dot" aria-label="Unread"></span>
+              }
+            </div>
+
+            <p class="rr-bell-notification-menu__content">
+              <ng-container
+                [ngTemplateOutlet]="formatContent(notification)"
+                [ngTemplateOutletContext]="{ $implicit: notification }"
+              ></ng-container>
+            </p>
+
+            <div class="rr-bell-notification-menu__metadata">
+              <span>Gửi vào lúc: {{ notification.sentAt | date: 'dd-MM-yyyy HH:mm:ss' }}</span>
+              @if (notification.readAt !== null) {
+                <span>Đọc vào lúc: {{ notification.readAt | date: 'dd-MM-yyyy HH:mm:ss' }}</span>
+              }
+            </div>
+          </article>
+
+          @if (!last) {
+            <tp-divider class="rr-bell-notification-menu__item-divider" mode="dash"></tp-divider>
+          }
+        }
+      </div>
+    }
+
+    <tp-divider class="rr-bell-notification-menu__divider"></tp-divider>
+
+    <footer class="rr-bell-notification-menu__footer">
+      <tp-text-button
+        class="rr-mark-read"
+        color="gray"
+        pressEffectShape="rect"
+        contentAlignment="start"
+        height="20px"
+        width="auto"
+        [disabled]="!canMarkAllRead()"
+        (onClick)="markAllRead.emit()"
+      >
+        Đã đọc toàn bộ
+      </tp-text-button>
+
+      <a routerLink="/settings/notification-history" (click)="closeMenu()"> Xem lịch sử </a>
+    </footer>
+  </div>
+</tp-popover-menu>
+
+<ng-template #defaultContentTemplate let-notification>
+  @if (exportFileId(notification)) {
+    {{ interpolateContentTemplate(notification).replace('Click here to download.', '') }}
+    <a href="#" (click)="downloadExport($event, notification)" (keydown)="$event.stopPropagation()"
+      >Click here to download.</a
+    >
+  } @else {
+    {{ interpolateContentTemplate(notification) }}
+  }
+</ng-template>

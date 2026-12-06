@@ -83,8 +83,22 @@
     gap: var(--tp-space-4);
     margin-right: var(--tp-space-4);
   }
+
+  &__menu {
+    position: absolute;
+  }
 }
 
 :host ::ng-deep .rr-nav-bar__collapse-button .tp-icon {
   --tp-icon-size: 24px;
+}
+
+:host ::ng-deep .rr-nav-bar__actions .tp-button__content {
+  display: flex;
+  align-items: center;
+  gap: var(--tp-space-2);
+}
+
+:host ::ng-deep .rr-nav-bar__actions .tp-button__content .tp-icon {
+  --tp-icon-size: var(--tp-text-xl);
 }

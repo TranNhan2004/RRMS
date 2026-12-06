@@ -16,20 +16,34 @@
     padding: var(--tp-space-3);
   }
 
-  &__display-name,
   &__username {
+    display: flex;
+    align-items: baseline;
+    gap: var(--tp-space-1);
     margin: 0;
-  }
-
-  &__display-name {
     color: var(--tp-color-text-primary);
     font-size: var(--tp-text-md);
     font-weight: 600;
   }
 
-  &__username {
+  &__name,
+  &__email {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__email {
+    margin: 0;
     color: var(--tp-color-text-secondary);
     font-size: var(--tp-text-sm);
+  }
+
+  &__role {
+    flex-shrink: 0;
+    color: var(--tp-color-text-secondary);
+    font-weight: 400;
   }
 
   &__actions {
@@ -56,4 +70,8 @@
   align-items: center;
   justify-content: flex-start;
   width: 100%;
+}
+
+::ng-deep .rr-user-account-menu__actions > tp-text-button .tp-icon {
+  font-size: var(--tp-text-xl);
 }

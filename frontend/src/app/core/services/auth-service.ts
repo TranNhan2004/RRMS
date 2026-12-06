@@ -14,10 +14,12 @@ import type {
   VerifyEmailResponse,
 } from '../models/auth';
 import { skipAuthErrorHandling } from '../utils/auth';
+import { ClientCorrelationService } from './client-correlation-service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly httpClient = inject(HttpClient);
+  private readonly correlation = inject(ClientCorrelationService);
 
   register(request: RegistrationRequest): Observable<RegistrationResponse> {
     return this.httpClient.post<RegistrationResponse>('auth/register', request, {
@@ -50,7 +52,15 @@ export class AuthService {
   }
 
   loginWithGoogle(): void {
-    window.location.assign(`${environment.apiUrl.replace(/\/+$/, '')}/auth/google/login`);
+    this.correlation.startAction();
+    sessionStorage.setItem('RRMS_GOOGLE_LOGIN', '1');
+    try {
+      window.location.assign(`${environment.apiUrl.replace(/\/+$/, '')}/auth/google/login`);
+    } catch (error) {
+      sessionStorage.removeItem('RRMS_GOOGLE_LOGIN');
+      this.correlation.completeAction();
+      throw error;
+    }
   }
 
   linkGoogle(): Observable<GoogleLinkResponse> {

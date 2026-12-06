@@ -24,6 +24,7 @@
   </div>
 
   <div class="rr-nav-bar__actions">
+    @if (sessionStore.isAuthenticated()) {
     <tp-bell-notification
       cdkOverlayOrigin
       #bellNotificationMenuOrigin="cdkOverlayOrigin"
@@ -38,22 +39,32 @@
       [size]="40"
       (onClick)="toggleUserAccountMenu()"
     ></tp-avatar>
+    <app-bell-notification-menu
+      class="rr-nav-bar__menu"
+      [(open)]="isBellNotificationMenuOpen"
+      [origin]="bellNotificationMenuOrigin"
+      [notifications]="visibleNotifications()"
+      [loading]="isLoadingNotifications()"
+      [(isUnreadOnly)]="isUnreadOnly"
+      (isUnreadOnlyChange)="loadNotifications($event)"
+      [markAllReadDisabled]="isMarkingAllNotificationsRead()"
+      (markAsRead)="scheduleMarkNotificationRead($event)"
+      (markAllRead)="markAllNotificationsRead()"
+    ></app-bell-notification-menu>
+    <app-user-account-menu
+      class="rr-nav-bar__menu"
+      [(open)]="isUserAccountMenuOpen"
+      [origin]="userAccountMenuOrigin"
+    ></app-user-account-menu>
+    } @else if (sessionStore.status() === 'anonymous') {
+      <tp-button color="teal" height="40px" (onClick)="router.navigateByUrl('/auth/login')">
+        <span class="tp-icon material-symbols-outlined" aria-hidden="true">login</span>
+        <span>Đăng nhập</span>
+      </tp-button>
+      <tp-button color="teal" variant="outlined" height="40px" (onClick)="router.navigateByUrl('/auth/register')">
+        <span class="tp-icon material-symbols-outlined" aria-hidden="true">person_add</span>
+        <span>Đăng ký</span>
+      </tp-button>
+    }
   </div>
 </header>
-
-<app-bell-notification-menu
-  [(open)]="isBellNotificationMenuOpen"
-  [origin]="bellNotificationMenuOrigin"
-  [notifications]="visibleNotifications()"
-  [loading]="isLoadingNotifications()"
-  [(isUnreadOnly)]="isUnreadOnly"
-  (isUnreadOnlyChange)="loadNotifications($event)"
-  [markAllReadDisabled]="isMarkingAllNotificationsRead()"
-  (markAsRead)="scheduleMarkNotificationRead($event)"
-  (markAllRead)="markAllNotificationsRead()"
-></app-bell-notification-menu>
-
-<app-user-account-menu
-  [(open)]="isUserAccountMenuOpen"
-  [origin]="userAccountMenuOrigin"
-></app-user-account-menu>

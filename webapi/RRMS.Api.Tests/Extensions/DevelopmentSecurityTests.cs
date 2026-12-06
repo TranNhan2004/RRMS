@@ -23,10 +23,13 @@ namespace RRMS.Api.Tests.Extensions;
 public class DevelopmentSecurityTests
 {
     [Theory]
-    [InlineData("Development", DevelopmentAuthenticationHandler.SchemeName)]
-    [InlineData("Production", AuthenticationSchemes.Session)]
-    [InlineData("Dev", AuthenticationSchemes.Session)]
-    public async Task AddApplicationAuthentication_ShouldChooseScheme_WhenEnvironmentIsConfigured(string environmentName, string expectedScheme)
+    [InlineData("Development", "user@example.org", "Admin", DevelopmentAuthenticationHandler.SchemeName)]
+    [InlineData("Development", null, null, AuthenticationSchemes.Session)]
+    [InlineData("Development", null, "Admin", AuthenticationSchemes.Session)]
+    [InlineData("Development", "user@example.org", " ", AuthenticationSchemes.Session)]
+    [InlineData("Production", "user@example.org", "Admin", AuthenticationSchemes.Session)]
+    [InlineData("Dev", "user@example.org", "Admin", AuthenticationSchemes.Session)]
+    public async Task AddApplicationAuthentication_ShouldChooseScheme_WhenEnvironmentIsConfigured(string environmentName, string? email, string? role, string expectedScheme)
     {
         // Arrange
         var services = new ServiceCollection();
@@ -34,7 +37,9 @@ public class DevelopmentSecurityTests
         services.AddSingleton(Mock.Of<IHostEnvironment>(environment => environment.EnvironmentName == environmentName));
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Auth:Session:ExternalExpiration"] = "00:05:00"
+            ["Auth:Session:ExternalExpiration"] = "00:05:00",
+            ["LocalBypass:Email"] = email,
+            ["LocalBypass:ActiveRoleCode"] = role
         }).Build();
         services.AddApplicationAuthentication(configuration);
         using var provider = services.BuildServiceProvider();

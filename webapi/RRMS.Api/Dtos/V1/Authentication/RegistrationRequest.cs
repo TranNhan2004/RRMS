@@ -16,13 +16,16 @@ public class RegistrationRequest : IValidatableObject
     [MaxLength(128)]
     public string? Token { get; init; }
 
-    [MaxLength(256)]
+    [MaxLength(20)]
     public string? Password { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
-        var valid = Stage == RegistrationStages.Initiate ? !string.IsNullOrWhiteSpace(Email) && Token == null && Password == null :
-            Stage == RegistrationStages.Complete && Email == null && !string.IsNullOrWhiteSpace(Token) && Password is { Length: >= 12 };
+        var valid = Stage == RegistrationStages.Initiate
+            ? !string.IsNullOrWhiteSpace(Email) && Token == null && Password == null
+            : Stage == RegistrationStages.Complete && Email == null && !string.IsNullOrWhiteSpace(Token) &&
+                Password is not null &&
+                PasswordRegexes.Password().IsMatch(Password);
         if (!valid)
         {
             yield return new ValidationResult("Invalid registration stage or fields.");

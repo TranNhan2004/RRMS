@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moq;
+using StackExchange.Redis;
 using RRMS.Domain.Constants.Policies;
 using RRMS.Api.Extensions;
 using RRMS.Infrastructure;
@@ -65,10 +67,10 @@ public class RateLimiterExtensionsTests
     }
 
     [Fact]
-    public void AddApplicationRateLimiter_ShouldRejectInvalidConfiguration_WhenWindowIsTooShortForSegments()
+    public void AddApplicationRateLimiter_ShouldRejectInvalidConfiguration_WhenReplenishmentPeriodIsTooShort()
     {
         // Arrange
-        using var provider = CreateServices("00:00:00.0000001", "2");
+        using var provider = CreateServices("00:00:00.0000001");
 
         // Act
         var action = () => provider.GetRequiredService<IOptions<RRMS.Infrastructure.Options.RateLimiterOptions>>().Value;
@@ -77,18 +79,57 @@ public class RateLimiterExtensionsTests
         action.Should().Throw<OptionsValidationException>();
     }
 
-    private static ServiceProvider CreateServices(string window = "00:01:00", string segments = "1")
+    [Theory]
+    [InlineData("TokenLimit")]
+    [InlineData("TokensPerPeriod")]
+    public void AddApplicationRateLimiter_ShouldRejectInvalidConfiguration_WhenTokenCountIsZero(string setting)
+    {
+        // Arrange
+        var values = new Dictionary<string, string?>();
+        foreach (var policy in new[] { "Auth", "Standard", "Export" })
+        {
+            values[$"RateLimiter:{policy}:TokenLimit"] = "10";
+            values[$"RateLimiter:{policy}:TokensPerPeriod"] = "1";
+            values[$"RateLimiter:{policy}:ReplenishmentPeriod"] = "00:01:00";
+        }
+        values[$"RateLimiter:Standard:{setting}"] = "0";
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddApplicationOptions(configuration);
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var action = () => provider.GetRequiredService<IOptions<RRMS.Infrastructure.Options.RateLimiterOptions>>().Value;
+
+        // Assert
+        action.Should().Throw<OptionsValidationException>();
+    }
+
+    private static ServiceProvider CreateServices(string window = "00:01:00")
     {
         var values = new Dictionary<string, string?>();
         foreach (var policy in new[] { "Auth", "Standard", "Export" })
         {
-            values[$"RateLimiter:{policy}:PermitLimit"] = "1";
-            values[$"RateLimiter:{policy}:Window"] = window;
-            values[$"RateLimiter:{policy}:SegmentsPerWindow"] = segments;
-            values[$"RateLimiter:{policy}:QueueLimit"] = "0";
+            values[$"RateLimiter:{policy}:TokenLimit"] = "1";
+            values[$"RateLimiter:{policy}:TokensPerPeriod"] = "1";
+            values[$"RateLimiter:{policy}:ReplenishmentPeriod"] = window;
         }
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
         var services = new ServiceCollection();
+        var counts = new Dictionary<string, int>();
+        var database = new Mock<IDatabase>();
+        database.Setup(value => value.ScriptEvaluateAsync(It.IsAny<string>(), It.IsAny<RedisKey[]>(), It.IsAny<RedisValue[]>(), It.IsAny<CommandFlags>()))
+            .ReturnsAsync((string script, RedisKey[] keys, RedisValue[] arguments, CommandFlags flags) =>
+            {
+                var key = keys[0].ToString();
+                counts.TryGetValue(key, out var count);
+                counts[key] = count + 1;
+                return RedisResult.Create(new RedisResult[] { RedisResult.Create((RedisValue)(count == 0 ? 1 : 0)), RedisResult.Create((RedisValue)1000) });
+            });
+        var redis = new Mock<IConnectionMultiplexer>();
+        redis.Setup(value => value.GetDatabase(It.IsAny<int>(), It.IsAny<object>())).Returns(database.Object);
+        services.AddSingleton(redis.Object);
         services.AddLogging();
         services.AddSingleton<IConfiguration>(configuration);
         services.AddApplicationOptions(configuration);

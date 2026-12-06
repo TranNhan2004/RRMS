@@ -26,6 +26,7 @@
   </div>
 } @else {
   <app-nav-bar
+    [attr.inert]="showAuth() ? '' : null"
     [showSideBar]="showSideBar()"
     [sideBarCollapsed]="sideBarCollapsed()"
     (sideBarToggle)="toggleSideBar()"
@@ -41,9 +42,12 @@
 
     <main class="rr-app-shell__content">
       <div class="rr-app-shell__page">
+        @if (showAuth()) {
+          <div inert aria-hidden="true"><app-home></app-home></div>
+        }
         <router-outlet></router-outlet>
       </div>
-      <app-footer [alignRight]="showSideBar()"></app-footer>
+      <app-footer [alignRight]="showSideBar()" [attr.inert]="showAuth() ? '' : null"></app-footer>
     </main>
   </div>
 }

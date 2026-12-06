@@ -1,0 +1,21 @@
+using RRMS.Application.Models.Users;
+using RRMS.Domain.Entities;
+
+namespace RRMS.Application.Interfaces.Repositories;
+
+public interface IUserRepository : IGenericRepository<User>
+{
+    Task<int> FindActiveUserCountAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
+
+    Task<bool> FindEmailExistsAsync(string email, CancellationToken cancellationToken = default);
+
+    Task<GetCurrentUserResponseModel?> FindCurrentUserAsync(
+        Guid userId,
+        string activeRoleCode,
+        CancellationToken cancellationToken = default);
+
+    Task<LocalBypassUserResponseModel?> FindLocalBypassUserAsync(
+        string email,
+        string activeRoleCode,
+        CancellationToken cancellationToken = default);
+}

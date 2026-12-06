@@ -1,0 +1,70 @@
+<header class="rr-nav-bar">
+  <div class="rr-nav-bar__start">
+    @if (showSideBar()) {
+      <tp-text-button
+        class="rr-nav-bar__collapse-button"
+        [attr.aria-label]="sideBarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        color="gray"
+        pressEffectShape="circle"
+        width="40px"
+        height="40px"
+        [tooltipTitle]="sideBarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        (onClick)="sideBarToggle.emit()"
+      >
+        <span class="tp-icon material-symbols-outlined" aria-hidden="true">
+          {{ sideBarCollapsed() ? 'left_panel_open' : 'left_panel_close' }}
+        </span>
+      </tp-text-button>
+    }
+
+    <a class="rr-nav-bar__brand" href="/" aria-label="Room Rental Management System icon">
+      <img class="rr-nav-bar__logo" src="/logo.png" alt="" height="24" width="auto" />
+      <span class="rr-nav-bar__name">ROOM RENTAL MS</span>
+    </a>
+  </div>
+
+  <div class="rr-nav-bar__actions">
+    @if (sessionStore.isAuthenticated()) {
+    <tp-bell-notification
+      cdkOverlayOrigin
+      #bellNotificationMenuOrigin="cdkOverlayOrigin"
+      [count]="unreadCount()"
+      (onClick)="toggleBellNotificationMenu()"
+    ></tp-bell-notification>
+    <tp-avatar
+      cdkOverlayOrigin
+      #userAccountMenuOrigin="cdkOverlayOrigin"
+      alt="Open user menu"
+      tooltipTitle="Account menu"
+      [size]="40"
+      (onClick)="toggleUserAccountMenu()"
+    ></tp-avatar>
+    <app-bell-notification-menu
+      class="rr-nav-bar__menu"
+      [(open)]="isBellNotificationMenuOpen"
+      [origin]="bellNotificationMenuOrigin"
+      [notifications]="visibleNotifications()"
+      [loading]="isLoadingNotifications()"
+      [(isUnreadOnly)]="isUnreadOnly"
+      (isUnreadOnlyChange)="loadNotifications($event)"
+      [markAllReadDisabled]="isMarkingAllNotificationsRead()"
+      (markAsRead)="scheduleMarkNotificationRead($event)"
+      (markAllRead)="markAllNotificationsRead()"
+    ></app-bell-notification-menu>
+    <app-user-account-menu
+      class="rr-nav-bar__menu"
+      [(open)]="isUserAccountMenuOpen"
+      [origin]="userAccountMenuOrigin"
+    ></app-user-account-menu>
+    } @else if (sessionStore.status() === 'anonymous') {
+      <tp-button color="teal" height="40px" (onClick)="router.navigateByUrl('/auth/login')">
+        <span class="tp-icon material-symbols-outlined" aria-hidden="true">login</span>
+        <span>Đăng nhập</span>
+      </tp-button>
+      <tp-button color="teal" variant="outlined" height="40px" (onClick)="router.navigateByUrl('/auth/register')">
+        <span class="tp-icon material-symbols-outlined" aria-hidden="true">person_add</span>
+        <span>Đăng ký</span>
+      </tp-button>
+    }
+  </div>
+</header>

@@ -1,0 +1,77 @@
+:host {
+  display: block;
+  height: 0;
+}
+
+.rr-user-account-menu {
+  &__content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-1);
+    padding: var(--tp-space-3);
+  }
+
+  &__username {
+    display: flex;
+    align-items: baseline;
+    gap: var(--tp-space-1);
+    margin: 0;
+    color: var(--tp-color-text-primary);
+    font-size: var(--tp-text-md);
+    font-weight: 600;
+  }
+
+  &__name,
+  &__email {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__email {
+    margin: 0;
+    color: var(--tp-color-text-secondary);
+    font-size: var(--tp-text-sm);
+  }
+
+  &__role {
+    flex-shrink: 0;
+    color: var(--tp-color-text-secondary);
+    font-weight: 400;
+  }
+
+  &__actions {
+    display: grid;
+    gap: var(--tp-space-1);
+    padding: var(--tp-space-1);
+  }
+}
+
+::ng-deep .rr-user-account-menu__actions > tp-text-button {
+  display: block;
+  width: 100%;
+}
+
+::ng-deep .rr-user-account-menu__actions > tp-text-button .tp-text-button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+::ng-deep .rr-user-account-menu__actions > tp-text-button .mdc-button__label,
+::ng-deep .rr-user-account-menu__actions > tp-text-button .tp-text-button__content {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+::ng-deep .rr-user-account-menu__actions > tp-text-button .tp-icon {
+  font-size: var(--tp-text-xl);
+}

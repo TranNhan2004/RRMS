@@ -1,0 +1,71 @@
+@if (currentUser(); as user) {
+  <tp-popover-menu
+    [(open)]="open"
+    [origin]="origin()"
+    ariaLabel="User account menu"
+    position="bottom-end"
+    width="270px"
+    maxWidth="min(90vw, 360px)"
+  >
+    <div class="rr-user-account-menu__content">
+      <div class="rr-user-account-menu__identity">
+        <p class="rr-user-account-menu__username">
+          @if (user.userName) {
+            <span class="rr-user-account-menu__name">{{ user.userName }}</span>
+          } @else {
+            <span class="rr-user-account-menu__name" [title]="user.email">{{ user.email.length > 30 ? user.email.slice(0, 29) + '…' : user.email }}</span>
+          }
+          @if (user.activeRoleName) {
+            <span class="rr-user-account-menu__role">({{ user.activeRoleName }})</span>
+          }
+        </p>
+        @if (user.userName && user.email) {
+          <p class="rr-user-account-menu__email" [title]="user.email">{{ user.email.length > 30 ? user.email.slice(0, 29) + '…' : user.email }}</p>
+        }
+      </div>
+
+      <tp-divider></tp-divider>
+
+      <nav class="rr-user-account-menu__actions" aria-label="Account actions">
+        <tp-text-button
+          color="black"
+          fontWeight="400"
+          pressEffectShape="rect"
+          contentAlignment="start"
+          [fullWidth]="true"
+          height="40px"
+          (onClick)="navigateTo('/settings/edit-profile')"
+        >
+          <span class="tp-icon material-symbols-outlined" aria-hidden="true">person_edit</span>
+          <span>Cập nhật hồ sơ</span>
+        </tp-text-button>
+
+        <tp-text-button
+          color="black"
+          fontWeight="400"
+          pressEffectShape="rect"
+          contentAlignment="start"
+          [fullWidth]="true"
+          height="40px"
+          (onClick)="navigateTo('/settings/change-password')"
+        >
+          <span class="tp-icon material-symbols-outlined" aria-hidden="true">lock</span>
+          <span>Đổi mật khẩu</span>
+        </tp-text-button>
+
+        <tp-text-button
+          color="black"
+          fontWeight="400"
+          pressEffectShape="rect"
+          contentAlignment="start"
+          [fullWidth]="true"
+          height="40px"
+          (onClick)="logout()"
+        >
+          <span class="tp-icon material-symbols-outlined" aria-hidden="true">logout</span>
+          <span>Đăng xuất</span>
+        </tp-text-button>
+      </nav>
+    </div>
+  </tp-popover-menu>
+}

@@ -1,23 +1,85 @@
 services:
-  mysql:
-    container_name: room-rental-mysql
+  postgres:
+    image: postgres:18-alpine
+    container_name: room-rental-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_DEFAULT_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_DEFAULT_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DEFAULT_DB}
+
+      RRMS_DB_USER: ${RRMS_DB_USER}
+      RRMS_DB_PASSWORD: ${RRMS_DB_PASSWORD}
+      RRMS_DB: ${RRMS_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
     ports:
-      - "3306:3306"
+      - "5432:5432"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - room-rental-network-dev
 
   redis:
-    container_name: room-rental-redis
+    image: redis:8-alpine
+    container_name: room-rental-redis-dev
+    restart: unless-stopped
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--appendfsync",
+        "everysec",
+        "--maxmemory-policy",
+        "noeviction",
+        "--maxmemory",
+        "${REDIS_MAX_MEMORY}",
+        "--requirepass",
+        "${REDIS_PASSWORD}",
+      ]
+    volumes:
+      - redis_data:/data
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - room-rental-network-dev
 
   rustfs:
-    container_name: room-rental-rustfs
+    image: rustfs/rustfs:1.0.4
+    container_name: room-rental-rustfs-dev
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: "0.0.0.0:9000"
+      RUSTFS_CONSOLE_ADDRESS: "0.0.0.0:9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - rustfs_data:/data
     ports:
       - "9000:9000"
       - "9001:9001"
+    networks:
+      - room-rental-network-dev
 
   redis-insight:
     image: redis/redisinsight:3.8.0
-    container_name: room-rental-dev-redis-insight
+    container_name: room-rental-redis-insight-dev
     restart: unless-stopped
     ports:
       - "5540:5540"
@@ -27,11 +89,11 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - room-rental-network
+      - room-rental-network-dev
 
   mailpit:
     image: axllent/mailpit:v1.30.6
-    container_name: room-rental-mailpit
+    container_name: room-rental-mailpit-dev
     ports:
       - "1025:1025"
       - "8025:8025"
@@ -39,7 +101,14 @@ services:
       MP_SMTP_AUTH: ${MP_SMTP_AUTH}
       MP_SMTP_AUTH_ALLOW_INSECURE: ${MP_SMTP_AUTH_ALLOW_INSECURE}
     networks:
-      - room-rental-network
+      - room-rental-network-dev
 
 volumes:
+  postgres_data:
+  redis_data:
+  rustfs_data:
   redis_insight_data:
+
+networks:
+  room-rental-network-dev:
+    driver: bridge

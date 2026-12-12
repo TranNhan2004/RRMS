@@ -9,6 +9,7 @@ import { Login } from './pages/auth/login/login';
 import { Register } from './pages/auth/register/register';
 import { Home } from './pages/home/home';
 import { NotFound } from './pages/not-found/not-found';
+import { UsersManagement } from './pages/admin-settings/users-management/users-management';
 
 export const routes: Routes = [
   // Public routes
@@ -56,7 +57,7 @@ export const routes: Routes = [
             data: {
               roles: [RoleCode.Admin],
             },
-            component: NotFound,
+            component: UsersManagement,
           },
         ],
       },

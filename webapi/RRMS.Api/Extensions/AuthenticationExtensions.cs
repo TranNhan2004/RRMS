@@ -1,11 +1,13 @@
 using System.Security.Claims;
-using RRMS.Api.Authentication;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using RRMS.Infrastructure.Services.Authentication;
 using RRMS.Domain.Constants.Authentication;
 using RRMS.Application.Interfaces.Services.Authentication;
 using RRMS.Infrastructure.Options;
+using Microsoft.Extensions.Options;
+using System.Text.Encodings.Web;
+using RRMS.Application.Interfaces.Contexts;
 
 namespace RRMS.Api.Extensions;
 
@@ -122,5 +124,47 @@ public static class AuthenticationExtensions
             };
         });
         return services;
+    }
+}
+
+
+public sealed class DevelopmentAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+{
+    public const string SchemeName = "LocalDevelopment";
+    private readonly IHostEnvironment _environment;
+
+    public DevelopmentAuthenticationHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory loggerFactory,
+        UrlEncoder encoder,
+        IHostEnvironment environment) : base(options, loggerFactory, encoder)
+    {
+        _environment = environment;
+    }
+
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    {
+        if (!_environment.IsDevelopment())
+        {
+            return Task.FromResult(AuthenticateResult.Fail("Development authentication is unavailable."));
+        }
+
+        var currentUserContext = Context.RequestServices.GetRequiredService<ICurrentUserContext>();
+        var userId = currentUserContext.GetRequiredUserId();
+        var activeRole = currentUserContext.ActiveRole;
+        if (string.IsNullOrWhiteSpace(activeRole))
+        {
+            return Task.FromResult(AuthenticateResult.Fail("Local bypass active role is unavailable."));
+        }
+
+        var principal = SessionCookieService.Principal(
+            userId,
+            currentUserContext.UserName,
+            currentUserContext.Email,
+            activeRole,
+            "local-development",
+            $"local-development:{userId}",
+            SchemeName);
+        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName)));
     }
 }

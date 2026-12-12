@@ -2,6 +2,9 @@ using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using RRMS.Domain.Entities;
+using RRMS.Application.Models.Users;
+using RRMS.Application.Models.Common;
+using RRMS.Domain.Enums.Common;
 using RRMS.Infrastructure.Persistence;
 using RRMS.Infrastructure.Repositories;
 using Xunit;
@@ -10,6 +13,71 @@ namespace RRMS.Infrastructure.Tests.Repositories;
 
 public class UserRepositoryTests
 {
+    [Fact]
+    public async Task FindFilteredUsersAsync_ShouldSortAndPaginateById_WhenUserNamesMatch()
+    {
+        // Arrange
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var context = new AppDbContext(options);
+        var firstId = Guid.Parse("00000000-0000-0000-0000-000000000001");
+        var secondId = Guid.Parse("00000000-0000-0000-0000-000000000002");
+        context.Users.AddRange(
+            new User { Id = secondId, UserName = "same", Email = "b@example.org" },
+            new User { Id = firstId, UserName = "same", Email = "a@example.org" });
+        await context.SaveChangesAsync();
+        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        var request = new GetFilteredUsersRequestModel { CurrentPage = 2, ItemsPerPage = 1 };
+
+        // Act
+        var result = await repository.FindFilteredUsersAsync(request);
+
+        // Assert
+        result.TotalItems.Should().Be(2);
+        result.Items.Should().ContainSingle().Which.Id.Should().Be(secondId);
+    }
+
+    [Fact]
+    public async Task FindFilteredUsersAsync_ShouldPreserveRolesAndFilter_WhenUserHasMultipleRoles()
+    {
+        // Arrange
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var context = new AppDbContext(options);
+        var user = new User { Id = Guid.NewGuid(), UserName = "alice", Email = "alice@example.org" };
+        var admin = new Role { Id = Guid.NewGuid(), Code = "Admin", DisplayName = "Admin" };
+        var tenant = new Role { Id = Guid.NewGuid(), Code = "Tenant", DisplayName = "Tenant" };
+        context.Users.Add(user);
+        context.Users.Add(new User
+        {
+            Id = Guid.NewGuid(),
+            UserName = "no-role",
+            Email = "no-role@example.org"
+        });
+        context.Roles.AddRange(admin, tenant);
+        context.UserRoles.AddRange(
+            new UserRole { Id = Guid.NewGuid(), UserId = user.Id, RoleId = tenant.Id },
+            new UserRole { Id = Guid.NewGuid(), UserId = user.Id, RoleId = admin.Id });
+        await context.SaveChangesAsync();
+        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        var request = new GetFilteredUsersRequestModel
+        {
+            FilterCriteria = [new FilterCriterion
+            {
+                FieldName = "role.displayName",
+                Operator = FilterOperator.Equals,
+                Values = ["Tenant"]
+            }]
+        };
+
+        // Act
+        var result = await repository.FindFilteredUsersAsync(request);
+
+        // Assert
+        result.TotalItems.Should().Be(1);
+        result.Items.Should().ContainSingle().Which.Roles.Should().SatisfyRespectively(
+            role => { role.Code.Should().Be("Admin"); role.DisplayName.Should().Be("Admin"); },
+            role => { role.Code.Should().Be("Tenant"); role.DisplayName.Should().Be("Tenant"); });
+    }
+
     [Fact]
     public async Task FindCurrentUserAsync_ShouldReturnSelectedRoleCodeAndName_WhenUserHasMultipleRoles()
     {

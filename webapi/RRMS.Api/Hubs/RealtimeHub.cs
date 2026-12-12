@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using RRMS.Api.Authentication;
+using RRMS.Api.Extensions;
 using RRMS.Application.Interfaces.Services.Authentication;
 using RRMS.Domain.Constants.Authentication;
 using RRMS.Infrastructure.Services.Authentication;
@@ -34,7 +34,8 @@ public sealed class RealtimeHub : Hub
 
     public override async Task OnConnectedAsync()
     {
-        if (!_environment.IsDevelopment() || Context.User?.Identity?.AuthenticationType != DevelopmentAuthenticationHandler.SchemeName)
+        if (!_environment.IsDevelopment()
+            || Context.User?.Identity?.AuthenticationType != DevelopmentAuthenticationHandler.SchemeName)
         {
             var httpContext = Context.GetHttpContext();
             var key = httpContext is null ? null : _sessionCookieService.ReadSessionKey(httpContext);

@@ -1,4 +1,4 @@
-import type { FilterRequest } from './common';
+import type { FilterRequest, FilterResult } from './common';
 
 export interface CurrentUser {
   id: string;
@@ -37,3 +37,21 @@ export interface SetUserNameResponse {
 }
 
 export type GetUsersRequest = FilterRequest;
+
+export interface UserListItem {
+  userName: string | null;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  status: string;
+  roles: UserListRole[];
+  sex: string | null;
+  birthDate: string | null;
+}
+
+export interface UserListRole {
+  code: string;
+  displayName: string;
+}
+
+export type GetUsersResponse = FilterResult<UserListItem>;

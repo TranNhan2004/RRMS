@@ -1,0 +1,61 @@
+<app-title-dialog
+  [(open)]="open"
+  ariaLabel="New user"
+  width="min(92vw, 860px)"
+  title="New User"
+  [bodyTemplate]="bodyTemplate"
+  [footerTemplate]="footerTemplate"
+></app-title-dialog>
+<ng-template #bodyTemplate>
+  <div class="rr-new-user-dialog__form-grid">
+    <div class="rr-new-user-dialog__column">
+      <tp-input title="Username" [formField]="userForm.userName"></tp-input>
+      <tp-input title="Email" [formField]="userForm.email"></tp-input>
+      <tp-input-singleselect
+        title="Role"
+        ariaLabel="Role"
+        [options]="roleOptions"
+        [displayWith]="displayRoleName"
+        [formField]="userForm.role"
+      ></tp-input-singleselect>
+    </div>
+    <div class="rr-new-user-dialog__column">
+      <tp-input title="First Name" [formField]="userForm.firstName"></tp-input>
+      <tp-input title="Last Name" [formField]="userForm.lastName"></tp-input>
+      <tp-input-date-picker
+        title="Birth Date"
+        dateFormat="dd-MMM-yyyy"
+        [formField]="userForm.birthDate"
+      ></tp-input-date-picker>
+      <div class="rr-new-user-dialog__gender-options" role="radiogroup" aria-label="Sex">
+        <span class="rr-new-user-dialog__gender-label">Sex:</span>
+        <tp-radio
+          name="user-sex"
+          [value]="genders.Male"
+          [checked]="selectedGender() === genders.Male"
+          ariaLabel="Male"
+          (checkedChange)="onGenderChecked(genders.Male, $event)"
+          >Male</tp-radio
+        >
+        <tp-radio
+          name="user-sex"
+          [value]="genders.Female"
+          [checked]="selectedGender() === genders.Female"
+          ariaLabel="Female"
+          (checkedChange)="onGenderChecked(genders.Female, $event)"
+          >Female</tp-radio
+        >
+      </div>
+    </div>
+  </div>
+</ng-template>
+<ng-template #footerTemplate>
+  <div class="rr-new-user-dialog__footer-actions">
+    <tp-button color="blue" variant="filled" height="36px" width="84px" (onClick)="createUser()"
+      >Create</tp-button
+    >
+    <tp-button color="gray" variant="outlined" height="36px" width="84px" (onClick)="cancel()"
+      >Cancel</tp-button
+    >
+  </div>
+</ng-template>

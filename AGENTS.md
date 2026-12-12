@@ -30,6 +30,7 @@
 - For C#, prioritize existing `GenericRepository` methods; create dedicated repository methods for complex queries or dynamic filtering.
 - For C#, name injected repository and service fields using their full role, such as `_userRepository` and `_userService`, rather than abbreviated names such as `_users`.
 - For C#, reuse the existing generic filtering, pagination, and sorting utilities when a feature needs them.
+- For APIs with dynamic filtering, automatically sort by ID ascending as the final tie-breaker for stable pagination.
 - For C#, use LINQ query syntax for joins; do not use method syntax for joins.
 - For C#, apply `AsNoTracking()` only when executing a read-only query with `ToListAsync()` or `FirstOrDefaultAsync()`, immediately before the execution method. Keep tracking enabled when the entity must be updated.
 - For C#, materialize query results using `ToListAsync()` or `FirstOrDefaultAsync()`; do not use `SingleOrDefaultAsync()`.

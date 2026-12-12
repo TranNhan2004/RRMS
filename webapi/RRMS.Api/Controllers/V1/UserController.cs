@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.RateLimiting;
 using RRMS.Domain.Constants.Policies;
+using RRMS.Domain.Constants.Uam;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RRMS.Api.Dtos.Common;
@@ -24,6 +25,23 @@ public class UserController : ControllerBase
         _userCommandService = userCommandService;
     }
 
+    [HttpPost("all")]
+    [Authorize(Roles = RoleCodes.Admin)]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetFilteredUsersResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity, Type = typeof(ErrorResponse))]
+    public async Task<IActionResult> GetFilteredUsersAsync(
+        [FromBody] GetFilteredUsersRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var model = GetFilteredUsersRequest.ToModel(request);
+        var result = await _userQueryService.GetFilteredUsersAsync(model, cancellationToken);
+        var dtoResponse = GetFilteredUsersResponse.FromModel(result);
+        return Ok(dtoResponse);
+    }
+
     [HttpGet("me")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetCurrentUserResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -34,6 +52,7 @@ public class UserController : ControllerBase
         var dtoResponse = GetCurrentUserResponse.FromModel(result);
         return Ok(dtoResponse);
     }
+
     [HttpPut("me/user-name")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SetUserNameResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

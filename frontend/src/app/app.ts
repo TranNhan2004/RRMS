@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TpToastNotificationContainer } from '@team-platform/ui';
 import { ToastService } from './core/services/toast-service';
-import { AppLayout } from './pages/app-layout/app-layout';
+import { Layout } from './pages/layout/layout';
 
 @Component({
   selector: 'app-root',
-  imports: [TpToastNotificationContainer, AppLayout],
+  imports: [TpToastNotificationContainer, Layout],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

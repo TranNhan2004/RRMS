@@ -25,8 +25,13 @@ public static class EnumUtils
             });
     }
 
-    public static string ToString<T>(T enumValue) where T : struct, IConvertible
+    public static string? ToString<T>(T? enumValue) where T : struct, IConvertible
     {
+        if (enumValue == null)
+        {
+            return null;
+        }
+
         if (!typeof(T).IsEnum)
         {
             throw new UnprocessableEntityException("T must be an enumerated type");
@@ -35,8 +40,13 @@ public static class EnumUtils
         return ToString((Enum)(object)enumValue);
     }
 
-    public static string ToString(Enum enumValue)
+    public static string? ToString(Enum? enumValue)
     {
+        if (enumValue == null)
+        {
+            return null;
+        }
+
         if (!Enum.IsDefined(enumValue.GetType(), enumValue))
         {
             throw new UnprocessableEntityException(
@@ -49,5 +59,26 @@ public static class EnumUtils
         }
 
         return enumValue.ToString();
+    }
+
+    public static string ToString<T>(T enumValue) where T : struct, IConvertible
+    {
+        if (!typeof(T).IsEnum)
+        {
+            throw new UnprocessableEntityException("T must be an enumerated type");
+        }
+
+        if (!Enum.IsDefined(enumValue.GetType(), enumValue))
+        {
+            throw new UnprocessableEntityException(
+                "This is not a valid value for the enum.",
+                new Dictionary<string, object?>
+                {
+                    ["enumType"] = enumValue.GetType().Name,
+                    ["enumValue"] = enumValue
+                });
+        }
+
+        return enumValue.ToString()!;
     }
 }

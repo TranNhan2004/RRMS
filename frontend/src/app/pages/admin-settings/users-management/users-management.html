@@ -1,0 +1,134 @@
+@if (initialLoading()) {
+  <app-main-skeleton></app-main-skeleton>
+} @else {
+  <section class="rr-users-management" aria-labelledby="users-title">
+    <header class="rr-users-management__toolbar">
+      <h1 id="users-title" class="rr-users-management__title">Quản lý người dùng</h1>
+
+      <div class="rr-users-management__actions">
+        <tp-search-bar
+          class="rr-users-management__search"
+          placeholder="Tìm kiếm người dùng"
+          ariaLabel="Search users"
+          maxWidth="360px"
+          [searchAfter]="0"
+          (onSearch)="onGlobalSearch($event)"
+        ></tp-search-bar>
+      </div>
+    </header>
+
+    <tp-table
+      class="rr-users-management__table"
+      [data]="tableData()"
+      [config]="tableConfig()"
+      [state]="tableState()"
+      (onPaginationChange)="onPaginationChange($event)"
+      (onSortChange)="onSortChange($event)"
+      (onReload)="reloadUsers()"
+    >
+      <ng-template tpTableFilter let-key="key">
+        @switch (key) {
+          @case ('status') {
+            <tp-input-autocomplete-multiselect
+              ariaLabel="Filter by status"
+              [color]="DEFAULT_COLOR"
+              [selectAllLabel]="DEFAULT_SELECT_ALL_LABEL"
+              [maxChipContentLength]="20"
+              [placeholder]="columnTitle(key)"
+              [options]="filteredStatusOptions()"
+              [useSelectAll]="true"
+              [maxChips]="1"
+              [value]="statusFilters()"
+              (onSearch)="onStatusOptionSearch($event)"
+              (valueChange)="onStatusFilterChange($event)"
+            ></tp-input-autocomplete-multiselect>
+          }
+          @case ('role') {
+            <tp-input-autocomplete-multiselect
+              ariaLabel="Filter by role"
+              [color]="DEFAULT_COLOR"
+              [selectAllLabel]="DEFAULT_SELECT_ALL_LABEL"
+              [maxChipContentLength]="20"
+              [placeholder]="columnTitle(key)"
+              [options]="filteredRoleOptions()"
+              [useSelectAll]="true"
+              [maxChips]="1"
+              [value]="roleFilters()"
+              (onSearch)="onRoleOptionSearch($event)"
+              (valueChange)="onRoleFilterChange($event)"
+            ></tp-input-autocomplete-multiselect>
+          }
+          @case ('sex') {
+            <tp-input-autocomplete-multiselect
+              ariaLabel="Filter by gender"
+              [color]="DEFAULT_COLOR"
+              [selectAllLabel]="DEFAULT_SELECT_ALL_LABEL"
+              [maxChipContentLength]="20"
+              [placeholder]="columnTitle(key)"
+              [options]="filteredGenderOptions()"
+              [useSelectAll]="true"
+              [maxChips]="1"
+              [value]="genderFilters()"
+              (onSearch)="onGenderOptionSearch($event)"
+              (valueChange)="onGenderFilterChange($event)"
+            ></tp-input-autocomplete-multiselect>
+          }
+          @case ('birthDate') {
+            <tp-input-filter
+              menuWidth="360px"
+              [color]="DEFAULT_COLOR"
+              [placeholder]="columnTitle(key)"
+              [value]="birthDateFilterDisplay()"
+              [(open)]="birthDateFilterOpen"
+              (onOpen)="onBirthDateFilterMenuOpen()"
+            >
+              <app-birth-date-filter-menu
+                [filter]="birthDateFilter()"
+                [resetKey]="birthDateFilterResetKey()"
+                (apply)="applyBirthDateFilter($event)"
+                (clear)="clearBirthDateFilter()"
+              ></app-birth-date-filter-menu>
+            </tp-input-filter>
+          }
+          @default {
+            <tp-input
+              class="rr-users-management__column-filter"
+              [color]="DEFAULT_COLOR"
+              [placeholder]="columnTitle(key)"
+              [value]="textFilterValue(key)"
+              (valueChange)="onTextFilterChange(key, $event)"
+            ></tp-input>
+          }
+        }
+      </ng-template>
+
+      <ng-template tpTableCell="status" let-user>
+        <tp-chip [color]="getStatus(user).color" height="24px" fontSize="12px" variant="outlined">
+          {{ getStatus(user).displayValue }}
+        </tp-chip>
+      </ng-template>
+
+      <ng-template tpTableCell="role" let-user>
+        @for (role of user.roles; track role.code) {
+          <tp-chip [color]="getRole(role).color" height="24px" fontSize="12px" variant="outlined">
+            {{ getRole(role).displayValue }}
+          </tp-chip>
+        }
+      </ng-template>
+
+      <ng-template tpTableCell="sex" let-user>
+        @if (user.sex) {
+          <tp-chip [color]="getSex(user).color" height="24px" fontSize="12px" variant="outlined">
+            {{ getSex(user).displayValue }}
+          </tp-chip>
+        }
+      </ng-template>
+
+      <ng-template tpTableCell="birthDate" let-user>
+        @if (user.birthDate) {
+          {{ dateOnlyAsUtc(user.birthDate) | date: 'dd-MM-yyyy' : 'UTC' }}
+        }
+      </ng-template>
+    </tp-table>
+  </section>
+}

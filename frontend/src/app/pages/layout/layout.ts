@@ -19,13 +19,13 @@ import { NavBar } from './nav-bar/nav-bar';
 import { SideBar } from './side-bar/side-bar';
 
 @Component({
-  selector: 'app-app-layout',
+  selector: 'app-layout',
   imports: [NavBar, SideBar, Footer, RouterOutlet, MainSkeleton, TpSkeleton, Home],
-  templateUrl: './app-layout.html',
-  styleUrl: './app-layout.scss',
+  templateUrl: './layout.html',
+  styleUrl: './layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppLayout {
+export class Layout {
   private readonly sessionStore = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);

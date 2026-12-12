@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Models.Users;
+using RRMS.Application.Models.Common;
+using RRMS.Infrastructure.Persistence.Extensions;
 using RRMS.Domain.Entities;
 using RRMS.Domain.Enums.Users;
 using RRMS.Infrastructure.Persistence;
@@ -11,6 +13,56 @@ public class UserRepository : GenericRepository<User>, IUserRepository
 {
     public UserRepository(Serilog.ILogger logger, AppDbContext context) : base(logger, context)
     {
+    }
+
+    public async Task<FilterResult<GetFilteredUserResponseItemModel>> FindFilteredUsersAsync(
+        GetFilteredUsersRequestModel request,
+        CancellationToken cancellationToken = default)
+    {
+        var query = from user in _dbContext.Set<User>()
+                    join profile in _dbContext.Set<UserProfile>()
+                        on user.Id equals profile.UserId into profiles
+                    from profile in profiles.DefaultIfEmpty()
+                    select new GetFilteredUserResponseItemModel
+                    {
+                        Id = user.Id,
+                        UserName = user.UserName,
+                        Email = user.Email,
+                        FirstName = profile == null ? null : profile.FirstName,
+                        LastName = profile == null ? null : profile.LastName,
+                        Status = user.Status,
+                        Roles = (from userRole in _dbContext.Set<UserRole>()
+                                 join role in _dbContext.Set<Role>() on userRole.RoleId equals role.Id
+                                 where userRole.UserId == user.Id
+                                 orderby role.Code
+                                 select new GetFilteredUserRoleResponseModel
+                                 {
+                                     Code = role.Code,
+                                     DisplayName = role.DisplayName
+                                 }).ToList(),
+                        Sex = profile == null ? null : profile.Sex,
+                        BirthDate = profile == null ? null : profile.BirthDate
+                    };
+
+        if (request.SortFields.Count == 0)
+        {
+            request.SortFields.Add(new SortField
+            {
+                FieldName = "userName",
+                IsAscending = true
+            });
+        }
+
+        if (!request.SortFields.Any(field => string.Equals(field.FieldName, "id", StringComparison.OrdinalIgnoreCase)))
+        {
+            request.SortFields.Add(new SortField
+            {
+                FieldName = "id",
+                IsAscending = true
+            });
+        }
+
+        return await query.ToFilterResultAsync(request, cancellationToken);
     }
 
     public Task<int> FindActiveUserCountAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default) =>

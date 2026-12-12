@@ -6,7 +6,7 @@ import { MainSkeleton } from '../../components/main-skeleton/main-skeleton';
 import { RoleCode } from '../../core/enums/uam';
 import { CurrentUser } from '../../core/models/users';
 import { SessionStore } from '../../core/stores/session-store';
-import { AppLayout } from './app-layout';
+import { Layout } from './layout';
 import { Footer } from './footer/footer';
 
 @Component({ selector: 'app-nav-bar', template: '' })
@@ -22,19 +22,19 @@ class SideBarStub {
   readonly expandRequested = output<void>();
 }
 
-describe('AppLayout', () => {
+describe('Layout', () => {
   it('shows the sidebar and right-aligned footer only for management roles', async () => {
     const currentUser = signal<CurrentUser | null>(null);
     await TestBed.configureTestingModule({
-      imports: [AppLayout],
+      imports: [Layout],
       providers: [provideRouter([]), { provide: SessionStore, useValue: { currentUser } }],
     })
-      .overrideComponent(AppLayout, {
+      .overrideComponent(Layout, {
         set: { imports: [NavBarStub, SideBarStub, Footer, RouterOutlet, MainSkeleton, TpSkeleton] },
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(AppLayout);
+    const fixture = TestBed.createComponent(Layout);
     const element: HTMLElement = fixture.nativeElement;
     for (const role of [RoleCode.Admin, RoleCode.Landlord, RoleCode.Tenant]) {
       currentUser.set({ activeRoleCode: role } as CurrentUser);

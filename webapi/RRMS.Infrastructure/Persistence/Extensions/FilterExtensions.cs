@@ -296,6 +296,25 @@ public static class FilterExtensions
                 mappedField.Selector.Body
             );
 
+            if (mappedField.FieldType == typeof(IEnumerable<string>))
+            {
+                if (RequiresNoValue(criterion.Operator))
+                {
+                    throw new UnprocessableEntityException("This operator is not supported for collection fields.");
+                }
+
+                var item = Expression.Parameter(typeof(string), "item");
+                var itemExpressions = values
+                    .Select(value => BuildSingleValueExpression(criterion, item, typeof(string), value))
+                    .ToList();
+                var itemBody = RequiresOrValueCombination(criterion.Operator)
+                    ? itemExpressions.Aggregate(Expression.OrElse)
+                    : itemExpressions.Aggregate(Expression.AndAlso);
+                var predicate = Expression.Lambda<Func<string, bool>>(itemBody, item);
+                var anyBody = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(string)], selectorBody, predicate);
+                return Expression.Lambda<Func<TModel, bool>>(anyBody, parameter);
+            }
+
             if (RequiresNoValue(criterion.Operator))
             {
                 var noValueBody = BuildNoValueExpression(criterion, selectorBody);

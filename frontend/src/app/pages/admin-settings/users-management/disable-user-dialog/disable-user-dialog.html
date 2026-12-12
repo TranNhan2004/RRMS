@@ -1,0 +1,17 @@
+<tp-confirmation-dialog
+  [(open)]="open"
+  type="warning"
+  ariaLabel="Confirm disable user"
+  confirmTitle="Disable"
+  cancelTitle="Cancel"
+  width="550px"
+  (onConfirm)="confirmDisable()"
+  (onCancel)="cancel()"
+>
+  <div class="rr-disable-user-dialog__warning">
+    <h2>Disable User?</h2>
+    <p>
+      Disable <strong>{{ user()?.userName || user()?.email }}</strong>?
+    </p>
+  </div>
+</tp-confirmation-dialog>

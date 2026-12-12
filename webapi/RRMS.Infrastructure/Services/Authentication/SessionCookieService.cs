@@ -129,7 +129,14 @@ public class SessionCookieService
         options.CookieManager.AppendResponseCookie(context, options.Cookie.Name!, cookie, options.Cookie.Build(context));
     }
 
-    private static ClaimsPrincipal Principal(Guid userId, string? username, string? email, string role, string method, string reference)
+    public static ClaimsPrincipal Principal(
+        Guid userId,
+        string? username,
+        string? email,
+        string role,
+        string method,
+        string reference,
+        string scheme = AuthenticationSchemes.Session)
     {
         var claims = new List<Claim>
         {
@@ -151,7 +158,7 @@ public class SessionCookieService
             claims.Add(new Claim("email", email));
         }
 
-        return new ClaimsPrincipal(new ClaimsIdentity(claims, AuthenticationSchemes.Session));
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, scheme));
     }
 
     private static string NewReference() => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(16));

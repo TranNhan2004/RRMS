@@ -1,0 +1,136 @@
+<div class="rr-birth-date-filter-menu">
+  <section
+    class="rr-birth-date-filter-menu__section"
+    [class.rr-birth-date-filter-menu__section--disabled]="exactDisabled()"
+    aria-labelledby="birth-date-filter-exact-title"
+  >
+    <h3 id="birth-date-filter-exact-title">Lọc chính xác</h3>
+    <div class="rr-birth-date-filter-menu__exact-fields">
+      <tp-input
+        title="Ngày"
+        variant="number"
+        [color]="DEFAULT_COLOR"
+        [min]="1"
+        [max]="31"
+        [step]="1"
+        [disabled]="exactDisabled()"
+        [value]="day()"
+        (valueChange)="setDay($event)"
+      ></tp-input>
+      <tp-input
+        title="Tháng"
+        variant="number"
+        [color]="DEFAULT_COLOR"
+        [min]="1"
+        [max]="12"
+        [step]="1"
+        [disabled]="exactDisabled()"
+        [value]="month()"
+        (valueChange)="setMonth($event)"
+      ></tp-input>
+      <tp-input
+        title="Năm"
+        variant="number"
+        [color]="DEFAULT_COLOR"
+        [min]="1900"
+        [step]="1"
+        [disabled]="exactDisabled()"
+        [value]="year()"
+        (valueChange)="setYear($event)"
+      ></tp-input>
+    </div>
+  </section>
+
+  <section
+    class="rr-birth-date-filter-menu__section"
+    [class.rr-birth-date-filter-menu__section--disabled]="rangeDisabled()"
+    aria-labelledby="birth-date-filter-range-title"
+  >
+    <h3 id="birth-date-filter-range-title">Lọc theo khoảng</h3>
+    <div class="rr-birth-date-filter-menu__range-fields">
+      <tp-input-date-picker
+        title="Từ"
+        dateFormat="dd-MM-yyyy"
+        [color]="DEFAULT_COLOR"
+        [disabled]="rangeDisabled()"
+        [value]="fromDate()"
+        (valueChange)="setFromDate($event)"
+      ></tp-input-date-picker>
+      <span aria-hidden="true">-</span>
+      <tp-input-date-picker
+        title="Đến"
+        dateFormat="dd-MM-yyyy"
+        [color]="DEFAULT_COLOR"
+        [disabled]="rangeDisabled()"
+        [value]="toDate()"
+        (valueChange)="setToDate($event)"
+      ></tp-input-date-picker>
+    </div>
+    @if (dateRangeInvalid()) {
+      <p class="rr-birth-date-filter-menu__validation-error" role="alert">
+        "Từ" phải nhỏ hơn hoặc bằng "Đến"
+      </p>
+    }
+  </section>
+
+  <section
+    class="rr-birth-date-filter-menu__section"
+    [class.rr-birth-date-filter-menu__section--disabled]="ageDisabled()"
+    aria-labelledby="birth-date-filter-age-title"
+  >
+    <h3 id="birth-date-filter-age-title">Lọc theo tuổi</h3>
+    <div class="rr-birth-date-filter-menu__age-fields">
+      <tp-input
+        title="Từ"
+        variant="number"
+        [color]="DEFAULT_COLOR"
+        [min]="1"
+        [max]="200"
+        [step]="1"
+        [disabled]="ageDisabled()"
+        [value]="fromAge()"
+        (valueChange)="setFromAge($event)"
+      ></tp-input>
+      <span aria-hidden="true">-</span>
+      <tp-input
+        title="Đến"
+        variant="number"
+        [color]="DEFAULT_COLOR"
+        [min]="1"
+        [max]="200"
+        [step]="1"
+        [disabled]="ageDisabled()"
+        [value]="toAge()"
+        (valueChange)="setToAge($event)"
+      ></tp-input>
+    </div>
+    @if (ageRangeInvalid()) {
+      <p class="rr-birth-date-filter-menu__validation-error" role="alert">
+        "Từ" phải nhỏ hơn hoặc bằng "Đến"
+      </p>
+    }
+  </section>
+
+  <div class="rr-birth-date-filter-menu__actions">
+    <tp-button
+      color="teal"
+      variant="outlined"
+      height="32px"
+      [disabled]="!hasAnyValue()"
+      (onClick)="clear.emit()"
+    >
+      Xoá bộ lọc
+    </tp-button>
+    <div class="rr-birth-date-filter-menu__actions-right">
+      <tp-button
+        color="teal"
+        variant="filled"
+        height="32px"
+        [disabled]="!canApply()"
+        (onClick)="applyFilter()"
+      >
+        Lọc
+      </tp-button>
+    </div>
+  </div>
+</div>

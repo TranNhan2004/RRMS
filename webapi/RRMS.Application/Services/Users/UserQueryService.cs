@@ -3,6 +3,7 @@ using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Interfaces.Services.Users;
 using RRMS.Application.Models.Users;
+using RRMS.Application.Models.Common;
 using RRMS.Domain.Constants.CacheKeys;
 using RRMS.Domain.Exceptions;
 
@@ -25,6 +26,13 @@ public class UserQueryService : IUserQueryService
         _currentUserContext = currentUserContext;
         _userRepository = userRepository;
         _cacheService = cacheService;
+    }
+
+    public Task<FilterResult<GetFilteredUserResponseItemModel>> GetFilteredUsersAsync(
+        GetFilteredUsersRequestModel request,
+        CancellationToken cancellationToken = default)
+    {
+        return _userRepository.FindFilteredUsersAsync(request, cancellationToken);
     }
 
     public async Task<GetCurrentUserResponseModel> GetCurrentUserAsync(CancellationToken cancellationToken = default)

@@ -33,7 +33,13 @@ describe('authentication and user services', () => {
     service.selectRole({ roleCode: 'Tenant' }).subscribe();
     service.getSessions().subscribe();
 
-    for (const endpoint of ['register', 'verify-email', 'login', 'pending-session', 'select-role']) {
+    for (const endpoint of [
+      'register',
+      'verify-email',
+      'login',
+      'pending-session',
+      'select-role',
+    ]) {
       const request = http.expectOne(`auth/${endpoint}`);
       expect(request.request.context.get(SKIP_AUTH_ERROR_HANDLING)).toBe(true);
       request.flush({});
@@ -77,6 +83,45 @@ describe('authentication and user services', () => {
     call.flush({}, { status: 409, statusText: 'Conflict' });
     expect(correlation.getClientActionId()).toBe(actionId);
     correlation.completeAction();
+  });
+
+  it('posts the user list filter and returns roles', () => {
+    const request = {
+      currentPage: 1,
+      itemsPerPage: 20,
+      filterCriteria: [],
+      sortFields: [{ fieldName: 'userName', isAscending: true }],
+    };
+    let roles: { code: string; displayName: string }[] = [];
+    TestBed.inject(UserService)
+      .getUsers(request)
+      .subscribe((result) => {
+        roles = result.items[0].roles;
+      });
+    const call = http.expectOne('users/search');
+    expect(call.request.method).toBe('POST');
+    expect(call.request.body).toEqual(request);
+    call.flush({
+      items: [
+        {
+          userName: 'alice',
+          email: 'alice@example.com',
+          firstName: null,
+          lastName: null,
+          status: 'ACTIVE',
+          roles: [{ code: 'Admin', displayName: 'Quản trị viên' }],
+          sex: null,
+          birthDate: null,
+        },
+      ],
+      currentPage: 1,
+      itemsPerPage: 20,
+      totalItems: 1,
+      totalPages: 1,
+      hasPreviousPage: false,
+      hasNextPage: false,
+    });
+    expect(roles).toEqual([{ code: 'Admin', displayName: 'Quản trị viên' }]);
   });
 
   it('posts logout', () => {

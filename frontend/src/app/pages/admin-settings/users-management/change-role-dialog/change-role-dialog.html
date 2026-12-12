@@ -1,0 +1,39 @@
+<app-title-dialog
+  [(open)]="open"
+  ariaLabel="Change user role"
+  width="min(92vw, 520px)"
+  title="Change Role"
+  [bodyTemplate]="bodyTemplate"
+  [footerTemplate]="footerTemplate"
+></app-title-dialog>
+<ng-template #bodyTemplate>
+  <p class="rr-change-role-dialog__message">
+    Choose a role for <strong>{{ user()?.userName || user()?.email }}</strong>.
+  </p>
+  <tp-input-singleselect
+    title="Role"
+    ariaLabel="Choose role"
+    placeholder="Select a role"
+    [options]="roleOptions"
+    [formField]="roleForm.roleName"
+  ></tp-input-singleselect>
+  @if (selectedRoleIsCurrent()) {
+    <p class="rr-change-role-dialog__hint">This user already has the selected role.</p>
+  }
+</ng-template>
+<ng-template #footerTemplate>
+  <div class="rr-change-role-dialog__footer-actions">
+    <tp-button
+      color="blue"
+      variant="filled"
+      height="36px"
+      width="90px"
+      [disabled]="!roleForm().valid() || selectedRoleIsCurrent()"
+      (onClick)="confirmChangeRole()"
+      >Confirm</tp-button
+    >
+    <tp-button color="gray" variant="outlined" height="36px" width="90px" (onClick)="cancel()"
+      >Cancel</tp-button
+    >
+  </div>
+</ng-template>

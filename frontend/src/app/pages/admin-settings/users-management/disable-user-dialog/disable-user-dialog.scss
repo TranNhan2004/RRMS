@@ -1,0 +1,20 @@
+.rr-disable-user-dialog__warning {
+  display: grid;
+  gap: var(--tp-space-2);
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    color: var(--tp-color-text-primary);
+    font: var(--mat-sys-title-large);
+    font-weight: 700;
+  }
+
+  p {
+    color: var(--tp-color-text-secondary);
+    line-height: 1.5;
+  }
+}

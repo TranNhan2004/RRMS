@@ -53,6 +53,12 @@
     margin-top: 20px;
   }
 
+  &__roles {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
   &__error {
     margin: 0 0 var(--tp-space-4);
     padding: var(--tp-space-3) var(--tp-space-4);

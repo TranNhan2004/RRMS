@@ -11,11 +11,11 @@
     <header class="rr-bell-notification-menu__header">
       <h2>Thông báo</h2>
       <tp-slide-toggle
-        color="teal"
         class="rr-bell-notification-menu__unread-toggle"
         ariaLabel="View unread only"
         width="52px"
         height="22px"
+        [color]="DEFAULT_COLOR"
         [(checked)]="isUnreadOnly"
       >
         Chỉ xem thông báo chưa đọc

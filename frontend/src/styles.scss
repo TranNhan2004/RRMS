@@ -54,16 +54,16 @@
     $typography: 'Be Vietnam Pro'
   );
 
-  --mat-sys-primary: var(--tp-color-teal-700);
+  --mat-sys-primary: var(--tp-color-emerald-700);
   --mat-sys-on-primary: var(--tp-color-white);
-  --mat-sys-primary-container: var(--tp-color-teal-100);
-  --mat-sys-on-primary-container: var(--tp-color-teal-900);
-  --mat-sys-inverse-primary: var(--tp-color-teal-300);
-  --mat-sys-primary-fixed: var(--tp-color-teal-100);
-  --mat-sys-primary-fixed-dim: var(--tp-color-teal-200);
-  --mat-sys-on-primary-fixed: var(--tp-color-teal-950);
-  --mat-sys-on-primary-fixed-variant: var(--tp-color-teal-800);
-  --tp-color-focus: var(--tp-color-teal-600);
+  --mat-sys-primary-container: var(--tp-color-emerald-100);
+  --mat-sys-on-primary-container: var(--tp-color-emerald-900);
+  --mat-sys-inverse-primary: var(--tp-color-emerald-300);
+  --mat-sys-primary-fixed: var(--tp-color-emerald-100);
+  --mat-sys-primary-fixed-dim: var(--tp-color-emerald-200);
+  --mat-sys-on-primary-fixed: var(--tp-color-emerald-950);
+  --mat-sys-on-primary-fixed-variant: var(--tp-color-emerald-800);
+  --tp-color-focus: var(--tp-color-emerald-600);
   @include tp.base;
 }
 

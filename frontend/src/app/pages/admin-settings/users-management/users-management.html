@@ -109,11 +109,13 @@
       </ng-template>
 
       <ng-template tpTableCell="role" let-user>
-        @for (role of user.roles; track role.code) {
-          <tp-chip [color]="getRole(role).color" height="24px" fontSize="12px" variant="outlined">
-            {{ getRole(role).displayValue }}
-          </tp-chip>
-        }
+        <div class="rr-users-management__roles">
+          @for (role of user.roles; track role.code) {
+            <tp-chip [color]="getRole(role).color" height="24px" fontSize="12px" variant="outlined">
+              {{ getRole(role).displayValue }}
+            </tp-chip>
+          }
+        </div>
       </ng-template>
 
       <ng-template tpTableCell="sex" let-user>

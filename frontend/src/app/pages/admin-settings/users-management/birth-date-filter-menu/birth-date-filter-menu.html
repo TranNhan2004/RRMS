@@ -113,9 +113,9 @@
 
   <div class="rr-birth-date-filter-menu__actions">
     <tp-button
-      color="teal"
       variant="outlined"
       height="32px"
+      [color]="DEFAULT_COLOR"
       [disabled]="!hasAnyValue()"
       (onClick)="clear.emit()"
     >
@@ -123,9 +123,9 @@
     </tp-button>
     <div class="rr-birth-date-filter-menu__actions-right">
       <tp-button
-        color="teal"
         variant="filled"
         height="32px"
+        [color]="DEFAULT_COLOR"
         [disabled]="!canApply()"
         (onClick)="applyFilter()"
       >

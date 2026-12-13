@@ -11,6 +11,7 @@
     Choose a role for <strong>{{ user()?.userName || user()?.email }}</strong>.
   </p>
   <tp-input-singleselect
+    [color]="DEFAULT_COLOR"
     title="Role"
     ariaLabel="Choose role"
     placeholder="Select a role"
@@ -24,7 +25,7 @@
 <ng-template #footerTemplate>
   <div class="rr-change-role-dialog__footer-actions">
     <tp-button
-      color="blue"
+      [color]="DEFAULT_COLOR"
       variant="filled"
       height="36px"
       width="90px"

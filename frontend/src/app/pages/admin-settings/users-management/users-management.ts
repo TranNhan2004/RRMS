@@ -31,8 +31,13 @@ import { EMPTY, Subject, catchError, debounceTime, finalize, switchMap, tap, tim
 import { MainSkeleton } from '../../../components/main-skeleton/main-skeleton';
 import {
   DEFAULT_CHIP_MAPPING,
+  DEFAULT_TABLE_CHOOSE_PAGE_TITLE,
   DEFAULT_TABLE_EMPTY_MESSAGE,
+  DEFAULT_TABLE_FIRST_TITLE,
+  DEFAULT_TABLE_LAST_TITLE,
+  DEFAULT_TABLE_NEXT_TITLE,
   DEFAULT_TABLE_PAGE_SIZE_TITLE,
+  DEFAULT_TABLE_PREV_TITLE,
   DEFAULT_TABLE_RELOAD_TITLE,
   DEFAULT_TABLE_TOTAL_ROWS_TITLE,
 } from '../../../core/constants/common';
@@ -119,7 +124,7 @@ export class UsersManagement implements OnInit {
   getStatus(user: UserListItem): ChipMapping {
     const status = user.status.toLowerCase();
     if (status === UserStatus.Active.toLowerCase())
-      return { color: 'teal', displayValue: 'Đang kích hoạt' };
+      return { color: 'emerald', displayValue: 'Đang kích hoạt' };
     if (status === UserStatus.Inactive.toLowerCase())
       return { color: 'red', displayValue: 'Bị vô hiệu' };
     if (status === UserStatus.Pending.toLowerCase())
@@ -134,7 +139,7 @@ export class UsersManagement implements OnInit {
     if (normalizedRoleCode === RoleCode.Landlord.toLowerCase())
       return { color: 'blue', displayValue: role.displayName };
     if (normalizedRoleCode === RoleCode.Tenant.toLowerCase())
-      return { color: 'teal', displayValue: role.displayName };
+      return { color: 'emerald', displayValue: role.displayName };
     return DEFAULT_CHIP_MAPPING;
   }
 
@@ -191,6 +196,11 @@ export class UsersManagement implements OnInit {
       nextPageButtonDisabled: this.loading(),
       pageSizeTitle: DEFAULT_TABLE_PAGE_SIZE_TITLE,
       totalRowsTitle: DEFAULT_TABLE_TOTAL_ROWS_TITLE,
+      firstPageTitle: DEFAULT_TABLE_FIRST_TITLE,
+      prevPageTitle: DEFAULT_TABLE_PREV_TITLE,
+      choosePageTitle: DEFAULT_TABLE_CHOOSE_PAGE_TITLE,
+      nextPageTitle: DEFAULT_TABLE_NEXT_TITLE,
+      lastPageTitle: DEFAULT_TABLE_LAST_TITLE,
     },
     reload: {
       enabled: true,

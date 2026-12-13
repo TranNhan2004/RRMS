@@ -20,6 +20,7 @@ import {
   TpTextButton,
 } from '@team-platform/ui';
 import { finalize } from 'rxjs';
+import { DEFAULT_COLOR } from '../../../../core/constants/common';
 import { BELL_NOTIFICATION_TITLES } from '../../../../core/constants/notifications';
 import { NotificationItem } from '../../../../core/models/notifications';
 import { ClientCorrelationService } from '../../../../core/services/client-correlation-service';
@@ -51,6 +52,7 @@ type NotificationTitle = (typeof BELL_NOTIFICATION_TITLES)[keyof typeof BELL_NOT
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BellNotificationMenu {
+  protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
   private readonly fileStorageService = inject(FileStorageService);
   private readonly correlation = inject(ClientCorrelationService);
   private readonly toast = inject(ToastService);

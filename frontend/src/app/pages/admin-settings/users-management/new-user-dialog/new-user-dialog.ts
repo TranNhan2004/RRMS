@@ -20,6 +20,7 @@ import {
 } from '@team-platform/ui';
 import { TitleDialog } from '../../../../components/title-dialog/title-dialog';
 import { EMAIL_REGEX, USERNAME_REGEX } from '../../../../core/constants/users';
+import { DEFAULT_COLOR } from '../../../../core/constants/common';
 import { RoleCode, RoleName } from '../../../../core/enums/uam';
 import { UserGender } from '../../../../core/enums/users';
 
@@ -49,6 +50,7 @@ export interface NewUserFormValue {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewUserDialog {
+  protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
   readonly open = model(false);
   readonly created = output<NewUserFormValue>();
   protected readonly roleOptions = [RoleCode.Admin, RoleCode.Landlord, RoleCode.Tenant];

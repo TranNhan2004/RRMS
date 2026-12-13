@@ -12,6 +12,7 @@ import {
 import { FormField, form, required } from '@angular/forms/signals';
 import { TpButton, TpInputSingleselect, type TpSelectOption } from '@team-platform/ui';
 import { TitleDialog } from '../../../../components/title-dialog/title-dialog';
+import { DEFAULT_COLOR } from '../../../../core/constants/common';
 import { RoleName } from '../../../../core/enums/uam';
 import type { UserListItem } from '../../../../core/models/users';
 
@@ -23,6 +24,7 @@ import type { UserListItem } from '../../../../core/models/users';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeRoleDialog {
+  protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
   readonly open = model(false);
   readonly user = input<UserListItem | null>(null);
   readonly completed = output<RoleName>();

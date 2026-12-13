@@ -92,8 +92,8 @@
   }
 
   &__nav-item--active {
-    color: var(--tp-color-teal-700);
-    background-color: var(--tp-color-teal-100);
+    color: var(--tp-color-emerald-700);
+    background-color: var(--tp-color-emerald-100);
     font-weight: 400;
   }
 
@@ -188,6 +188,6 @@
 }
 
 :host ::ng-deep .rr-side-bar__dropdown--active .tp-text-button {
-  color: var(--tp-color-teal-700) !important;
-  background-color: var(--tp-color-teal-100) !important;
+  color: var(--tp-color-emerald-700) !important;
+  background-color: var(--tp-color-emerald-100) !important;
 }

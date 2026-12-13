@@ -2,7 +2,7 @@ import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from
 import { provideRouter, TitleStrategy } from '@angular/router';
 
 import { provideHttpClient, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
-import { provideTeamUI } from '@team-platform/ui';
+import { provideTeamPlatformUI } from '@team-platform/ui';
 import { routes } from './app.routes';
 import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from './core/constants/interceptors';
 import { apiBaseUrlInterceptor } from './core/interceptors/api-base-url-interceptor';
@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
         headerName: CSRF_HEADER_NAME,
       }),
     ),
-    provideTeamUI(),
+    provideTeamPlatformUI(),
     {
       provide: LOCALE_ID,
       useValue: 'vi-VN',

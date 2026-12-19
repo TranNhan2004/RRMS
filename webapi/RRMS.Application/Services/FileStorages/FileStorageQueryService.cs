@@ -1,4 +1,4 @@
-using RRMS.Application.Interfaces.Repositories;
+using RRMS.Application.Interfaces.Repositories.FileStorages;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Interfaces.Services.FileStorages;
 using RRMS.Application.Interfaces.Services.ObjectStorages;
@@ -11,16 +11,16 @@ namespace RRMS.Application.Services.FileStorages;
 
 public class FileStorageQueryService : IFileStorageQueryService
 {
-    private readonly IFileStorageRepository _fileStorageRepository;
+    private readonly IFileStorageQueryRepository _fileStorageQueryRepository;
     private readonly IObjectStorageService _objectStorageService;
     private readonly ICacheService _cacheService;
 
     public FileStorageQueryService(
-        IFileStorageRepository fileStorageRepository,
+        IFileStorageQueryRepository fileStorageQueryRepository,
         IObjectStorageService objectStorageService,
         ICacheService cacheService)
     {
-        _fileStorageRepository = fileStorageRepository;
+        _fileStorageQueryRepository = fileStorageQueryRepository;
         _objectStorageService = objectStorageService;
         _cacheService = cacheService;
     }
@@ -57,7 +57,7 @@ public class FileStorageQueryService : IFileStorageQueryService
             throw new UnprocessableEntityException("Provide a file ID or reference ID.");
         }
 
-        var files = await _fileStorageRepository.FindAllByConditionAsync(
+        var files = await _fileStorageQueryRepository.FindAllByConditionAsync(
                 file => file.DeletedAt == null && ((fileId.HasValue && file.Id == fileId.Value)
                     || (referenceId != null && file.ReferenceId == referenceId)),
                 orderBy: [(file => file.Id, true)],

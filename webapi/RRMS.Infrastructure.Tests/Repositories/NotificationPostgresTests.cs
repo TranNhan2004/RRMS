@@ -1,3 +1,5 @@
+using RRMS.Infrastructure.Repositories.Notifications;
+using RRMS.Infrastructure.Tests.Persistence;
 using System.Text.Json;
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +11,6 @@ using RRMS.Domain.Enums.Common;
 using RRMS.Application.Models.Common;
 using RRMS.Application.Models.Notifications;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Infrastructure.Repositories;
 using Xunit;
 
 namespace RRMS.Infrastructure.Tests.Repositories;
@@ -43,8 +44,8 @@ public class NotificationPostgresTests
             )
             """;
         await command.ExecuteNonQueryAsync();
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options;
-        await using var context = new AppDbContext(options);
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseNpgsql(connection).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var userId = Guid.NewGuid();
         var first = new Notification
         {
@@ -105,8 +106,8 @@ public class NotificationPostgresTests
             )
             """;
         await command.ExecuteNonQueryAsync();
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options;
-        await using var context = new AppDbContext(options);
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseNpgsql(connection).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var userId = Guid.NewGuid();
         var otherUserId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
@@ -156,7 +157,8 @@ public class NotificationPostgresTests
         context.Notifications.AddRange(unread, alreadyRead, old, other, deleted);
         await context.SaveChangesWithoutAuditAsync();
         context.ChangeTracker.Clear();
-        var repository = new NotificationRepository(new Mock<Serilog.ILogger>().Object, context);
+        using var queryContext = TestQueryContext.Create(context);
+        var repository = new NotificationQueryRepository(new Mock<Serilog.ILogger>().Object, queryContext);
         var filter = new GetAllNotificationsRequestModel
         {
             CurrentPage = 1,
@@ -181,7 +183,7 @@ public class NotificationPostgresTests
             limit: 2);
         var includingDeleted = await repository.FindAllByConditionAsync(
             item => item.UserId == userId,
-            ignoreSoftDeletedQueryFilter: true);
+            ignoreQueryFilters: true);
 
         // Assert
         latest.Should().ContainSingle();
@@ -258,9 +260,9 @@ public class NotificationPostgresTests
             )
             """;
         await command.ExecuteNonQueryAsync();
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options;
-        await using var firstContext = new AppDbContext(options);
-        await using var secondContext = new AppDbContext(options);
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseNpgsql(connection).Options;
+        await using var firstContext = new RRMSCommandDbContext(options);
+        await using var secondContext = new RRMSCommandDbContext(options);
         var userId = Guid.NewGuid();
         var notification = new Notification
         {

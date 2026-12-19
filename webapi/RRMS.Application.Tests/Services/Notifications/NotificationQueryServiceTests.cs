@@ -1,12 +1,11 @@
+using RRMS.Application.Interfaces.Repositories.Notifications;
 using AwesomeAssertions;
 using Moq;
 using RRMS.Application.Interfaces.Contexts;
-using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Models.Notifications;
 using RRMS.Application.Services.Notifications;
 using RRMS.Domain.Constants.CacheKeys;
-using RRMS.Domain.Entities;
 using RRMS.Domain.Exceptions;
 using Xunit;
 
@@ -26,7 +25,7 @@ public class NotificationQueryServiceTests
             CurrentPage = 2,
             ItemsPerPage = 10
         };
-        var repository = new Mock<INotificationRepository>();
+        var repository = new Mock<INotificationQueryRepository>();
         var cacheService = new Mock<ICacheService>();
         repository.Setup(value => value.FindAllForUserAsync(userId, request, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new RRMS.Application.Models.Common.FilterResult<NotificationItemResponseModel>
@@ -80,7 +79,7 @@ public class NotificationQueryServiceTests
         var userId = Guid.NewGuid();
         var currentUserContext = new Mock<ICurrentUserContext>();
         currentUserContext.Setup(value => value.GetRequiredUserId()).Returns(userId);
-        var repository = new Mock<INotificationRepository>();
+        var repository = new Mock<INotificationQueryRepository>();
         var cacheService = new Mock<ICacheService>();
         cacheService.Setup(value => value.GetAsync<IReadOnlyList<NotificationItemResponseModel>>(
                 It.IsAny<CacheKeyObject>(), It.IsAny<CancellationToken>()))
@@ -132,7 +131,7 @@ public class NotificationQueryServiceTests
             Content = "Content",
             ReadAt = DateTimeOffset.UtcNow
         };
-        var repository = new Mock<INotificationRepository>();
+        var repository = new Mock<INotificationQueryRepository>();
         var cacheService = new Mock<ICacheService>();
         cacheService.Setup(value => value.GetAsync<IReadOnlyList<NotificationItemResponseModel>>(
                 It.Is<CacheKeyObject>(key => key.Key == NotificationCacheKeys.GetLatestKey(userId.ToString()).Key),
@@ -175,7 +174,7 @@ public class NotificationQueryServiceTests
             SearchGlobalText = "room"
         };
         var expected = new RRMS.Application.Models.Common.FilterResult<NotificationItemResponseModel>();
-        var repository = new Mock<INotificationRepository>();
+        var repository = new Mock<INotificationQueryRepository>();
         var cacheService = new Mock<ICacheService>();
         repository.Setup(value => value.FindAllForUserAsync(userId, request, It.IsAny<CancellationToken>())).ReturnsAsync(expected);
         var service = new NotificationQueryService(

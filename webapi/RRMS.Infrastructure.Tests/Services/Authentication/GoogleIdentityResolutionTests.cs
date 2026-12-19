@@ -1,5 +1,11 @@
+using RRMS.Infrastructure.Repositories.Roles;
+using RRMS.Infrastructure.Repositories.UserCredentials;
+using RRMS.Infrastructure.Repositories.UserIdentities;
+using RRMS.Infrastructure.Repositories.UserProfiles;
+using RRMS.Infrastructure.Repositories.UserRoles;
+using RRMS.Infrastructure.Repositories.Users;
+using RRMS.Infrastructure.Tests.Persistence;
 using AwesomeAssertions;
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Domain.Constants.Uam;
@@ -8,7 +14,6 @@ using RRMS.Domain.Enums.Uam;
 using RRMS.Domain.Enums.Users;
 using RRMS.Domain.Exceptions;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Infrastructure.Repositories;
 using RRMS.Infrastructure.Services.Authentication;
 using Xunit;
 
@@ -82,18 +87,23 @@ public class GoogleIdentityResolutionTests
         await action.Should().ThrowAsync<UnauthorizedException>();
     }
 
-    private static AuthenticationDataService CreateService(AppDbContext context, IUnitOfWork unitOfWork)
+    private static AuthenticationDataService CreateService(RRMSCommandDbContext context, IUnitOfWork unitOfWork)
     {
         var logger = new Mock<Serilog.ILogger>().Object;
+        var queryContext = TestQueryContext.Create(context);
         return new AuthenticationDataService(
-            new UserRepository(logger, context),
-            new UserCredentialRepository(logger, context),
-            new UserProfileRepository(logger, context),
-            new UserIdentityRepository(logger, context),
-            new UserRoleRepository(logger, context),
-            new RoleRepository(logger, context),
+            new UserQueryRepository(logger, queryContext),
+            new UserCommandRepository(logger, context),
+            new UserCredentialQueryRepository(logger, queryContext),
+            new UserCredentialCommandRepository(logger, context),
+            new UserProfileCommandRepository(logger, context),
+            new UserIdentityQueryRepository(logger, queryContext),
+            new UserIdentityCommandRepository(logger, context),
+            new UserRoleQueryRepository(logger, queryContext),
+            new UserRoleCommandRepository(logger, context),
+            new RoleQueryRepository(logger, queryContext),
             unitOfWork);
     }
 
-    private static AppDbContext CreateContext() => new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+    private static RRMSCommandDbContext CreateContext() => TestQueryContext.CreateCommand();
 }

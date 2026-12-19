@@ -33,7 +33,6 @@ public class OptionsRegistrationTests
         csrf.HeaderName.Should().Be("X-XSRF-TOKEN");
         csrf.CookieTokenName.Should().Be("antiforgery");
         email.Host.Should().Be("smtp.example.org");
-        email.QueueCapacity.Should().Be(32);
         cors.AllowedOrigins.Should().ContainSingle().Which.Should().Be("https://example.org");
     }
 
@@ -78,7 +77,6 @@ public class OptionsRegistrationTests
     [InlineData("Email:Port", "0")]
     [InlineData("Email:Port", "65536")]
     [InlineData("Email:DefaultFromEmail", "invalid")]
-    [InlineData("Email:QueueCapacity", "0")]
     [InlineData("Email:Username", "user")]
     [InlineData("Email:Password", "password")]
     public void EmailOptions_ShouldRejectInvalidConfiguration_WhenRequiredValuesAreInvalid(string key, string value)
@@ -249,7 +247,6 @@ public class OptionsRegistrationTests
         ["Csrf:HeaderName"] = "X-XSRF-TOKEN",
         ["Csrf:CookieTokenName"] = "antiforgery",
         ["ConnectionStrings:Redis"] = "localhost:6379",
-        ["Export:MaxQueueItems"] = "10",
         ["ObjectStorage:Endpoint"] = "https://storage.example.org",
         ["ObjectStorage:BucketName"] = "test-bucket",
         ["ObjectStorage:Region"] = "test-region",
@@ -270,7 +267,6 @@ public class OptionsRegistrationTests
         ["Email:Host"] = "smtp.example.org",
         ["Email:Port"] = "587",
         ["Email:DefaultFromEmail"] = "sender@example.org",
-        ["Email:QueueCapacity"] = "32",
         ["Cors:AllowedOrigins:0"] = "https://example.org"
     };
 }

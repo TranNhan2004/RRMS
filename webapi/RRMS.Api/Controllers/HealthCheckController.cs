@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.RateLimiting;
-using RRMS.Domain.Constants.Policies;
+using RRMS.Api.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 

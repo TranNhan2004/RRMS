@@ -5,7 +5,9 @@ namespace RRMS.Application.Interfaces.Services.Users;
 
 public interface IUserQueryService
 {
-    Task<FilterResult<GetFilteredUserResponseItemModel>> GetFilteredUsersAsync(GetFilteredUsersRequestModel request, CancellationToken cancellationToken = default);
+    Task<FilterResult<GetFilteredUserResponseItemModel>> GetFilteredUsersAsync(
+        GetFilteredUsersRequestModel request,
+        CancellationToken cancellationToken = default);
 
     Task<GetCurrentUserResponseModel> GetCurrentUserAsync(CancellationToken cancellationToken = default);
 }

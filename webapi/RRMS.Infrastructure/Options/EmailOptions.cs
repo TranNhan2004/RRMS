@@ -10,5 +10,4 @@ public class EmailOptions
     public string DefaultFromEmail { get; set; } = null!;
     public string? DefaultFromName { get; set; }
     public bool UseSsl { get; set; }
-    public int QueueCapacity { get; set; }
 }

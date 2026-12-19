@@ -1,10 +1,6 @@
 using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Builder;
 using RRMS.Api.Middlewares;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Microsoft.Extensions.Hosting;
 using RRMS.Infrastructure.Options;
 using RRMS.Infrastructure.Services.Csrf;
 

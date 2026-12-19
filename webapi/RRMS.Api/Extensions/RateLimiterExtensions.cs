@@ -2,12 +2,18 @@ using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.Extensions.Options;
 using RRMS.Domain.Constants.CacheKeys;
-using RRMS.Domain.Constants.Policies;
 using RRMS.Infrastructure.Options;
 using RRMS.Infrastructure.Services.RateLimiter;
 using StackExchange.Redis;
 
 namespace RRMS.Api.Extensions;
+
+public static class RateLimiterPolicies
+{
+    public const string Auth = "Auth";
+    public const string Standard = "Standard";
+    public const string Export = "Export";
+}
 
 public static class RateLimiterExtensions
 {

@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
 using StackExchange.Redis;
-using RRMS.Domain.Constants.Policies;
+
 using RRMS.Api.Extensions;
 using RRMS.Infrastructure;
 using Xunit;

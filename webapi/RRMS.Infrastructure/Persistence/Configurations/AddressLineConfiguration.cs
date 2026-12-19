@@ -14,6 +14,14 @@ public class AddressLineConfiguration : IEntityTypeConfiguration<AddressLine>
             .HasColumnName("details")
             .HasMaxLength(1024);
 
+        builder.Property(x => x.Latitude)
+            .HasColumnName("latitude")
+            .HasColumnType("double precision");
+
+        builder.Property(x => x.Longitude)
+            .HasColumnName("longitude")
+            .HasColumnType("double precision");
+
         builder.Property(x => x.WardId)
             .HasColumnName("ward_id")
             .HasColumnType("uuid");

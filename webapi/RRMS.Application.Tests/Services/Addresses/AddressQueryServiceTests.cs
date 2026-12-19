@@ -1,5 +1,6 @@
+using RRMS.Application.Interfaces.Repositories.Provinces;
+using RRMS.Application.Interfaces.Repositories.Wards;
 using Moq;
-using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Models.Addresses;
 using RRMS.Application.Models.Common;
 using RRMS.Application.Services.Addresses;
@@ -13,8 +14,8 @@ public class AddressQueryServiceTests
     public async Task GetFilteredProvincesAsync_ReturnsRepositoryResult()
     {
         // Arrange
-        var provinces = new Mock<IProvinceRepository>();
-        var wards = new Mock<IWardRepository>();
+        var provinces = new Mock<IProvinceQueryRepository>();
+        var wards = new Mock<IWardQueryRepository>();
         var request = new GetFilteredProvincesRequestModel();
         var expected = new FilterResult<GetFilteredProvinceResponseItemModel>();
         provinces.Setup(x => x.FindFilteredProvincesAsync(request, CancellationToken.None)).ReturnsAsync(expected);
@@ -33,8 +34,8 @@ public class AddressQueryServiceTests
     public async Task GetFilteredWardsAsync_PassesProvinceFilterAndCancellationToken()
     {
         // Arrange
-        var provinces = new Mock<IProvinceRepository>();
-        var wards = new Mock<IWardRepository>();
+        var provinces = new Mock<IProvinceQueryRepository>();
+        var wards = new Mock<IWardQueryRepository>();
         var request = new GetFilteredWardsRequestModel
         {
             ProvinceId = Guid.NewGuid()

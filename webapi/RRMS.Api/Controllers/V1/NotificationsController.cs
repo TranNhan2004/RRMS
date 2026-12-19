@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using RRMS.Api.Dtos.Common;
 using RRMS.Api.Dtos.V1.Notifications;
 using RRMS.Application.Interfaces.Services.Notifications;
-using RRMS.Domain.Constants.Policies;
+using RRMS.Api.Extensions;
 
 namespace RRMS.Api.Controllers.V1;
 

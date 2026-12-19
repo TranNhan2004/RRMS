@@ -13,16 +13,16 @@ public class UserNameConcurrencyTests
     public async Task SaveChangesAsync_ShouldRejectSecondUpdate_WhenUserNameWasSetConcurrently()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
         var userId = Guid.NewGuid();
-        await using var firstContext = new AppDbContext(options);
+        await using var firstContext = new RRMSCommandDbContext(options);
         firstContext.Users.Add(new User
         {
             Id = userId,
             Email = "user@example.org"
         });
         await firstContext.SaveChangesAsync();
-        await using var secondContext = new AppDbContext(options);
+        await using var secondContext = new RRMSCommandDbContext(options);
         var first = await firstContext.Users.SingleAsync(user => user.Id == userId);
         var second = await secondContext.Users.SingleAsync(user => user.Id == userId);
         first.UserName = "first";
@@ -34,7 +34,7 @@ public class UserNameConcurrencyTests
 
         // Assert
         await action.Should().ThrowAsync<UnprocessableEntityException>();
-        await using var verifyContext = new AppDbContext(options);
+        await using var verifyContext = new RRMSCommandDbContext(options);
         (await verifyContext.Users.SingleAsync(user => user.Id == userId)).UserName.Should().Be("first");
     }
 }

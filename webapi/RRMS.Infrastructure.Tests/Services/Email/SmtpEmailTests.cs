@@ -1,6 +1,8 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
+using Microsoft.Extensions.DependencyInjection;
+using RRMS.Application.Interfaces.Services.Background;
+using RRMS.Infrastructure.Services.Background;
 using MimeKit;
 using Moq;
 using RRMS.Application.Models.Email;
@@ -42,25 +44,30 @@ public class SmtpEmailTests
     public async Task ExecuteAsync_ShouldContinueProcessing_WhenSendingAnEmailFails()
     {
         // Arrange
-        var queue = new EmailQueueService(Microsoft.Extensions.Options.Options.Create(new EmailOptions
+        var options = Microsoft.Extensions.Options.Options.Create(new BackgroundOptions<EmailMessageModel>
         {
-            QueueCapacity = 2
-        }));
+            Capacity = 2,
+            MaxRetries = 0
+        });
+        var queue = new BackgroundQueue<EmailMessageModel>(options);
         var sender = new Mock<IEmailSenderService>();
         var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         sender.SetupSequence(x => x.SendAsync(It.IsAny<EmailMessageModel>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("private"))
             .Returns(() => { completed.SetResult(); return Task.CompletedTask; });
-        var logger = new Mock<Serilog.ILogger>();
-        using var service = new SmtpEmailBackgroundService(queue, sender.Object, logger.Object);
+        using var provider = new ServiceCollection()
+            .AddScoped<IBackgroundHandler<EmailMessageModel>>(_ => new EmailBackgroundHandler(sender.Object))
+            .BuildServiceProvider();
+        using var service = new BackgroundWorker<EmailMessageModel>(queue, options, provider.GetRequiredService<IServiceScopeFactory>(),
+            Mock.Of<IBackgroundRetryScheduler>(), Serilog.Log.Logger);
         var message = new EmailMessageModel
         {
             Recipient = "user@example.org",
             Subject = "Subject",
             HtmlBody = "<p>Body</p>"
         };
-        queue.TryEnqueue(message).Should().BeTrue();
-        queue.TryEnqueue(message).Should().BeTrue();
+        await queue.EnqueueAsync(message);
+        await queue.EnqueueAsync(message);
 
         // Act
         await service.StartAsync(CancellationToken.None);

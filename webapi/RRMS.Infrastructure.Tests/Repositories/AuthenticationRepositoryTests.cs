@@ -1,11 +1,14 @@
+using RRMS.Infrastructure.Repositories.UserCredentials;
+using RRMS.Infrastructure.Repositories.UserIdentities;
+using RRMS.Infrastructure.Repositories.UserRoles;
+using RRMS.Infrastructure.Repositories.Users;
+using RRMS.Infrastructure.Tests.Persistence;
 using AwesomeAssertions;
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using RRMS.Domain.Entities;
 using RRMS.Domain.Enums.Uam;
 using RRMS.Domain.Enums.Users;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Infrastructure.Repositories;
 using Xunit;
 
 namespace RRMS.Infrastructure.Tests.Repositories;
@@ -34,7 +37,8 @@ public class AuthenticationRepositoryTests
             });
         }
         await context.SaveChangesAsync();
-        var repository = new UserCredentialRepository(new Mock<Serilog.ILogger>().Object, context);
+        using var queryContext = TestQueryContext.Create(context);
+        var repository = new UserCredentialQueryRepository(new Mock<Serilog.ILogger>().Object, queryContext);
 
         // Act
         var result = await repository.FindByIdentityAsync("shared");
@@ -77,7 +81,8 @@ public class AuthenticationRepositoryTests
             RoleId = role.Id
         });
         await context.SaveChangesAsync();
-        var repository = new UserRoleRepository(new Mock<Serilog.ILogger>().Object, context);
+        using var queryContext = TestQueryContext.Create(context);
+        var repository = new UserRoleQueryRepository(new Mock<Serilog.ILogger>().Object, queryContext);
 
         // Act
         var result = await repository.FindEligibleRoleCodesAsync(user.Id);
@@ -128,7 +133,8 @@ public class AuthenticationRepositoryTests
             RoleId = role.Id
         });
         await context.SaveChangesAsync();
-        var repository = new UserRoleRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context);
+        var repository = new UserRoleQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
 
         // Act
         var roles = await repository.FindEligibleRoleDetailsAsync(user.Id);
@@ -165,7 +171,8 @@ public class AuthenticationRepositoryTests
             RoleId = role.Id
         });
         await context.SaveChangesAsync();
-        var repository = new UserRoleRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context);
+        var repository = new UserRoleQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
 
         // Act
         var roles = await repository.FindEligibleRoleDetailsAsync(user.Id);
@@ -186,7 +193,8 @@ public class AuthenticationRepositoryTests
             DeletedAt = DateTimeOffset.UtcNow
         });
         await context.SaveChangesAsync();
-        var repository = new UserRepository(new Mock<Serilog.ILogger>().Object, context);
+        using var queryContext = TestQueryContext.Create(context);
+        var repository = new UserQueryRepository(new Mock<Serilog.ILogger>().Object, queryContext);
 
         // Act
         var exists = await repository.FindEmailExistsAsync("user@example.org");
@@ -209,7 +217,8 @@ public class AuthenticationRepositoryTests
             ProviderSubject = "subject"
         });
         await context.SaveChangesAsync();
-        var repository = new UserIdentityRepository(new Mock<Serilog.ILogger>().Object, context);
+        using var queryContext = TestQueryContext.Create(context);
+        var repository = new UserIdentityQueryRepository(new Mock<Serilog.ILogger>().Object, queryContext);
 
         // Act
         var foundUserId = await repository.FindGoogleUserIdAsync("subject");
@@ -224,6 +233,5 @@ public class AuthenticationRepositoryTests
         missingLink.Should().BeFalse();
     }
 
-    private static AppDbContext CreateContext() => new(new DbContextOptionsBuilder<AppDbContext>()
-        .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+    private static RRMSCommandDbContext CreateContext() => TestQueryContext.CreateCommand();
 }

@@ -1,3 +1,9 @@
+using RRMS.Application.Interfaces.Repositories.Roles;
+using RRMS.Application.Interfaces.Repositories.UserCredentials;
+using RRMS.Application.Interfaces.Repositories.UserIdentities;
+using RRMS.Application.Interfaces.Repositories.UserProfiles;
+using RRMS.Application.Interfaces.Repositories.UserRoles;
+using RRMS.Application.Interfaces.Repositories.Users;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Models.Authentication;
 using RRMS.Application.Interfaces.Services.Authentication;
@@ -15,47 +21,59 @@ namespace RRMS.Infrastructure.Services.Authentication;
 /// </summary>
 public class AuthenticationDataService : IAuthenticationDataService
 {
-    private readonly IUserRepository _userRepository;
-    private readonly IUserCredentialRepository _userCredentialRepository;
-    private readonly IUserProfileRepository _userProfileRepository;
-    private readonly IUserIdentityRepository _userIdentityRepository;
-    private readonly IUserRoleRepository _userRoleRepository;
-    private readonly IRoleRepository _roleRepository;
+    private readonly IUserQueryRepository _userQueryRepository;
+    private readonly IUserCommandRepository _userCommandRepository;
+    private readonly IUserCredentialQueryRepository _userCredentialQueryRepository;
+    private readonly IUserCredentialCommandRepository _userCredentialCommandRepository;
+    private readonly IUserProfileCommandRepository _userProfileCommandRepository;
+    private readonly IUserIdentityQueryRepository _userIdentityQueryRepository;
+    private readonly IUserIdentityCommandRepository _userIdentityCommandRepository;
+    private readonly IUserRoleQueryRepository _userRoleQueryRepository;
+    private readonly IUserRoleCommandRepository _userRoleCommandRepository;
+    private readonly IRoleQueryRepository _roleQueryRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public AuthenticationDataService(
-        IUserRepository userRepository,
-        IUserCredentialRepository userCredentialRepository,
-        IUserProfileRepository userProfileRepository,
-        IUserIdentityRepository userIdentityRepository,
-        IUserRoleRepository userRoleRepository,
-        IRoleRepository roleRepository,
+        IUserQueryRepository userQueryRepository,
+        IUserCommandRepository userCommandRepository,
+        IUserCredentialQueryRepository userCredentialQueryRepository,
+        IUserCredentialCommandRepository userCredentialCommandRepository,
+        IUserProfileCommandRepository userProfileCommandRepository,
+        IUserIdentityQueryRepository userIdentityQueryRepository,
+        IUserIdentityCommandRepository userIdentityCommandRepository,
+        IUserRoleQueryRepository userRoleQueryRepository,
+        IUserRoleCommandRepository userRoleCommandRepository,
+        IRoleQueryRepository roleQueryRepository,
         IUnitOfWork unitOfWork)
     {
-        _userRepository = userRepository;
-        _userCredentialRepository = userCredentialRepository;
-        _userProfileRepository = userProfileRepository;
-        _userIdentityRepository = userIdentityRepository;
-        _userRoleRepository = userRoleRepository;
-        _roleRepository = roleRepository;
+        _userQueryRepository = userQueryRepository;
+        _userCommandRepository = userCommandRepository;
+        _userCredentialQueryRepository = userCredentialQueryRepository;
+        _userCredentialCommandRepository = userCredentialCommandRepository;
+        _userProfileCommandRepository = userProfileCommandRepository;
+        _userIdentityQueryRepository = userIdentityQueryRepository;
+        _userIdentityCommandRepository = userIdentityCommandRepository;
+        _userRoleQueryRepository = userRoleQueryRepository;
+        _userRoleCommandRepository = userRoleCommandRepository;
+        _roleQueryRepository = roleQueryRepository;
         _unitOfWork = unitOfWork;
     }
 
     public Task<IReadOnlyList<UserCredential>> FindCredentialsAsync(string identity, CancellationToken cancellationToken = default) =>
-        _userCredentialRepository.FindByIdentityAsync(identity, cancellationToken);
+        _userCredentialQueryRepository.FindByIdentityAsync(identity, cancellationToken);
 
     public Task<IReadOnlyList<GetEligibleRoleResponseModel>> FindEligibleRoleDetailsAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        _userRoleRepository.FindEligibleRoleDetailsAsync(userId, cancellationToken);
+        _userRoleQueryRepository.FindEligibleRoleDetailsAsync(userId, cancellationToken);
 
     public Task<IReadOnlyList<string>> FindEligibleRolesAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        _userRoleRepository.FindEligibleRoleCodesAsync(userId, cancellationToken);
+        _userRoleQueryRepository.FindEligibleRoleCodesAsync(userId, cancellationToken);
 
     public Task<User?> FindUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        _userRepository.FindFirstByConditionAsync(
+        _userQueryRepository.FindFirstByConditionAsync(
             user => user.Id == userId, cancellationToken: cancellationToken);
 
     public Task<bool> FindEmailExistsAsync(string email, CancellationToken cancellationToken = default) =>
-        _userRepository.FindEmailExistsAsync(email, cancellationToken);
+        _userQueryRepository.FindEmailExistsAsync(email, cancellationToken);
 
     public async Task CreateVerifiedUserAsync(string email, string passwordHash, CancellationToken cancellationToken = default)
     {
@@ -64,22 +82,22 @@ public class AuthenticationDataService : IAuthenticationDataService
             throw new InvalidOperationException("Registration cannot be completed.");
         }
 
-        var role = await _roleRepository.FindByCodeAsync(RoleCodes.Tenant, cancellationToken)
+        var role = await _roleQueryRepository.FindByCodeAsync(RoleCodes.Tenant, cancellationToken)
             ?? throw new InvalidOperationException("Default registration role is unavailable.");
         var user = NewUser(email);
-        _userRepository.Add(user);
-        _userCredentialRepository.Add(new UserCredential
+        _userCommandRepository.Add(user);
+        _userCredentialCommandRepository.Add(new UserCredential
         {
             Id = Guid.CreateVersion7(),
             UserId = user.Id,
             PasswordHash = passwordHash
         });
-        _userProfileRepository.Add(new UserProfile
+        _userProfileCommandRepository.Add(new UserProfile
         {
             Id = Guid.CreateVersion7(),
             UserId = user.Id
         });
-        _userRoleRepository.Add(new UserRole
+        _userRoleCommandRepository.Add(new UserRole
         {
             Id = Guid.CreateVersion7(),
             UserId = user.Id,
@@ -95,7 +113,7 @@ public class AuthenticationDataService : IAuthenticationDataService
             throw new UnauthorizedException("Invalid Google identity.");
         }
 
-        var existing = await _userIdentityRepository.FindGoogleUserIdAsync(subject, cancellationToken);
+        var existing = await _userIdentityQueryRepository.FindGoogleUserIdAsync(subject, cancellationToken);
 
         if (existing.HasValue)
         {
@@ -113,22 +131,22 @@ public class AuthenticationDataService : IAuthenticationDataService
             throw new ConflictException("Sign in to your existing account to link Google.");
         }
 
-        var role = await _roleRepository.FindByCodeAsync(RoleCodes.Tenant, cancellationToken)
+        var role = await _roleQueryRepository.FindByCodeAsync(RoleCodes.Tenant, cancellationToken)
             ?? throw new InvalidOperationException("Default registration role is unavailable.");
         var user = NewUser(normalized);
-        _userRepository.Add(user);
-        _userProfileRepository.Add(new UserProfile
+        _userCommandRepository.Add(user);
+        _userProfileCommandRepository.Add(new UserProfile
         {
             Id = Guid.CreateVersion7(),
             UserId = user.Id
         });
-        _userRoleRepository.Add(new UserRole
+        _userRoleCommandRepository.Add(new UserRole
         {
             Id = Guid.CreateVersion7(),
             UserId = user.Id,
             RoleId = role.Id
         });
-        _userIdentityRepository.Add(new UserIdentity
+        _userIdentityCommandRepository.Add(new UserIdentity
         {
             Id = Guid.CreateVersion7(),
             UserId = user.Id,

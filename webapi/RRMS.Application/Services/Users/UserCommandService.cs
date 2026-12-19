@@ -1,3 +1,4 @@
+using RRMS.Application.Interfaces.Repositories.Users;
 using RRMS.Application.Interfaces.Contexts;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
@@ -11,19 +12,25 @@ namespace RRMS.Application.Services.Users;
 public class UserCommandService : IUserCommandService
 {
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IUserRepository _userRepository;
+    private readonly IUserCommandRepository _userCommandRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICacheService _cacheService;
 
-    public UserCommandService(ICurrentUserContext currentUserContext, IUserRepository userRepository, IUnitOfWork unitOfWork, ICacheService cacheService)
+    public UserCommandService(
+        ICurrentUserContext currentUserContext,
+        IUserCommandRepository userCommandRepository,
+        IUnitOfWork unitOfWork,
+        ICacheService cacheService)
     {
         _currentUserContext = currentUserContext;
-        _userRepository = userRepository;
+        _userCommandRepository = userCommandRepository;
         _unitOfWork = unitOfWork;
         _cacheService = cacheService;
     }
 
-    public async Task<SetUserNameResponseModel> SetUserNameAsync(SetUserNameRequestModel request, CancellationToken cancellationToken = default)
+    public async Task<SetUserNameResponseModel> SetUserNameAsync(
+        SetUserNameRequestModel request,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(request.UserName) || request.UserName.Trim().Length > 64)
         {
@@ -31,7 +38,7 @@ public class UserCommandService : IUserCommandService
         }
 
         var userId = _currentUserContext.GetRequiredUserId();
-        var user = await _userRepository.FindFirstByConditionAsync(
+        var user = await _userCommandRepository.FindFirstByConditionAsync(
             item => item.Id == userId, trackChanges: true, cancellationToken: cancellationToken)
             ?? throw new NotFoundException("User not found.");
 

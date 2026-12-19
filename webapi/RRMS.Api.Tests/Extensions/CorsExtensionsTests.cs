@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RRMS.Api.Extensions;
-using RRMS.Domain.Constants.Policies;
+
 using Xunit;
 
 namespace RRMS.Api.Tests.Extensions;

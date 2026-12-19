@@ -1,9 +1,10 @@
+using RRMS.Infrastructure.Repositories.Notifications;
+using RRMS.Infrastructure.Tests.Persistence;
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using RRMS.Domain.Entities;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Infrastructure.Repositories;
 using Xunit;
 
 namespace RRMS.Infrastructure.Tests.Repositories;
@@ -14,32 +15,34 @@ public class NotificationRepositoryTests
     public async Task FindAllAsync_ShouldExcludeDeletedNotifications_WhenNotificationsExist()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
+            .UseInMemoryDatabase(databaseName)
             .Options;
-        await using var context = new AppDbContext(options);
-        var repository = new NotificationRepository(new Mock<Serilog.ILogger>().Object, context);
+        await using var context = new RRMSCommandDbContext(options);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var repository = new NotificationQueryRepository(new Mock<Serilog.ILogger>().Object, queryContext);
         var user = new User
         {
             Id = Guid.NewGuid(),
             Email = "owner@example.com"
         };
         context.Users.Add(user);
-        repository.Add(new Notification
+        context.Notifications.Add(new Notification
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
             Title = "Active",
             Content = "A"
         });
-        repository.Add(new Notification
+        context.Notifications.Add(new Notification
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
             Title = "Active",
             Content = "Z"
         });
-        repository.Add(new Notification
+        context.Notifications.Add(new Notification
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
@@ -63,14 +66,15 @@ public class NotificationRepositoryTests
             notification => notification.UserId == user.Id && notification.Title == "Active",
             orderBy: [(notification => notification.Content, false)]);
         var hidden = await repository.FindFirstByConditionAsync(notification => notification.Title == "Deleted");
-        var tracked = await repository.FindAllByConditionAsync(
+        var commandRepository = new NotificationCommandRepository(new Mock<Serilog.ILogger>().Object, context);
+        var tracked = await commandRepository.FindAllByConditionAsync(
             notification => notification.UserId == user.Id,
             trackChanges: true);
-        var deleted = await repository.FindFirstByConditionAsync(
+        var deleted = await commandRepository.FindFirstByConditionAsync(
             notification => notification.Title == "Deleted",
             trackChanges: true,
-            ignoreSoftDeletedQueryFilter: true);
-        var allIncludingDeleted = await repository.FindAllByConditionAsync(ignoreSoftDeletedQueryFilter: true);
+            ignoreQueryFilters: true);
+        var allIncludingDeleted = await repository.FindAllByConditionAsync(ignoreQueryFilters: true);
         var cancelled = () => repository.FindAllByConditionAsync(cancellationToken: cancellationSource.Token);
         var invalidLimit = () => repository.FindAllByConditionAsync(limit: 0);
 
@@ -97,10 +101,10 @@ public class NotificationRepositoryTests
     public void Model_ShouldMapDatabaseObjects_WhenNotificationIsConfigured()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseNpgsql("Host=localhost;Database=test;Username=test")
             .Options;
-        using var context = new AppDbContext(options);
+        using var context = new RRMSCommandDbContext(options);
 
         // Act
         var notification = context.Model.FindEntityType(typeof(Notification));

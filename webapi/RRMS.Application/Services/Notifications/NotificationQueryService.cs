@@ -1,5 +1,5 @@
+using RRMS.Application.Interfaces.Repositories.Notifications;
 using RRMS.Application.Interfaces.Contexts;
-using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Interfaces.Services.Notifications;
 using RRMS.Application.Models.Common;
@@ -10,18 +10,18 @@ namespace RRMS.Application.Services.Notifications;
 
 public class NotificationQueryService : INotificationQueryService
 {
-    private readonly INotificationRepository _notificationRepository;
+    private readonly INotificationQueryRepository _notificationQueryRepository;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly ICacheService _cacheService;
     private readonly Serilog.ILogger _logger;
 
     public NotificationQueryService(
-        INotificationRepository notificationRepository,
+        INotificationQueryRepository notificationQueryRepository,
         ICurrentUserContext currentUserContext,
         ICacheService cacheService,
         Serilog.ILogger logger)
     {
-        _notificationRepository = notificationRepository;
+        _notificationQueryRepository = notificationQueryRepository;
         _currentUserContext = currentUserContext;
         _cacheService = cacheService;
         _logger = logger;
@@ -41,7 +41,7 @@ public class NotificationQueryService : INotificationQueryService
                 : [.. cached.Where(e => e.ReadAt is null)];
         }
 
-        var repoResult = await _notificationRepository.FindLatestForUserAsync(
+        var repoResult = await _notificationQueryRepository.FindLatestForUserAsync(
             currentUserId,
             request.IsUnreadOnly,
             DateTimeOffset.UtcNow.AddDays(-10),
@@ -49,7 +49,7 @@ public class NotificationQueryService : INotificationQueryService
 
         await _cacheService.SetAsync(cacheKey, repoResult, cancellationToken);
 
-        return await _notificationRepository.FindLatestForUserAsync(
+        return await _notificationQueryRepository.FindLatestForUserAsync(
             currentUserId,
             request.IsUnreadOnly,
             DateTimeOffset.UtcNow.AddDays(-10),
@@ -61,7 +61,7 @@ public class NotificationQueryService : INotificationQueryService
         CancellationToken cancellationToken = default)
     {
         var currentUserId = _currentUserContext.GetRequiredUserId();
-        return await _notificationRepository.FindAllForUserAsync(
+        return await _notificationQueryRepository.FindAllForUserAsync(
             currentUserId,
             request,
             cancellationToken);

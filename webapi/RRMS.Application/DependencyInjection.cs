@@ -2,6 +2,12 @@
 using Microsoft.Extensions.Configuration;
 using RRMS.Application.Interfaces.Services.FileStorages;
 using RRMS.Application.Services.FileStorages;
+using RRMS.Application.Interfaces.Services.Addresses;
+using RRMS.Application.Services.Addresses;
+using RRMS.Application.Interfaces.Services.Users;
+using RRMS.Application.Services.Users;
+using RRMS.Application.Interfaces.Services.Notifications;
+using RRMS.Application.Services.Notifications;
 
 namespace RRMS.Application;
 
@@ -11,16 +17,16 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddScoped<RRMS.Application.Interfaces.Services.Addresses.IAddressQueryService, RRMS.Application.Services.Addresses.AddressQueryService>();
-        services.AddScoped<RRMS.Application.Interfaces.Services.Users.IUserCommandService, RRMS.Application.Services.Users.UserCommandService>();
-        services.AddScoped<RRMS.Application.Interfaces.Services.Users.IUserQueryService, RRMS.Application.Services.Users.UserQueryService>();
+        services.AddScoped<IAddressQueryService, AddressQueryService>();
 
-        services.AddScoped<RRMS.Application.Interfaces.Services.Notifications.INotificationQueryService, RRMS.Application.Services.Notifications.NotificationQueryService>();
-        services.AddScoped<RRMS.Application.Interfaces.Services.Notifications.INotificationCommandService, RRMS.Application.Services.Notifications.NotificationCommandService>();
+        services.AddScoped<IUserCommandService, UserCommandService>();
+        services.AddScoped<IUserQueryService, UserQueryService>();
+
+        services.AddScoped<INotificationQueryService, NotificationQueryService>();
+        services.AddScoped<INotificationCommandService, NotificationCommandService>();
 
         services.AddScoped<IFileStorageCommandService, FileStorageCommandService>();
         services.AddScoped<IFileStorageQueryService, FileStorageQueryService>();
-
 
         return services;
     }

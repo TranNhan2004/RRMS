@@ -5,8 +5,10 @@ namespace RRMS.Application.Models.Addresses;
 public class GetFilteredWardsRequestModel : FilterQuery<GetFilteredWardResponseItemModel>
 {
     public Guid ProvinceId { get; init; }
+
     public override FilterQueryMap<GetFilteredWardResponseItemModel> GetFilterQueryMap() =>
-        new FilterQueryMap<GetFilteredWardResponseItemModel>().Map("name", x => x.Name);
+        new FilterQueryMap<GetFilteredWardResponseItemModel>()
+            .Map("name", x => x.Name);
 }
 
 public class GetFilteredWardResponseItemModel

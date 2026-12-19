@@ -1,7 +1,6 @@
 using System.Text;
 using AwesomeAssertions;
 using Moq;
-using RRMS.Api;
 using RRMS.Application.Interfaces.Services.Authentication;
 using Xunit;
 

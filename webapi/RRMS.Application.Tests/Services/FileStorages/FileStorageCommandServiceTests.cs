@@ -1,3 +1,4 @@
+using RRMS.Application.Interfaces.Repositories.FileStorages;
 using AwesomeAssertions;
 using Moq;
 using RRMS.Application.Interfaces.Repositories;
@@ -14,7 +15,7 @@ public class FileStorageCommandServiceTests
     public async Task CreateFileStorageAsync_ShouldDeleteUploadedObject_WhenMetadataSaveFails()
     {
         // Arrange
-        var repository = new Mock<IFileStorageRepository>();
+        var repository = new Mock<IFileStorageCommandRepository>();
         var storage = new Mock<IObjectStorageService>();
         var unitOfWork = new Mock<IUnitOfWork>();
         var file = new FileStorage
@@ -41,7 +42,7 @@ public class FileStorageCommandServiceTests
     public async Task CreateFileStorageAsync_ShouldNotPersistOrDelete_WhenUploadFails()
     {
         // Arrange
-        var repository = new Mock<IFileStorageRepository>();
+        var repository = new Mock<IFileStorageCommandRepository>();
         var storage = new Mock<IObjectStorageService>();
         var unitOfWork = new Mock<IUnitOfWork>();
         var file = new FileStorage

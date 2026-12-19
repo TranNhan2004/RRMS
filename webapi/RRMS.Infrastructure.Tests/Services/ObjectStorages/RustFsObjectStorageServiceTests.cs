@@ -1,7 +1,6 @@
 using Amazon.S3;
 using Amazon.S3.Model;
 using AwesomeAssertions;
-using Microsoft.Extensions.Options;
 using Moq;
 using RRMS.Infrastructure.Options;
 using RRMS.Infrastructure.Services.ObjectStorages;

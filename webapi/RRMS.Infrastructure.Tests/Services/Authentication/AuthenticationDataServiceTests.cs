@@ -1,3 +1,9 @@
+using RRMS.Application.Interfaces.Repositories.Roles;
+using RRMS.Application.Interfaces.Repositories.UserCredentials;
+using RRMS.Application.Interfaces.Repositories.UserIdentities;
+using RRMS.Application.Interfaces.Repositories.UserProfiles;
+using RRMS.Application.Interfaces.Repositories.UserRoles;
+using RRMS.Application.Interfaces.Repositories.Users;
 using System.Linq.Expressions;
 using AwesomeAssertions;
 using Moq;
@@ -13,12 +19,16 @@ namespace RRMS.Infrastructure.Tests.Services.Authentication;
 
 public class AuthenticationDataServiceTests
 {
-    private readonly Mock<IUserRepository> _users = new();
-    private readonly Mock<IUserCredentialRepository> _credentials = new();
-    private readonly Mock<IUserProfileRepository> _profiles = new();
-    private readonly Mock<IUserIdentityRepository> _identities = new();
-    private readonly Mock<IUserRoleRepository> _userRoles = new();
-    private readonly Mock<IRoleRepository> _roles = new();
+    private readonly Mock<IUserQueryRepository> _users = new();
+    private readonly Mock<IUserCommandRepository> _usersCommand = new();
+    private readonly Mock<IUserCredentialQueryRepository> _credentials = new();
+    private readonly Mock<IUserCredentialCommandRepository> _credentialsCommand = new();
+    private readonly Mock<IUserProfileCommandRepository> _profiles = new();
+    private readonly Mock<IUserIdentityQueryRepository> _identities = new();
+    private readonly Mock<IUserIdentityCommandRepository> _identitiesCommand = new();
+    private readonly Mock<IUserRoleQueryRepository> _userRoles = new();
+    private readonly Mock<IUserRoleCommandRepository> _userRolesCommand = new();
+    private readonly Mock<IRoleQueryRepository> _roles = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
 
     [Fact]
@@ -40,9 +50,9 @@ public class AuthenticationDataServiceTests
         }.AsQueryable();
         using var cancellationSource = new CancellationTokenSource();
         _users.Setup(repository => repository.FindFirstByConditionAsync(
-                It.IsAny<Expression<Func<User, bool>>>(), null, null, false, false, cancellationSource.Token))
+                It.IsAny<Expression<Func<User, bool>>>(), null, null, false, cancellationSource.Token))
             .ReturnsAsync((Expression<Func<User, bool>> condition, IReadOnlyList<Expression<Func<User, object?>>>? _,
-                IReadOnlyList<(Expression<Func<User, object?>> Field, bool IsAscending)>? _, bool _, bool _, CancellationToken _) =>
+                IReadOnlyList<(Expression<Func<User, object?>> Field, bool IsAscending)>? _, bool _, CancellationToken _) =>
                 candidates.FirstOrDefault(condition.Compile()));
 
         // Act
@@ -51,7 +61,7 @@ public class AuthenticationDataServiceTests
         // Assert
         result.Should().BeSameAs(expected);
         _users.Verify(repository => repository.FindFirstByConditionAsync(
-            It.IsAny<Expression<Func<User, bool>>>(), null, null, false, false, cancellationSource.Token), Times.Once);
+            It.IsAny<Expression<Func<User, bool>>>(), null, null, false, cancellationSource.Token), Times.Once);
     }
 
     [Fact]
@@ -65,7 +75,7 @@ public class AuthenticationDataServiceTests
                 Id = roleId
             });
         User? createdUser = null;
-        _users.Setup(repository => repository.Add(It.IsAny<User>()))
+        _usersCommand.Setup(repository => repository.Add(It.IsAny<User>()))
             .Callback<User>(user => createdUser = user);
 
         // Act
@@ -73,9 +83,9 @@ public class AuthenticationDataServiceTests
 
         // Assert
         createdUser.Should().NotBeNull();
-        _credentials.Verify(repository => repository.Add(It.Is<UserCredential>(value => value.UserId == createdUser!.Id && value.PasswordHash == "password-hash")), Times.Once);
+        _credentialsCommand.Verify(repository => repository.Add(It.Is<UserCredential>(value => value.UserId == createdUser!.Id && value.PasswordHash == "password-hash")), Times.Once);
         _profiles.Verify(repository => repository.Add(It.Is<UserProfile>(value => value.UserId == createdUser!.Id)), Times.Once);
-        _userRoles.Verify(repository => repository.Add(It.Is<UserRole>(value => value.UserId == createdUser!.Id && value.RoleId == roleId)), Times.Once);
+        _userRolesCommand.Verify(repository => repository.Add(It.Is<UserRole>(value => value.UserId == createdUser!.Id && value.RoleId == roleId)), Times.Once);
         _unitOfWork.Verify(unit => unit.SaveChangesAsync(createdUser!.Id.ToString(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -90,7 +100,7 @@ public class AuthenticationDataServiceTests
 
         // Assert
         await action.Should().ThrowAsync<InvalidOperationException>();
-        _users.Verify(repository => repository.Add(It.IsAny<User>()), Times.Never);
+        _usersCommand.Verify(repository => repository.Add(It.IsAny<User>()), Times.Never);
         _unitOfWork.Verify(unit => unit.SaveChangesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -105,7 +115,7 @@ public class AuthenticationDataServiceTests
 
         // Assert
         await action.Should().ThrowAsync<InvalidOperationException>();
-        _users.Verify(repository => repository.Add(It.IsAny<User>()), Times.Never);
+        _usersCommand.Verify(repository => repository.Add(It.IsAny<User>()), Times.Never);
         _unitOfWork.Verify(unit => unit.SaveChangesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -139,8 +149,8 @@ public class AuthenticationDataServiceTests
         var id = await CreateService().ResolveGoogleUserAsync("subject", "USER@example.org", true);
 
         // Assert
-        _users.Verify(repository => repository.Add(It.Is<User>(value => value.Id == id && value.Email == "user@example.org" && value.IsEmailVerified)), Times.Once);
-        _identities.Verify(repository => repository.Add(It.Is<UserIdentity>(value => value.UserId == id && value.Provider == UserIdentityProvider.Google && value.ProviderSubject == "subject")), Times.Once);
+        _usersCommand.Verify(repository => repository.Add(It.Is<User>(value => value.Id == id && value.Email == "user@example.org" && value.IsEmailVerified)), Times.Once);
+        _identitiesCommand.Verify(repository => repository.Add(It.Is<UserIdentity>(value => value.UserId == id && value.Provider == UserIdentityProvider.Google && value.ProviderSubject == "subject")), Times.Once);
         _unitOfWork.Verify(unit => unit.SaveChangesAsync(id.ToString(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -155,16 +165,20 @@ public class AuthenticationDataServiceTests
 
         // Assert
         await action.Should().ThrowAsync<ConflictException>();
-        _identities.Verify(repository => repository.Add(It.IsAny<UserIdentity>()), Times.Never);
+        _identitiesCommand.Verify(repository => repository.Add(It.IsAny<UserIdentity>()), Times.Never);
         _unitOfWork.Verify(unit => unit.SaveChangesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private AuthenticationDataService CreateService() => new(
         _users.Object,
+        _usersCommand.Object,
         _credentials.Object,
+        _credentialsCommand.Object,
         _profiles.Object,
         _identities.Object,
+        _identitiesCommand.Object,
         _userRoles.Object,
+        _userRolesCommand.Object,
         _roles.Object,
         _unitOfWork.Object);
 }

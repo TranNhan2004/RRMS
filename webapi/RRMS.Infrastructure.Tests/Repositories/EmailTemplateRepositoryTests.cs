@@ -1,9 +1,10 @@
+using RRMS.Infrastructure.Repositories.EmailTemplates;
+using RRMS.Infrastructure.Tests.Persistence;
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using RRMS.Domain.Entities;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Infrastructure.Repositories;
 using Xunit;
 
 namespace RRMS.Infrastructure.Tests.Repositories;
@@ -14,19 +15,21 @@ public class EmailTemplateRepositoryTests
     public async Task FindAllAsync_ShouldExcludeDeletedTemplates_WhenTemplatesExist()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
+            .UseInMemoryDatabase(databaseName)
             .Options;
-        await using var context = new AppDbContext(options);
-        var repository = new EmailTemplateRepository(new Mock<Serilog.ILogger>().Object, context);
-        repository.Add(new EmailTemplate
+        await using var context = new RRMSCommandDbContext(options);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var repository = new EmailTemplateQueryRepository(new Mock<Serilog.ILogger>().Object, queryContext);
+        context.EmailTemplates.Add(new EmailTemplate
         {
             Id = Guid.NewGuid(),
             TemplateKey = "active",
             SubjectTemplate = "Subject",
             BodyTemplate = "Body"
         });
-        repository.Add(new EmailTemplate
+        context.EmailTemplates.Add(new EmailTemplate
         {
             Id = Guid.NewGuid(),
             TemplateKey = "deleted",
@@ -48,10 +51,10 @@ public class EmailTemplateRepositoryTests
     public void Model_ShouldMapDatabaseObjects_WhenEmailTemplateIsConfigured()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseNpgsql("Host=localhost;Database=test;Username=test")
             .Options;
-        using var context = new AppDbContext(options);
+        using var context = new RRMSCommandDbContext(options);
 
         // Act
         var template = context.Model.FindEntityType(typeof(EmailTemplate));

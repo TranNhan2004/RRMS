@@ -1,3 +1,5 @@
+using RRMS.Infrastructure.Repositories.Users;
+using RRMS.Infrastructure.Tests.Persistence;
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Moq;
@@ -6,7 +8,6 @@ using RRMS.Application.Models.Users;
 using RRMS.Application.Models.Common;
 using RRMS.Domain.Enums.Common;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Infrastructure.Repositories;
 using Xunit;
 
 namespace RRMS.Infrastructure.Tests.Repositories;
@@ -17,15 +18,17 @@ public class UserRepositoryTests
     public async Task FindFilteredUsersAsync_ShouldSortAndPaginateById_WhenUserNamesMatch()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var context = new AppDbContext(options);
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var firstId = Guid.Parse("00000000-0000-0000-0000-000000000001");
         var secondId = Guid.Parse("00000000-0000-0000-0000-000000000002");
         context.Users.AddRange(
             new User { Id = secondId, UserName = "same", Email = "b@example.org" },
             new User { Id = firstId, UserName = "same", Email = "a@example.org" });
         await context.SaveChangesAsync();
-        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var repository = new UserQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
         var request = new GetFilteredUsersRequestModel { CurrentPage = 2, ItemsPerPage = 1 };
 
         // Act
@@ -40,8 +43,9 @@ public class UserRepositoryTests
     public async Task FindFilteredUsersAsync_ShouldPreserveRolesAndFilter_WhenUserHasMultipleRoles()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var context = new AppDbContext(options);
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User { Id = Guid.NewGuid(), UserName = "alice", Email = "alice@example.org" };
         var admin = new Role { Id = Guid.NewGuid(), Code = "Admin", DisplayName = "Admin" };
         var tenant = new Role { Id = Guid.NewGuid(), Code = "Tenant", DisplayName = "Tenant" };
@@ -57,7 +61,8 @@ public class UserRepositoryTests
             new UserRole { Id = Guid.NewGuid(), UserId = user.Id, RoleId = tenant.Id },
             new UserRole { Id = Guid.NewGuid(), UserId = user.Id, RoleId = admin.Id });
         await context.SaveChangesAsync();
-        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var repository = new UserQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
         var request = new GetFilteredUsersRequestModel
         {
             FilterCriteria = [new FilterCriterion
@@ -82,8 +87,9 @@ public class UserRepositoryTests
     public async Task FindCurrentUserAsync_ShouldReturnSelectedRoleCodeAndName_WhenUserHasMultipleRoles()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var context = new AppDbContext(options);
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -115,7 +121,8 @@ public class UserRepositoryTests
             RoleId = tenant.Id
         });
         await context.SaveChangesAsync();
-        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var repository = new UserQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
 
         // Act
         var result = await repository.FindCurrentUserAsync(user.Id, "tenant");
@@ -130,8 +137,9 @@ public class UserRepositoryTests
     public async Task FindCurrentUserAsync_ShouldReturnAddressDetails_WhenProfileHasAddress()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var context = new AppDbContext(options);
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -180,7 +188,8 @@ public class UserRepositoryTests
             AddressLineId = addressLine.Id
         });
         await context.SaveChangesAsync();
-        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var repository = new UserQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
 
         // Act
         var result = await repository.FindCurrentUserAsync(user.Id, "Tenant");
@@ -201,8 +210,9 @@ public class UserRepositoryTests
     public async Task FindCurrentUserAsync_ShouldReturnNullAddressLine_WhenProfileHasNoAddress()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var context = new AppDbContext(options);
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -227,7 +237,8 @@ public class UserRepositoryTests
             UserId = user.Id
         });
         await context.SaveChangesAsync();
-        var repository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var repository = new UserQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
 
         // Act
         var result = await repository.FindCurrentUserAsync(user.Id, "Tenant");
@@ -242,8 +253,9 @@ public class UserRepositoryTests
     public async Task FindLocalBypassUserAsync_ShouldReturnAllAssignedRoleCodes_WhenActiveRoleCodeMatches()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var context = new AppDbContext(options);
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -276,7 +288,8 @@ public class UserRepositoryTests
             RoleId = tenant.Id
         });
         await context.SaveChangesAsync();
-        var userRepository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var userRepository = new UserQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
 
         // Act
         var result = await userRepository.FindLocalBypassUserAsync("user@example.org", " aDmIn ");
@@ -294,8 +307,9 @@ public class UserRepositoryTests
     public async Task FindLocalBypassUserAsync_ShouldReturnNull_WhenRoleDisplayNameIsProvidedInsteadOfCode()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var context = new AppDbContext(options);
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -316,7 +330,8 @@ public class UserRepositoryTests
             RoleId = role.Id
         });
         await context.SaveChangesAsync();
-        var userRepository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var userRepository = new UserQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
 
         // Act
         var result = await userRepository.FindLocalBypassUserAsync("user@example.org", "Administrator");
@@ -329,8 +344,9 @@ public class UserRepositoryTests
     public async Task FindLocalBypassUserAsync_ShouldReturnNull_WhenActiveRoleIsNotAssigned()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        await using var context = new AppDbContext(options);
+        var databaseName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -351,7 +367,8 @@ public class UserRepositoryTests
             RoleId = role.Id
         });
         await context.SaveChangesAsync();
-        var userRepository = new UserRepository(Mock.Of<Serilog.ILogger>(), context);
+        using var queryContext = TestQueryContext.Create(context, databaseName);
+        var userRepository = new UserQueryRepository(Mock.Of<Serilog.ILogger>(), queryContext);
 
         // Act
         var result = await userRepository.FindLocalBypassUserAsync("user@example.org", "Admin");

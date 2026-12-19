@@ -1,5 +1,5 @@
+using RRMS.Application.Interfaces.Repositories.Users;
 using RRMS.Application.Interfaces.Contexts;
-using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Interfaces.Services.Users;
 using RRMS.Application.Models.Users;
@@ -13,18 +13,18 @@ public class UserQueryService : IUserQueryService
 {
     private readonly Serilog.ILogger _logger;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IUserRepository _userRepository;
+    private readonly IUserQueryRepository _userQueryRepository;
     private readonly ICacheService _cacheService;
 
     public UserQueryService(
         Serilog.ILogger logger,
         ICurrentUserContext currentUserContext,
-        IUserRepository userRepository,
+        IUserQueryRepository userQueryRepository,
         ICacheService cacheService)
     {
         _logger = logger;
         _currentUserContext = currentUserContext;
-        _userRepository = userRepository;
+        _userQueryRepository = userQueryRepository;
         _cacheService = cacheService;
     }
 
@@ -32,7 +32,7 @@ public class UserQueryService : IUserQueryService
         GetFilteredUsersRequestModel request,
         CancellationToken cancellationToken = default)
     {
-        return _userRepository.FindFilteredUsersAsync(request, cancellationToken);
+        return _userQueryRepository.FindFilteredUsersAsync(request, cancellationToken);
     }
 
     public async Task<GetCurrentUserResponseModel> GetCurrentUserAsync(CancellationToken cancellationToken = default)
@@ -49,7 +49,7 @@ public class UserQueryService : IUserQueryService
         }
 
         _logger.Information("[UserQueryService]: Current user cache missed.");
-        var user = await _userRepository.FindCurrentUserAsync(id, activeRoleCode, cancellationToken)
+        var user = await _userQueryRepository.FindCurrentUserAsync(id, activeRoleCode, cancellationToken)
             ?? throw new NotFoundException("User not found");
 
         await _cacheService.SetAsync(key, user, cancellationToken);

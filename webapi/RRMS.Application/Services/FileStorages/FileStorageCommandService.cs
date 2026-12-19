@@ -1,3 +1,4 @@
+using RRMS.Application.Interfaces.Repositories.FileStorages;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.FileStorages;
 using RRMS.Application.Interfaces.Services.ObjectStorages;
@@ -7,16 +8,16 @@ namespace RRMS.Application.Services.FileStorages;
 
 public class FileStorageCommandService : IFileStorageCommandService
 {
-    private readonly IFileStorageRepository _fileStorageRepository;
+    private readonly IFileStorageCommandRepository _fileStorageCommandRepository;
     private readonly IObjectStorageService _objectStorageService;
     private readonly IUnitOfWork _unitOfWork;
 
     public FileStorageCommandService(
-        IFileStorageRepository fileStorageRepository,
+        IFileStorageCommandRepository fileStorageCommandRepository,
         IObjectStorageService objectStorageService,
         IUnitOfWork unitOfWork)
     {
-        _fileStorageRepository = fileStorageRepository;
+        _fileStorageCommandRepository = fileStorageCommandRepository;
         _objectStorageService = objectStorageService;
         _unitOfWork = unitOfWork;
     }
@@ -37,7 +38,7 @@ public class FileStorageCommandService : IFileStorageCommandService
 
         try
         {
-            _fileStorageRepository.Add(fileStorage);
+            _fileStorageCommandRepository.Add(fileStorage);
             await _unitOfWork.SaveChangesAsync(fileStorage.CreatedById.Value.ToString(), cancellationToken);
         }
         catch (Exception ex)

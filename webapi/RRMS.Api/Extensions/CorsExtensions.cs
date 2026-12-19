@@ -1,7 +1,11 @@
-using RRMS.Domain.Constants.Policies;
 using RRMS.Infrastructure.Options;
 
 namespace RRMS.Api.Extensions;
+
+public class CorsPolicies
+{
+    public const string Default = "ApplicationCors";
+}
 
 public static class CorsExtensions
 {

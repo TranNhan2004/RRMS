@@ -1,5 +1,7 @@
+using RRMS.Infrastructure.Repositories.UserIdentities;
+using RRMS.Infrastructure.Repositories.Users;
+using RRMS.Infrastructure.Tests.Persistence;
 using AwesomeAssertions;
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Domain.Entities;
@@ -7,7 +9,6 @@ using RRMS.Domain.Enums.Uam;
 using RRMS.Domain.Enums.Users;
 using RRMS.Domain.Exceptions;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Infrastructure.Repositories;
 using RRMS.Infrastructure.Services.Authentication;
 using Xunit;
 
@@ -76,14 +77,15 @@ public class GoogleIdentityCommandServiceTests
         unit.Verify(x => x.SaveChangesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    private static GoogleIdentityCommandService CreateService(AppDbContext context, IUnitOfWork unitOfWork)
+    private static GoogleIdentityCommandService CreateService(RRMSCommandDbContext context, IUnitOfWork unitOfWork)
     {
         var logger = new Mock<Serilog.ILogger>().Object;
-        return new GoogleIdentityCommandService(new UserRepository(logger, context), new UserIdentityRepository(logger, context), unitOfWork);
+        var queryContext = TestQueryContext.Create(context);
+        return new GoogleIdentityCommandService(new UserCommandRepository(logger, context), new UserIdentityQueryRepository(logger, queryContext), new UserIdentityCommandRepository(logger, context), unitOfWork);
     }
 
-    private static AppDbContext CreateContext() => new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
-    private static async Task<User> AddUserAsync(AppDbContext context)
+    private static RRMSCommandDbContext CreateContext() => TestQueryContext.CreateCommand();
+    private static async Task<User> AddUserAsync(RRMSCommandDbContext context)
     {
         var user = new User
         {

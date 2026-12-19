@@ -1,3 +1,5 @@
+using RRMS.Application.Interfaces.Repositories.UserIdentities;
+using RRMS.Application.Interfaces.Repositories.Users;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Authentication;
 using RRMS.Domain.Entities;
@@ -12,14 +14,16 @@ namespace RRMS.Infrastructure.Services.Authentication;
 /// </summary>
 public class GoogleIdentityCommandService : IGoogleIdentityCommandService
 {
-    private readonly IUserRepository _userRepository;
-    private readonly IUserIdentityRepository _userIdentityRepository;
+    private readonly IUserCommandRepository _userCommandRepository;
+    private readonly IUserIdentityQueryRepository _userIdentityQueryRepository;
+    private readonly IUserIdentityCommandRepository _userIdentityCommandRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public GoogleIdentityCommandService(IUserRepository userRepository, IUserIdentityRepository userIdentityRepository, IUnitOfWork unitOfWork)
+    public GoogleIdentityCommandService(IUserCommandRepository userCommandRepository, IUserIdentityQueryRepository userIdentityQueryRepository, IUserIdentityCommandRepository userIdentityCommandRepository, IUnitOfWork unitOfWork)
     {
-        _userRepository = userRepository;
-        _userIdentityRepository = userIdentityRepository;
+        _userCommandRepository = userCommandRepository;
+        _userIdentityQueryRepository = userIdentityQueryRepository;
+        _userIdentityCommandRepository = userIdentityCommandRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -35,20 +39,20 @@ public class GoogleIdentityCommandService : IGoogleIdentityCommandService
             throw new UnauthorizedException("A verified Google identity is required.");
         }
 
-        var user = await _userRepository.FindFirstByConditionAsync(
-            user => user.Id == userId, cancellationToken: cancellationToken);
+        var user = await _userCommandRepository.FindFirstByConditionAsync(
+            user => user.Id == userId, trackChanges: false, cancellationToken: cancellationToken);
         if (user == null || !user.IsEmailVerified || user.Status != UserStatus.Active ||
             !string.Equals(user.Email, email.Trim(), StringComparison.OrdinalIgnoreCase))
         {
             throw new UnauthorizedException("Google identity cannot be linked to this account.");
         }
 
-        if (await _userIdentityRepository.FindGoogleLinkExistsAsync(userId, subject, cancellationToken))
+        if (await _userIdentityQueryRepository.FindGoogleLinkExistsAsync(userId, subject, cancellationToken))
         {
             throw new ConflictException("Google identity is already linked.");
         }
 
-        _userIdentityRepository.Add(new UserIdentity
+        _userIdentityCommandRepository.Add(new UserIdentity
         {
             Id = Guid.CreateVersion7(),
             UserId = userId,

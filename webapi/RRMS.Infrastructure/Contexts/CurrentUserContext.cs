@@ -1,3 +1,4 @@
+using RRMS.Application.Interfaces.Repositories.Users;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -6,7 +7,6 @@ using RRMS.Application.Interfaces.Contexts;
 using RRMS.Application.Models.Users;
 using RRMS.Domain.Exceptions;
 using RRMS.Domain.Constants.Authentication;
-using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Domain.Constants.CacheKeys;
 
@@ -18,7 +18,7 @@ public class CurrentUserContext : ICurrentUserContext
     private readonly IHttpContextAccessor _accessor;
     private readonly IHostEnvironment _environment;
     private readonly IConfiguration _configuration;
-    private readonly IUserRepository _userRepository;
+    private readonly IUserQueryRepository _userQueryRepository;
     private readonly ICacheService _cacheService;
     private readonly Lazy<LocalBypassUserResponseModel?> _localUser;
 
@@ -27,14 +27,14 @@ public class CurrentUserContext : ICurrentUserContext
         IHttpContextAccessor accessor,
         IHostEnvironment environment,
         IConfiguration configuration,
-        IUserRepository userRepository,
+        IUserQueryRepository userQueryRepository,
         ICacheService cacheService)
     {
         _logger = logger;
         _accessor = accessor;
         _environment = environment;
         _configuration = configuration;
-        _userRepository = userRepository;
+        _userQueryRepository = userQueryRepository;
         _cacheService = cacheService;
         _localUser = new Lazy<LocalBypassUserResponseModel?>(FindLocalUser);
     }
@@ -63,7 +63,7 @@ public class CurrentUserContext : ICurrentUserContext
         }
 
         _logger.Information("[CurrentUserContext]: Local bypass user cache missed.");
-        var user = _userRepository.FindLocalBypassUserAsync(email, activeRoleCode).GetAwaiter().GetResult();
+        var user = _userQueryRepository.FindLocalBypassUserAsync(email, activeRoleCode).GetAwaiter().GetResult();
 
         if (user is not null)
         {

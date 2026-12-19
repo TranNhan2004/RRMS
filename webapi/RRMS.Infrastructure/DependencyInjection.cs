@@ -1,3 +1,31 @@
+using RRMS.Application.Interfaces.Repositories.AddressLines;
+using RRMS.Application.Interfaces.Repositories.AuditLogs;
+using RRMS.Application.Interfaces.Repositories.EmailTemplates;
+using RRMS.Application.Interfaces.Repositories.FileStorages;
+using RRMS.Application.Interfaces.Repositories.Notifications;
+using RRMS.Application.Interfaces.Repositories.Provinces;
+using RRMS.Application.Interfaces.Repositories.Roles;
+using RRMS.Application.Interfaces.Repositories.RoomImages;
+using RRMS.Application.Interfaces.Repositories.UserCredentials;
+using RRMS.Application.Interfaces.Repositories.UserIdentities;
+using RRMS.Application.Interfaces.Repositories.UserProfiles;
+using RRMS.Application.Interfaces.Repositories.UserRoles;
+using RRMS.Application.Interfaces.Repositories.Users;
+using RRMS.Application.Interfaces.Repositories.Wards;
+using RRMS.Infrastructure.Repositories.AddressLines;
+using RRMS.Infrastructure.Repositories.AuditLogs;
+using RRMS.Infrastructure.Repositories.EmailTemplates;
+using RRMS.Infrastructure.Repositories.FileStorages;
+using RRMS.Infrastructure.Repositories.Notifications;
+using RRMS.Infrastructure.Repositories.Provinces;
+using RRMS.Infrastructure.Repositories.Roles;
+using RRMS.Infrastructure.Repositories.RoomImages;
+using RRMS.Infrastructure.Repositories.UserCredentials;
+using RRMS.Infrastructure.Repositories.UserIdentities;
+using RRMS.Infrastructure.Repositories.UserProfiles;
+using RRMS.Infrastructure.Repositories.UserRoles;
+using RRMS.Infrastructure.Repositories.Users;
+using RRMS.Infrastructure.Repositories.Wards;
 using Amazon.Runtime;
 using Amazon.S3;
 using Microsoft.EntityFrameworkCore;
@@ -17,16 +45,18 @@ using RRMS.Infrastructure.Contexts;
 using RRMS.Infrastructure.Options;
 using RRMS.Infrastructure.Persistence;
 using RRMS.Infrastructure.Persistence.Interceptors;
-using RRMS.Infrastructure.Repositories;
 using RRMS.Infrastructure.Services.Cache;
-using RRMS.Application.Interfaces.Services.Audit;
 using RRMS.Infrastructure.Services.Audit;
 using RRMS.Application.Interfaces.Services.ObjectStorages;
 using RRMS.Infrastructure.Services.ObjectStorages;
-using RRMS.Application.Interfaces.Services.Exports;
 using RRMS.Infrastructure.Services.ExportJobs;
 using RRMS.Application.Interfaces.Services.Notifications;
 using RRMS.Infrastructure.Services.Realtime;
+using RRMS.Infrastructure.Services.Background;
+using RRMS.Application.Interfaces.Services.Background;
+using RRMS.Application.Models.Audit;
+using RRMS.Application.Models.Email;
+using RRMS.Application.Models.Exports;
 
 namespace RRMS.Infrastructure;
 
@@ -52,29 +82,12 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services
-            .AddOptions<AuditLogOptions>()
-            .BindConfiguration(AuditLogOptions.SectionName)
-            .Validate(options => options.RetryCount >= 0, "AuditLog:RetryCount must be greater than or equal to 0.")
-            .Validate(options => options.RetryDelayInMsSeconds != null && options.RetryDelayInMsSeconds.Count == options.RetryCount, "AuditLog:RetryDelayInMsSeconds must have the same number of elements as RetryCount.")
-            .Validate(options => options.JitterFromMsSeconds >= 0, "AuditLog:JitterFromMsSeconds must be greater than or equal to 0.")
-            .Validate(options => options.JitterToMsSeconds >= 0, "AuditLog:JitterToMsSeconds must be greater than or equal to 0.")
-            .Validate(options => options.JitterFromMsSeconds <= options.JitterToMsSeconds, "AuditLog:JitterFromMsSeconds must be less than or equal to JitterToMsSeconds.")
-            .ValidateOnStart();
-
-        services
-            .AddOptions<Options.ExportOptions>()
-            .BindConfiguration(Options.ExportOptions.SectionName)
-            .Validate(options => options.MaxQueueItems > 0, "Export:MaxQueueItems must be greater than 0.")
-            .ValidateOnStart();
-
-        services
             .AddOptions<EmailOptions>()
             .BindConfiguration(EmailOptions.SectionName)
             .Validate(options => !string.IsNullOrWhiteSpace(options.Host), "Email:Host is required.")
             .Validate(options => options.Port is >= 1 and <= 65535, "Email:Port must be between 1 and 65535.")
             .Validate(options => OptionsValidation.ValidEmailAddress(options.DefaultFromEmail), "Email:DefaultFromEmail must be a valid email address.")
             .Validate(options => OptionsValidation.MatchingCredentials(options.Username, options.Password), "Email:Username and Email:Password must both be provided or both omitted.")
-            .Validate(options => options.QueueCapacity > 0, "Email:QueueCapacity must be greater than 0.")
             .ValidateOnStart();
 
         services
@@ -121,22 +134,27 @@ public static class DependencyInjection
             .Validate(options => !string.IsNullOrWhiteSpace(options.SecretKey), "ObjectStorage:SecretKey is required.")
             .ValidateOnStart();
 
+        services.AddOptions<BackgroundRetryOptions>()
+            .Bind(configuration.GetSection("BackgroundTasks:RetryScheduler"))
+            .Validate(options => options.Capacity > 0 && options.QueueFullRetryDelay > TimeSpan.Zero,
+                "Invalid background retry scheduler configuration.")
+            .ValidateOnStart();
+
         return services;
     }
 
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration,
-        string environmentName = "Development")
+        IHostEnvironment hostEnvironment)
     {
         // Database
         var dbConnectionString = configuration.GetConnectionString("PostgreSQL")
             ?? throw new InvalidOperationException("Connection string of 'PostgreSQL' not found.");
 
-
         services.AddSingleton<AuditSaveChangesInterceptor>();
 
-        services.AddDbContext<AppDbContext>((sp, options) =>
+        services.AddDbContext<RRMSCommandDbContext>((sp, options) =>
         {
             var interceptor = sp.GetRequiredService<AuditSaveChangesInterceptor>();
 
@@ -145,21 +163,23 @@ public static class DependencyInjection
                 .AddInterceptors(interceptor);
         });
 
-        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddDbContext<RRMSQueryDbContext>(options => options.UseNpgsql(dbConnectionString));
 
-        // Export
-        services.AddSingleton<IExportQueueService, ExportQueueService>();
-        services.AddHostedService<ExportBackgroundService>();
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<RRMSCommandDbContext>());
 
-        // Audit Log
-        services.AddSingleton<IAuditLogBackgroundQueue, AuditLogBackgroundQueue>();
-        services.AddHostedService<AuditLogBackgroundService>();
+        // Background Job
+        services.AddSingleton<BackgroundRetryScheduler>();
+        services.AddSingleton<IBackgroundRetryScheduler>(provider => provider.GetRequiredService<BackgroundRetryScheduler>());
+        services.AddHostedService(provider => provider.GetRequiredService<BackgroundRetryScheduler>());
+        services.AddBackgroundTask<AuditLogJob, AuditLogHandler>(configuration.GetSection("BackgroundTasks:Audit"));
+        services.AddBackgroundTask<ExportJobModel, ExportBackgroundHandler>(configuration.GetSection("BackgroundTasks:Export"));
+        services.AddBackgroundTask<EmailMessageModel, EmailBackgroundHandler>(configuration.GetSection("BackgroundTasks:Email"));
 
         var cacheConnectionString = configuration.GetConnectionString("Redis")
             ?? throw new InvalidOperationException("Connection string of 'Redis' not found.");
 
         // SignalR 
-        var signalRPrefix = $"rrms:{environmentName.ToLowerInvariant()}:signalr";
+        var signalRPrefix = $"rrms:{hostEnvironment.EnvironmentName.ToLowerInvariant()}:signalr";
 
         services
             .AddSignalR(options =>
@@ -185,9 +205,7 @@ public static class DependencyInjection
         services.AddSingleton<ICacheService, RedisService>();
 
         // Email
-        services.AddSingleton<IEmailQueueService, EmailQueueService>();
         services.AddSingleton<IEmailSenderService, SmtpEmailSender>();
-        services.AddHostedService<SmtpEmailBackgroundService>();
 
         // Authentication
         services.AddSingleton<IPasswordService, Argon2PasswordService>();
@@ -223,19 +241,64 @@ public static class DependencyInjection
         services.AddSingleton<IObjectStorageService, RustFsObjectStorageService>();
 
         // Repositories
-        services.AddScoped<IProvinceRepository, ProvinceRepository>();
-        services.AddScoped<IWardRepository, WardRepository>();
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IUserCredentialRepository, UserCredentialRepository>();
-        services.AddScoped<IUserIdentityRepository, UserIdentityRepository>();
-        services.AddScoped<IUserProfileRepository, UserProfileRepository>();
-        services.AddScoped<IRoleRepository, RoleRepository>();
-        services.AddScoped<IUserRoleRepository, UserRoleRepository>();
-        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
-        services.AddScoped<IFileStorageRepository, FileStorageRepository>();
-        services.AddScoped<INotificationRepository, NotificationRepository>();
-        services.AddScoped<IEmailTemplateRepository, EmailTemplateRepository>();
+        services.AddScoped<IAddressLineQueryRepository, AddressLineQueryRepository>();
+        services.AddScoped<IAddressLineCommandRepository, AddressLineCommandRepository>();
+        services.AddScoped<IProvinceQueryRepository, ProvinceQueryRepository>();
+        services.AddScoped<IProvinceCommandRepository, ProvinceCommandRepository>();
+        services.AddScoped<IWardQueryRepository, WardQueryRepository>();
+        services.AddScoped<IWardCommandRepository, WardCommandRepository>();
+        services.AddScoped<IUserQueryRepository, UserQueryRepository>();
+        services.AddScoped<IUserCommandRepository, UserCommandRepository>();
+        services.AddScoped<IUserCredentialQueryRepository, UserCredentialQueryRepository>();
+        services.AddScoped<IUserCredentialCommandRepository, UserCredentialCommandRepository>();
+        services.AddScoped<IUserIdentityQueryRepository, UserIdentityQueryRepository>();
+        services.AddScoped<IUserIdentityCommandRepository, UserIdentityCommandRepository>();
+        services.AddScoped<IUserProfileQueryRepository, UserProfileQueryRepository>();
+        services.AddScoped<IUserProfileCommandRepository, UserProfileCommandRepository>();
+        services.AddScoped<IRoleQueryRepository, RoleQueryRepository>();
+        services.AddScoped<IRoleCommandRepository, RoleCommandRepository>();
+        services.AddScoped<IUserRoleQueryRepository, UserRoleQueryRepository>();
+        services.AddScoped<IUserRoleCommandRepository, UserRoleCommandRepository>();
+        services.AddScoped<IRoomImageQueryRepository, RoomImageQueryRepository>();
+        services.AddScoped<IRoomImageCommandRepository, RoomImageCommandRepository>();
+        services.AddScoped<IAuditLogQueryRepository, AuditLogQueryRepository>();
+        services.AddScoped<IAuditLogCommandRepository, AuditLogCommandRepository>();
+        services.AddScoped<IFileStorageQueryRepository, FileStorageQueryRepository>();
+        services.AddScoped<IFileStorageCommandRepository, FileStorageCommandRepository>();
+        services.AddScoped<INotificationQueryRepository, NotificationQueryRepository>();
+        services.AddScoped<INotificationCommandRepository, NotificationCommandRepository>();
+        services.AddScoped<IEmailTemplateQueryRepository, EmailTemplateQueryRepository>();
+        services.AddScoped<IEmailTemplateCommandRepository, EmailTemplateCommandRepository>();
 
         return services;
     }
+    private static IServiceCollection AddBackgroundTask<TJob, THandler>(
+        this IServiceCollection services,
+        IConfigurationSection configuration)
+        where THandler : class, IBackgroundHandler<TJob>
+    {
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(BackgroundQueue<TJob>)))
+        {
+            throw new InvalidOperationException($"Background job type {typeof(TJob).Name} is already registered.");
+        }
+
+        services.AddOptions<BackgroundOptions<TJob>>()
+            .Bind(configuration)
+            .Validate(options => options.Capacity > 0
+                && options.MaxConcurrency > 0
+                && options.MaxRetries >= 0
+                && options.InitialRetryDelay > TimeSpan.Zero
+                && options.MaxRetryDelay >= options.InitialRetryDelay
+                && double.IsFinite(options.BackoffMultiplier)
+                && options.BackoffMultiplier >= 1,
+                "Invalid background task configuration.")
+            .ValidateOnStart();
+
+        services.AddSingleton<BackgroundQueue<TJob>>();
+        services.AddSingleton<IBackgroundQueue<TJob>>(provider => provider.GetRequiredService<BackgroundQueue<TJob>>());
+        services.AddScoped<IBackgroundHandler<TJob>, THandler>();
+        services.AddHostedService<BackgroundWorker<TJob>>();
+        return services;
+    }
+
 }

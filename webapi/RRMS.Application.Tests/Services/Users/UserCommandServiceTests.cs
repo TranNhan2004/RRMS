@@ -1,3 +1,4 @@
+using RRMS.Application.Interfaces.Repositories.Users;
 using System.Linq.Expressions;
 using AwesomeAssertions;
 using Moq;
@@ -91,7 +92,7 @@ public class UserCommandServiceTests
     public async Task SetUserNameAsync_ShouldRejectRequest_WhenUserNameIsBlank(string userName)
     {
         // Arrange
-        var userRepository = new Mock<IUserRepository>();
+        var userRepository = new Mock<IUserCommandRepository>();
         var service = CreateService(Guid.NewGuid(), userRepository, new Mock<IUnitOfWork>(), new Mock<ICacheService>());
 
         // Act
@@ -102,17 +103,17 @@ public class UserCommandServiceTests
 
         // Assert
         await action.Should().ThrowAsync<UnprocessableEntityException>();
-        userRepository.Verify(value => value.FindFirstByConditionAsync(It.IsAny<Expression<Func<User, bool>>>(), null, null, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        userRepository.Verify(value => value.FindFirstByConditionAsync(It.IsAny<Expression<Func<User, bool>>>(), null, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    private static Mock<IUserRepository> CreateRepository(User? user)
+    private static Mock<IUserCommandRepository> CreateRepository(User? user)
     {
-        var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(value => value.FindFirstByConditionAsync(It.IsAny<Expression<Func<User, bool>>>(), null, null, true, false, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        var userRepository = new Mock<IUserCommandRepository>();
+        userRepository.Setup(value => value.FindFirstByConditionAsync(It.IsAny<Expression<Func<User, bool>>>(), null, true, false, It.IsAny<CancellationToken>())).ReturnsAsync(user);
         return userRepository;
     }
 
-    private static UserCommandService CreateService(Guid userId, Mock<IUserRepository> userRepository, Mock<IUnitOfWork> unitOfWork, Mock<ICacheService> cacheService)
+    private static UserCommandService CreateService(Guid userId, Mock<IUserCommandRepository> userRepository, Mock<IUnitOfWork> unitOfWork, Mock<ICacheService> cacheService)
     {
         var currentUserContext = new Mock<ICurrentUserContext>();
         currentUserContext.Setup(value => value.GetRequiredUserId()).Returns(userId);

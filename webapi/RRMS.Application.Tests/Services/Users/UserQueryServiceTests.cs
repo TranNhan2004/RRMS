@@ -1,7 +1,7 @@
+using RRMS.Application.Interfaces.Repositories.Users;
 using AwesomeAssertions;
 using Moq;
 using RRMS.Application.Interfaces.Contexts;
-using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Models.Users;
 using RRMS.Application.Services.Users;
@@ -21,7 +21,7 @@ public class UserQueryServiceTests
         var context = new Mock<ICurrentUserContext>();
         context.Setup(x => x.GetRequiredUserId()).Returns(id);
         context.SetupGet(x => x.ActiveRole).Returns("Admin");
-        var users = new Mock<IUserRepository>();
+        var users = new Mock<IUserQueryRepository>();
         var cache = new Mock<ICacheService>();
         var expected = new GetCurrentUserResponseModel
         {
@@ -49,7 +49,7 @@ public class UserQueryServiceTests
         var context = new Mock<ICurrentUserContext>();
         context.Setup(x => x.GetRequiredUserId()).Returns(id);
         context.SetupGet(x => x.ActiveRole).Returns("Admin");
-        var users = new Mock<IUserRepository>();
+        var users = new Mock<IUserQueryRepository>();
         var cache = new Mock<ICacheService>();
         var expected = new GetCurrentUserResponseModel
         {
@@ -78,7 +78,7 @@ public class UserQueryServiceTests
         var context = new Mock<ICurrentUserContext>();
         context.Setup(x => x.GetRequiredUserId()).Returns(id);
         context.SetupGet(x => x.ActiveRole).Returns("Admin");
-        var users = new Mock<IUserRepository>();
+        var users = new Mock<IUserQueryRepository>();
         var cache = new Mock<ICacheService>();
         var cached = new GetCurrentUserResponseModel
         {
@@ -110,7 +110,7 @@ public class UserQueryServiceTests
         var context = new Mock<ICurrentUserContext>();
         context.Setup(x => x.GetRequiredUserId()).Returns(Guid.NewGuid());
         context.SetupGet(x => x.ActiveRole).Returns("Admin");
-        var users = new Mock<IUserRepository>();
+        var users = new Mock<IUserQueryRepository>();
         var cache = new Mock<ICacheService>();
         var service = new UserQueryService(Mock.Of<Serilog.ILogger>(), context.Object, users.Object, cache.Object);
 

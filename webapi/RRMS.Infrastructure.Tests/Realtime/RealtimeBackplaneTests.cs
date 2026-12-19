@@ -1,3 +1,5 @@
+using RRMS.Application.Interfaces.Repositories.Users;
+using RRMS.Infrastructure.Repositories.Notifications;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -12,11 +14,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Services.Notifications;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Infrastructure.Repositories;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -88,11 +88,11 @@ public class RealtimeBackplaneTests
             """;
         await command.ExecuteNonQueryAsync();
         var logger = new Mock<Serilog.ILogger>().Object;
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options;
-        await using var database = new AppDbContext(options);
-        var userRepository = new Mock<IUserRepository>();
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseNpgsql(connection).Options;
+        await using var database = new RRMSCommandDbContext(options);
+        var userRepository = new Mock<IUserQueryRepository>();
         userRepository.Setup(repository => repository.FindActiveUserCountAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(1);
-        var notificationCommandService = new NotificationCommandService(new NotificationRepository(logger, database),
+        var notificationCommandService = new NotificationCommandService(new NotificationCommandRepository(logger, database),
             Mock.Of<ICurrentUserContext>(), database, userRepository.Object, Mock.Of<ICacheService>(), logger);
         var service = new NotificationSenderService(notificationCommandService, publisher,
             second.Services.GetRequiredService<IHostApplicationLifetime>(), logger);

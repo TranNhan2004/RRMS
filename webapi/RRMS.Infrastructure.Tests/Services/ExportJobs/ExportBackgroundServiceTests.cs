@@ -1,9 +1,8 @@
 using AwesomeAssertions;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using RRMS.Application.Interfaces.Services.Exports;
 using RRMS.Application.Models.Exports;
-using RRMS.Domain.Exceptions;
+using RRMS.Application.Exceptions.Background;
 using RRMS.Infrastructure.Services.ExportJobs;
 using Xunit;
 
@@ -24,20 +23,20 @@ public class ExportBackgroundServiceTests
         };
         var handler = new Mock<IExportJobHandler>();
         handler.Setup(x => x.CanHandle(job)).Returns(true);
+        var fileId = Guid.NewGuid();
         handler.Setup(x => x.HandleAsync(job, CancellationToken.None)).ReturnsAsync(new ExportJobResultModel
         {
-            FileId = Guid.NewGuid()
+            FileId = fileId
         });
-        using var provider = new ServiceCollection().AddScoped(_ => handler.Object).BuildServiceProvider();
-        var queue = new Mock<IExportQueueService>();
         var logger = new Mock<Serilog.ILogger>();
-        var service = new ExportBackgroundService(queue.Object, provider.GetRequiredService<IServiceScopeFactory>(), logger.Object);
+        var service = new ExportBackgroundHandler(new[] { handler.Object }, logger.Object);
 
         // Act
-        await service.ProcessAsync(job, CancellationToken.None);
+        await service.HandleAsync(job, CancellationToken.None);
 
         // Assert
         handler.Verify(x => x.HandleAsync(job, CancellationToken.None), Times.Once);
+        logger.Verify(x => x.Information("Export job {ExportJobId} completed with file {FileId}", job.JobId, fileId), Times.Once);
     }
 
     [Fact]
@@ -51,13 +50,12 @@ public class ExportBackgroundServiceTests
             FileName = "a",
             Data = new object()
         };
-        using var provider = new ServiceCollection().BuildServiceProvider();
-        var service = new ExportBackgroundService(new Mock<IExportQueueService>().Object, provider.GetRequiredService<IServiceScopeFactory>(), new Mock<Serilog.ILogger>().Object);
+        var service = new ExportBackgroundHandler(Array.Empty<IExportJobHandler>(), Serilog.Log.Logger);
 
         // Act
-        var action = () => service.ProcessAsync(job, CancellationToken.None);
+        var action = () => service.HandleAsync(job, CancellationToken.None);
 
         // Assert
-        await action.Should().ThrowAsync<UnprocessableEntityException>();
+        await action.Should().ThrowAsync<NonRetryableBackgroundException>();
     }
 }

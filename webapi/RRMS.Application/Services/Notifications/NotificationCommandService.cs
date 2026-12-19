@@ -1,3 +1,5 @@
+using RRMS.Application.Interfaces.Repositories.Notifications;
+using RRMS.Application.Interfaces.Repositories.Users;
 using System.Text;
 using System.Text.Json;
 using RRMS.Application.Interfaces.Contexts;
@@ -18,25 +20,25 @@ public class NotificationCommandService : INotificationCommandService
     private const int MaxContentLength = 4000;
     private const int MaxDataBytes = 16384;
 
-    private readonly INotificationRepository _notificationRepository;
+    private readonly INotificationCommandRepository _notificationCommandRepository;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IUserRepository _userRepository;
+    private readonly IUserQueryRepository _userQueryRepository;
     private readonly ICacheService _cacheService;
     private readonly Serilog.ILogger _logger;
 
     public NotificationCommandService(
-        INotificationRepository notificationRepository,
+        INotificationCommandRepository notificationCommandRepository,
         ICurrentUserContext currentUserContext,
         IUnitOfWork unitOfWork,
-        IUserRepository userRepository,
+        IUserQueryRepository userQueryRepository,
         ICacheService cacheService,
         Serilog.ILogger logger)
     {
-        _notificationRepository = notificationRepository;
+        _notificationCommandRepository = notificationCommandRepository;
         _currentUserContext = currentUserContext;
         _unitOfWork = unitOfWork;
-        _userRepository = userRepository;
+        _userQueryRepository = userQueryRepository;
         _cacheService = cacheService;
         _logger = logger;
     }
@@ -86,7 +88,7 @@ public class NotificationCommandService : INotificationCommandService
             }
         }
 
-        if (await _userRepository.FindActiveUserCountAsync(recipients, cancellationToken) != recipients.Length)
+        if (await _userQueryRepository.FindActiveUserCountAsync(recipients, cancellationToken) != recipients.Length)
         {
             throw new UnprocessableEntityException("All notification recipients must be active users.");
         }
@@ -102,7 +104,7 @@ public class NotificationCommandService : INotificationCommandService
             Data = data is null ? null : JsonDocument.Parse(data.Value.GetRawText()),
             CreatedAt = now
         }).ToArray();
-        _notificationRepository.AddRange(notifications);
+        _notificationCommandRepository.AddRange(notifications);
         await _unitOfWork.SaveChangesAsync(_currentUserContext.GetRequiredUserId().ToString(), cancellationToken);
 
         foreach (var userId in userIds)
@@ -141,14 +143,14 @@ public class NotificationCommandService : INotificationCommandService
         IReadOnlyList<Notification> notifications;
         if (request.IsAll)
         {
-            notifications = await _notificationRepository.FindAllByConditionAsync(
+            notifications = await _notificationCommandRepository.FindAllByConditionAsync(
                 notification => notification.UserId == userId && notification.ReadAt == null,
                 trackChanges: true,
                 cancellationToken: cancellationToken);
         }
         else
         {
-            notifications = await _notificationRepository.FindAllByConditionAsync(
+            notifications = await _notificationCommandRepository.FindAllByConditionAsync(
                 notification => notification.UserId == userId && notificationIds.Contains(notification.Id),
                 trackChanges: true,
                 cancellationToken: cancellationToken);

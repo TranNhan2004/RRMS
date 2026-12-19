@@ -1,15 +1,10 @@
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 using Moq;
 using RRMS.Api.Controllers.V1;
 using RRMS.Api.Dtos.V1.Authentication;
-using RRMS.Application.Interfaces.Services.Authentication;
 using RRMS.Application.Models.Authentication;
-using RRMS.Infrastructure.Options;
 using Xunit;
 using IAuthenticationService = RRMS.Application.Interfaces.Services.Authentication.IAuthenticationService;
 

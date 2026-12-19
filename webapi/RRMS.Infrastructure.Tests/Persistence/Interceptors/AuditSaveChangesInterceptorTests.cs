@@ -1,7 +1,8 @@
 using AwesomeAssertions;
 using Moq;
 using RRMS.Application.Interfaces.Contexts;
-using RRMS.Application.Interfaces.Services.Audit;
+using RRMS.Application.Interfaces.Services.Background;
+using RRMS.Application.Models.Audit;
 using RRMS.Domain.Enums.Common;
 using RRMS.Domain.Enums.Users;
 using RRMS.Infrastructure.Persistence;
@@ -19,12 +20,12 @@ public class AuditSaveChangesInterceptorTests
     public async Task SavingChangesAsync_ShouldPreserveCreationTime_WhenNotificationIsStaged()
     {
         // Arrange
-        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IAuditLogBackgroundQueue>());
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IBackgroundQueue<AuditLogJob>>());
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .AddInterceptors(interceptor)
             .Options;
-        await using var context = new AppDbContext(options);
+        await using var context = new RRMSCommandDbContext(options);
         var createdAt = DateTimeOffset.UtcNow.AddMinutes(-1);
         var notification = new Notification
         {
@@ -74,16 +75,17 @@ public class AuditSaveChangesInterceptorTests
     public async Task SavingChangesAsync_ShouldRecordDelete_WhenDeletedAtChangesFromNull()
     {
         // Arrange
-        var queue = new Mock<IAuditLogBackgroundQueue>();
+        var queue = new Mock<IBackgroundQueue<AuditLogJob>>();
         IReadOnlyCollection<AuditLog>? logs = null;
-        queue.Setup(x => x.Enqueue(It.IsAny<IReadOnlyCollection<AuditLog>>()))
-            .Callback<IReadOnlyCollection<AuditLog>>(value => logs = value);
+        queue.Setup(x => x.EnqueueAsync(It.IsAny<AuditLogJob>(), It.IsAny<CancellationToken>()))
+            .Callback<AuditLogJob, CancellationToken>((value, _) => logs = JsonSerializer.Deserialize<List<AuditLog>>(value.SerializedLogs))
+            .ReturnsAsync(Guid.NewGuid());
         var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), queue.Object);
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .AddInterceptors(interceptor)
             .Options;
-        await using var context = new AppDbContext(options);
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -114,16 +116,17 @@ public class AuditSaveChangesInterceptorTests
     public async Task SavingChangesAsync_ShouldRecordUpdate_WhenAlreadyDeletedEntityChanges()
     {
         // Arrange
-        var queue = new Mock<IAuditLogBackgroundQueue>();
+        var queue = new Mock<IBackgroundQueue<AuditLogJob>>();
         IReadOnlyCollection<AuditLog>? logs = null;
-        queue.Setup(x => x.Enqueue(It.IsAny<IReadOnlyCollection<AuditLog>>()))
-            .Callback<IReadOnlyCollection<AuditLog>>(value => logs = value);
+        queue.Setup(x => x.EnqueueAsync(It.IsAny<AuditLogJob>(), It.IsAny<CancellationToken>()))
+            .Callback<AuditLogJob, CancellationToken>((value, _) => logs = JsonSerializer.Deserialize<List<AuditLog>>(value.SerializedLogs))
+            .ReturnsAsync(Guid.NewGuid());
         var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), queue.Object);
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .AddInterceptors(interceptor)
             .Options;
-        await using var context = new AppDbContext(options);
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -147,12 +150,12 @@ public class AuditSaveChangesInterceptorTests
     public async Task SavingChangesAsync_ShouldClearDeletedById_WhenEntityIsRestored()
     {
         // Arrange
-        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IAuditLogBackgroundQueue>());
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IBackgroundQueue<AuditLogJob>>());
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .AddInterceptors(interceptor)
             .Options;
-        await using var context = new AppDbContext(options);
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -178,12 +181,12 @@ public class AuditSaveChangesInterceptorTests
     public async Task SavingChangesAsync_ShouldLeaveDeletedByIdNull_WhenActorIsNotAUserId()
     {
         // Arrange
-        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IAuditLogBackgroundQueue>());
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var interceptor = new AuditSaveChangesInterceptor(Mock.Of<ICurrentRequestContext>(), Mock.Of<IBackgroundQueue<AuditLogJob>>());
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .AddInterceptors(interceptor)
             .Options;
-        await using var context = new AppDbContext(options);
+        await using var context = new RRMSCommandDbContext(options);
         var user = new User
         {
             Id = Guid.NewGuid(),

@@ -1,10 +1,10 @@
+using RRMS.Application.Interfaces.Repositories.Users;
 using System.Security.Claims;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Moq;
-using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Models.Users;
 using RRMS.Domain.Constants.Authentication;
@@ -21,7 +21,7 @@ public class CurrentUserContextTests
     {
         // Arrange
         var id = Guid.NewGuid();
-        var userRepository = new Mock<IUserRepository>();
+        var userRepository = new Mock<IUserQueryRepository>();
         userRepository.Setup(value => value.FindLocalBypassUserAsync("user@example.org", "Admin", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new LocalBypassUserResponseModel
             {
@@ -74,7 +74,7 @@ public class CurrentUserContextTests
             new Claim(ClaimTypes.Role, "Tenant"),
             new Claim(AuthenticationClaimTypes.SessionReference, "session")
         ], "Session"));
-        var userRepository = new Mock<IUserRepository>();
+        var userRepository = new Mock<IUserQueryRepository>();
         var currentUser = CreateContext(context, environment, "local@example.org", "Admin", userRepository);
 
         // Act
@@ -95,7 +95,7 @@ public class CurrentUserContextTests
     public void GetRequiredUserId_ShouldRejectRequest_WhenLocalUserOrRoleIsMissing()
     {
         // Arrange
-        var userRepository = new Mock<IUserRepository>();
+        var userRepository = new Mock<IUserQueryRepository>();
         var currentUser = CreateContext(null, "Development", "missing@example.org", "Admin", userRepository);
 
         // Act
@@ -127,7 +127,7 @@ public class CurrentUserContextTests
             new Claim(ClaimTypes.Role, "Tenant"),
             new Claim(AuthenticationClaimTypes.SessionReference, "session")
         ], "Session"));
-        var userRepository = new Mock<IUserRepository>();
+        var userRepository = new Mock<IUserQueryRepository>();
         var currentUser = CreateContext(context, "Development", email, role, userRepository);
 
         // Act
@@ -166,7 +166,7 @@ public class CurrentUserContextTests
     public void GetRequiredUserId_ShouldRejectIdentifier_WhenLocalUserIdIsEmpty()
     {
         // Arrange
-        var userRepository = new Mock<IUserRepository>();
+        var userRepository = new Mock<IUserQueryRepository>();
         userRepository.Setup(value => value.FindLocalBypassUserAsync("user@example.org", "Admin", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new LocalBypassUserResponseModel
             {
@@ -218,7 +218,7 @@ public class CurrentUserContextTests
         action.Should().Throw<UnauthorizedException>();
     }
 
-    private static CurrentUserContext CreateContext(HttpContext? context, string environment = "Production", string? email = null, string? role = null, Mock<IUserRepository>? userRepository = null)
+    private static CurrentUserContext CreateContext(HttpContext? context, string environment = "Production", string? email = null, string? role = null, Mock<IUserQueryRepository>? userRepository = null)
     {
         var host = new Mock<IHostEnvironment>();
         host.SetupGet(value => value.EnvironmentName).Returns(environment);
@@ -230,6 +230,6 @@ public class CurrentUserContextTests
         return new CurrentUserContext(Mock.Of<Serilog.ILogger>(), new HttpContextAccessor
         {
             HttpContext = context
-        }, host.Object, configuration, (userRepository ?? new Mock<IUserRepository>()).Object, Mock.Of<ICacheService>());
+        }, host.Object, configuration, (userRepository ?? new Mock<IUserQueryRepository>()).Object, Mock.Of<ICacheService>());
     }
 }

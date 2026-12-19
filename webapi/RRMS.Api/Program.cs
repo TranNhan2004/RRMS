@@ -7,12 +7,9 @@ using RRMS.Application;
 using RRMS.Infrastructure;
 using RRMS.Infrastructure.Persistence.Extensions;
 using RRMS.Infrastructure.Persistence;
-using RRMS.Domain.Constants.Policies;
 using RRMS.Api;
 using Microsoft.AspNetCore.Http.Connections;
 using RRMS.Api.Hubs;
-using RRMS.Infrastructure.Services.Realtime;
-using RRMS.Application.Interfaces.Realtime;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,8 +42,8 @@ var exposeApiDocs =
 
 builder.Services.AddApplicationOptions(builder.Configuration);
 builder.Services.AddApplication(builder.Configuration);
-builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.EnvironmentName);
-builder.Services.AddSingleton<IRealtimePublisher, SignalRRealtimePublisher<RealtimeHub>>();
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+builder.Services.AddApi(builder.Configuration);
 builder.Services.AddApplicationAuthentication(builder.Configuration);
 builder.Services.AddApplicationAuthorization();
 builder.Services.AddApplicationCsrf();
@@ -74,7 +71,7 @@ builder.Host.UseSerilog((context, services, configuration) =>
 
 var app = builder.Build();
 
-await app.Services.WarmupDatabaseAsync<AppDbContext>(connectionCount: 5);
+await app.Services.WarmupDatabaseAsync<RRMSCommandDbContext>(connectionCount: 5);
 
 app.UseForwardedHeaders();
 app.UseSerilogRequestLogging(options =>

@@ -10,7 +10,7 @@ using Xunit;
 
 namespace RRMS.Infrastructure.Tests.Persistence;
 
-public class AppDbContextTests
+public class RRMSCommandDbContextTests
 {
     [Fact]
     public void Model_ShouldMapEveryEntityIdAsUuid_WhenEntitiesInheritBaseEntity()
@@ -46,12 +46,22 @@ public class AppDbContextTests
         var auditable = context.Model.FindEntityType(typeof(User));
         var baseOnly = context.Model.FindEntityType(typeof(Province));
         var auditLog = context.Model.FindEntityType(typeof(AuditLog));
+        var room = context.Model.FindEntityType(typeof(Room));
+        var charge = context.Model.FindEntityType(typeof(RoomCharge));
+        var address = context.Model.FindEntityType(typeof(AddressLine));
 
         // Assert
         auditable.Should().NotBeNull();
         auditable!.GetDeclaredQueryFilters().Should().NotBeEmpty();
         baseOnly!.GetDeclaredQueryFilters().Should().BeEmpty();
         auditLog!.GetDeclaredQueryFilters().Should().BeEmpty();
+        room!.FindProperty(nameof(Room.ApproverId))!.IsNullable.Should().BeTrue();
+        room.FindProperty(nameof(Room.HasWifi))!.GetDefaultValue().Should().Be(true);
+        room.FindProperty(nameof(Room.HasAirConditioner))!.GetDefaultValue().Should().Be(false);
+        charge!.FindProperty(nameof(RoomCharge.RubbishCharge))!.GetColumnName().Should().Be("rubbish_charge");
+        charge.FindProperty(nameof(RoomCharge.EndDate))!.GetColumnName().Should().Be("end_date");
+        address!.FindProperty(nameof(AddressLine.Latitude))!.GetColumnName().Should().Be("latitude");
+        address.FindProperty(nameof(AddressLine.Longitude))!.GetColumnName().Should().Be("longitude");
         context.Users.ToQueryString().Should().Contain("deleted_at");
         context.Users.IgnoreQueryFilters().ToQueryString().Should().NotContain("WHERE");
     }
@@ -60,10 +70,10 @@ public class AppDbContextTests
     public async Task Query_ShouldExcludeDeletedEntities_WhenDeletedAtIsSet()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
-        await using var context = new AppDbContext(options);
+        await using var context = new RRMSCommandDbContext(options);
         context.Users.AddRange(
             new User
             {
@@ -148,11 +158,43 @@ public class AppDbContextTests
         domainValue.Should().Be(action);
     }
 
-    private static AppDbContext CreateContext()
+    [Fact]
+    public async Task Context_ShouldApplyGlobalTrackingBehavior_WhenReadingEntities()
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        // Arrange
+        var databaseName = Guid.NewGuid().ToString();
+        var commandOptions = new DbContextOptionsBuilder<RRMSCommandDbContext>()
+            .UseInMemoryDatabase(databaseName)
+            .Options;
+        var queryOptions = new DbContextOptionsBuilder<RRMSQueryDbContext>()
+            .UseInMemoryDatabase(databaseName)
+            .Options;
+        await using var commandContext = new RRMSCommandDbContext(commandOptions);
+        await using var queryContext = new RRMSQueryDbContext(queryOptions);
+        commandContext.Users.Add(new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "tracking@example.com"
+        });
+        await commandContext.SaveChangesAsync();
+        commandContext.ChangeTracker.Clear();
+
+        // Act
+        var commandUser = await commandContext.Users.FirstOrDefaultAsync();
+        var queryUser = await queryContext.Users.FirstOrDefaultAsync();
+
+        // Assert
+        commandUser.Should().NotBeNull();
+        queryUser.Should().NotBeNull();
+        commandContext.Entry(commandUser!).State.Should().Be(EntityState.Unchanged);
+        queryContext.Entry(queryUser!).State.Should().Be(EntityState.Detached);
+    }
+
+    private static RRMSCommandDbContext CreateContext()
+    {
+        var options = new DbContextOptionsBuilder<RRMSCommandDbContext>()
             .UseNpgsql("Host=localhost;Database=tests;Username=test;Password=test")
             .Options;
-        return new AppDbContext(options);
+        return new RRMSCommandDbContext(options);
     }
 }

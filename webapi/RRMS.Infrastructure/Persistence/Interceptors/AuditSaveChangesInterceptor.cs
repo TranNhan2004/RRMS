@@ -6,7 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using RRMS.Domain.Entities;
-using RRMS.Application.Interfaces.Services.Audit;
+using RRMS.Application.Interfaces.Services.Background;
+using RRMS.Application.Models.Audit;
 using RRMS.Domain.Enums.Common;
 using RRMS.Domain.Utils;
 
@@ -17,12 +18,12 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
     internal const string AuditIgnoreAnnotation = "RRMS:AuditIgnore";
 
     private readonly ICurrentRequestContext _currentRequestContext;
-    private readonly IAuditLogBackgroundQueue _auditLogBackgroundQueue;
+    private readonly IBackgroundQueue<AuditLogJob> _auditLogBackgroundQueue;
     private readonly ConcurrentDictionary<Guid, IReadOnlyCollection<AuditLog>> _pendingAuditLogs = new();
 
     public AuditSaveChangesInterceptor(
         ICurrentRequestContext currentRequestContext,
-        IAuditLogBackgroundQueue auditLogBackgroundQueue)
+        IBackgroundQueue<AuditLogJob> auditLogBackgroundQueue)
     {
         _currentRequestContext = currentRequestContext;
         _auditLogBackgroundQueue = auditLogBackgroundQueue;
@@ -33,7 +34,7 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is not AppDbContext context)
+        if (eventData.Context is not RRMSCommandDbContext context)
         {
             return base.SavingChangesAsync(
                         eventData,
@@ -64,10 +65,10 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
     {
         var savedResult = await base.SavedChangesAsync(eventData, result, cancellationToken);
 
-        if (eventData.Context is AppDbContext context
+        if (eventData.Context is RRMSCommandDbContext context
             && _pendingAuditLogs.TryRemove(context.ContextId.InstanceId, out var auditLogs))
         {
-            _auditLogBackgroundQueue.Enqueue(auditLogs);
+            await _auditLogBackgroundQueue.EnqueueAsync(new AuditLogJob(JsonSerializer.Serialize(auditLogs)), cancellationToken);
         }
 
         return savedResult;
@@ -77,7 +78,7 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
         DbContextErrorEventData eventData,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is AppDbContext context)
+        if (eventData.Context is RRMSCommandDbContext context)
         {
             _pendingAuditLogs.TryRemove(context.ContextId.InstanceId, out _);
         }
@@ -89,7 +90,7 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
         DbContextEventData eventData,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is AppDbContext context)
+        if (eventData.Context is RRMSCommandDbContext context)
         {
             _pendingAuditLogs.TryRemove(context.ContextId.InstanceId, out _);
         }
@@ -97,7 +98,7 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
         return base.SaveChangesCanceledAsync(eventData, cancellationToken);
     }
 
-    private IReadOnlyCollection<AuditLog> ApplyAudit(AppDbContext context)
+    private IReadOnlyCollection<AuditLog> ApplyAudit(RRMSCommandDbContext context)
     {
         var actorId = context.CurrentActorId;
         var parsedActorId = Guid.TryParse(actorId, out var guid) ? guid : Guid.Empty;

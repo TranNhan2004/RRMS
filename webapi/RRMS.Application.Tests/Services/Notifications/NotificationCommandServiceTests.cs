@@ -1,3 +1,5 @@
+using RRMS.Application.Interfaces.Repositories.Notifications;
+using RRMS.Application.Interfaces.Repositories.Users;
 using System.Linq.Expressions;
 using AwesomeAssertions;
 using Moq;
@@ -86,7 +88,7 @@ public class NotificationCommandServiceTests
 
         // Assert
         await action.Should().ThrowAsync<UnprocessableEntityException>();
-        repository.Verify(value => value.FindAllByConditionAsync(It.IsAny<Expression<Func<Notification, bool>>>(), null, null, null, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        repository.Verify(value => value.FindAllByConditionAsync(It.IsAny<Expression<Func<Notification, bool>>>(), null, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
         cacheService.Verify(value => value.RemoveAsync(It.IsAny<CacheKeyObject>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -128,21 +130,21 @@ public class NotificationCommandServiceTests
         };
     }
 
-    private static Mock<INotificationRepository> CreateRepository(params Notification[] notifications)
+    private static Mock<INotificationCommandRepository> CreateRepository(params Notification[] notifications)
     {
-        var repository = new Mock<INotificationRepository>();
-        repository.Setup(value => value.FindFirstByConditionAsync(It.IsAny<Expression<Func<Notification, bool>>>(), null, null, true, false, It.IsAny<CancellationToken>()))
+        var repository = new Mock<INotificationCommandRepository>();
+        repository.Setup(value => value.FindFirstByConditionAsync(It.IsAny<Expression<Func<Notification, bool>>>(), null, true, false, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Expression<Func<Notification, bool>> filter, IReadOnlyList<Expression<Func<Notification, object?>>>? _,
-                IReadOnlyList<(Expression<Func<Notification, object?>> Field, bool IsAscending)>? _, bool _, bool _, CancellationToken _) => notifications.FirstOrDefault(filter.Compile()));
-        repository.Setup(value => value.FindAllByConditionAsync(It.IsAny<Expression<Func<Notification, bool>>>(), null, null, null, true, false, It.IsAny<CancellationToken>()))
+                bool _, bool _, CancellationToken _) => notifications.FirstOrDefault(filter.Compile()));
+        repository.Setup(value => value.FindAllByConditionAsync(It.IsAny<Expression<Func<Notification, bool>>>(), null, true, false, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Expression<Func<Notification, bool>> filter, IReadOnlyList<Expression<Func<Notification, object?>>>? _,
-                IReadOnlyList<(Expression<Func<Notification, object?>> Field, bool IsAscending)>? _, int? _, bool _, bool _, CancellationToken _) => (IReadOnlyList<Notification>)notifications.Where(filter.Compile()).ToArray());
+                bool _, bool _, CancellationToken _) => (IReadOnlyList<Notification>)notifications.Where(filter.Compile()).ToArray());
         return repository;
     }
 
     private static NotificationCommandService CreateService(
         Guid userId,
-        Mock<INotificationRepository> repository,
+        Mock<INotificationCommandRepository> repository,
         Mock<IUnitOfWork> unitOfWork,
         Mock<ICacheService> cacheService)
     {
@@ -152,7 +154,7 @@ public class NotificationCommandServiceTests
             repository.Object,
             currentUserContext.Object,
             unitOfWork.Object,
-            Mock.Of<IUserRepository>(),
+            Mock.Of<IUserQueryRepository>(),
             cacheService.Object,
             Mock.Of<Serilog.ILogger>());
     }

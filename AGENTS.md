@@ -32,10 +32,11 @@
 - For C#, reuse the existing generic filtering, pagination, and sorting utilities when a feature needs them.
 - For APIs with dynamic filtering, automatically sort by ID ascending as the final tie-breaker for stable pagination.
 - For C#, use LINQ query syntax for joins; do not use method syntax for joins.
-- For C#, apply `AsNoTracking()` only when executing a read-only query with `ToListAsync()` or `FirstOrDefaultAsync()`, immediately before the execution method. Keep tracking enabled when the entity must be updated.
+- For C#, use global NoTracking for the query context and TrackAll for the command context. Do not add manual `AsNoTracking()` calls in query repositories. Command repositories may use `AsNoTracking()` when `trackChanges` is explicitly false. Check with the requester before changing existing tracking behavior.
 - For C#, materialize query results using `ToListAsync()` or `FirstOrDefaultAsync()`; do not use `SingleOrDefaultAsync()`.
 - For C#, use `is null` and `is not null` for in-memory null checks. In LINQ expressions translated to SQL, use `== null` and `!= null` when needed for translation.
 - For C#, use conventional constructors and constructor-based dependency injection. Do not use primary constructors.
+- For C#, use `DateTimeOffset.UtcNow` for the current UTC time and `Task.Delay` for delays; do not use or inject `TimeProvider`.
 - Keep database transactions short and use concurrency controls when needed.
 
 ## 1.4. Database Scripts
@@ -54,6 +55,7 @@
 - Use the Google `sub` claim as the stable identifier when mapping Google identities to internal users.
 - Never hardcode secrets, passwords, tokens, or object storage credentials; use environment variables or secure configuration providers.
 - Handle exceptions centrally, define meaningful business exceptions, and never expose stack traces or sensitive internal details to clients.
+- Use Serilog (`Serilog.ILogger`) for application logging. Retain Microsoft logging types only where a framework API requires them.
 - Use parameterized logging and include correlation IDs when available. Never log passwords, tokens, or secrets.
 
 ## 1.6. Tests

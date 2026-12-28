@@ -47,8 +47,34 @@ public class UserRepositoryTests
         var options = new DbContextOptionsBuilder<RRMSCommandDbContext>().UseInMemoryDatabase(databaseName).Options;
         await using var context = new RRMSCommandDbContext(options);
         var user = new User { Id = Guid.NewGuid(), UserName = "alice", Email = "alice@example.org" };
-        var admin = new Role { Id = Guid.NewGuid(), Code = "Admin", DisplayName = "Admin" };
-        var tenant = new Role { Id = Guid.NewGuid(), Code = "Tenant", DisplayName = "Tenant" };
+        var superAdmin = new Role
+        {
+            Id = Guid.NewGuid(),
+            Code = "SuperAdmin",
+            DisplayName = "Super Admin",
+            OrderNumber = 1
+        };
+        var admin = new Role
+        {
+            Id = Guid.NewGuid(),
+            Code = "Admin",
+            DisplayName = "Admin",
+            OrderNumber = 2
+        };
+        var landlord = new Role
+        {
+            Id = Guid.NewGuid(),
+            Code = "Landlord",
+            DisplayName = "Landlord",
+            OrderNumber = 3
+        };
+        var tenant = new Role
+        {
+            Id = Guid.NewGuid(),
+            Code = "Tenant",
+            DisplayName = "Tenant",
+            OrderNumber = 4
+        };
         context.Users.Add(user);
         context.Users.Add(new User
         {
@@ -56,9 +82,11 @@ public class UserRepositoryTests
             UserName = "no-role",
             Email = "no-role@example.org"
         });
-        context.Roles.AddRange(admin, tenant);
+        context.Roles.AddRange(admin, tenant, superAdmin, landlord);
         context.UserRoles.AddRange(
             new UserRole { Id = Guid.NewGuid(), UserId = user.Id, RoleId = tenant.Id },
+            new UserRole { Id = Guid.NewGuid(), UserId = user.Id, RoleId = landlord.Id },
+            new UserRole { Id = Guid.NewGuid(), UserId = user.Id, RoleId = superAdmin.Id },
             new UserRole { Id = Guid.NewGuid(), UserId = user.Id, RoleId = admin.Id });
         await context.SaveChangesAsync();
         using var queryContext = TestQueryContext.Create(context, databaseName);
@@ -79,7 +107,9 @@ public class UserRepositoryTests
         // Assert
         result.TotalItems.Should().Be(1);
         result.Items.Should().ContainSingle().Which.Roles.Should().SatisfyRespectively(
+            role => { role.Code.Should().Be("SuperAdmin"); role.DisplayName.Should().Be("Super Admin"); },
             role => { role.Code.Should().Be("Admin"); role.DisplayName.Should().Be("Admin"); },
+            role => { role.Code.Should().Be("Landlord"); role.DisplayName.Should().Be("Landlord"); },
             role => { role.Code.Should().Be("Tenant"); role.DisplayName.Should().Be("Tenant"); });
     }
 

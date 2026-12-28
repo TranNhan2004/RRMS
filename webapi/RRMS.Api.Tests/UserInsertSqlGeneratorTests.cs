@@ -27,6 +27,10 @@ public class UserInsertSqlGeneratorTests
         sql.Should().Contain($"decode('{encodedHash}', 'hex')");
         sql.Should().NotContain("O'Brien");
         sql.Should().NotContain("is_deleted");
+        sql.Should().Contain("SELECT uuidv7()");
+        sql.Should().NotContain("gen_random_uuid()");
+        sql.Should().Contain("FROM roles;");
+        sql.Should().NotContain("WHERE code");
         sql.Should().EndWith("COMMIT;");
     }
 

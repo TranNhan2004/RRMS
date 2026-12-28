@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Moq;
 using RRMS.Application.Interfaces.Repositories;
 using RRMS.Application.Interfaces.Repositories.RoomImages;
+using RRMS.Domain.Entities;
 using RRMS.Infrastructure.Persistence;
 using Xunit;
 
@@ -42,5 +43,38 @@ public class DbContextRegistrationTests
         unitOfWork.Should().BeSameAs(command);
         roomImageQueryRepository.Should().NotBeNull();
         roomImageCommandRepository.Should().NotBeNull();
+    }
+    [Fact]
+    public void AddInfrastructure_ShouldRegisterQueryAndCommandRepositories_WhenEntityIsPersistable()
+    {
+        // Arrange
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:PostgreSQL"] = "Host=localhost;Database=test;Username=test;Password=test",
+            ["ConnectionStrings:Redis"] = "localhost:6379"
+        }).Build();
+        var services = new ServiceCollection().AddLogging();
+        services.AddSingleton<Serilog.ILogger>(Serilog.Log.Logger);
+        services.AddInfrastructure(configuration, Mock.Of<IHostEnvironment>(environment => environment.EnvironmentName == "Development"));
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var entityTypes = typeof(AuditableEntity).Assembly.GetTypes()
+            .Where(type => type.IsClass && !type.IsAbstract && type != typeof(AuditableEntity)
+                && typeof(AuditableEntity).IsAssignableFrom(type));
+        var repositoryAssembly = typeof(IGenericQueryRepository<>).Assembly;
+
+        // Act
+        var registrations = entityTypes.SelectMany(entityType => new[]
+        {
+            repositoryAssembly.GetTypes().SingleOrDefault(type => type.IsInterface && type.Name == $"I{entityType.Name}QueryRepository"),
+            repositoryAssembly.GetTypes().SingleOrDefault(type => type.IsInterface && type.Name == $"I{entityType.Name}CommandRepository")
+        }).ToList();
+
+        // Assert
+        registrations.Should().NotContainNulls();
+        foreach (var repositoryType in registrations)
+        {
+            scope.ServiceProvider.GetService(repositoryType!).Should().NotBeNull($"{repositoryType!.Name} should be registered");
+        }
     }
 }

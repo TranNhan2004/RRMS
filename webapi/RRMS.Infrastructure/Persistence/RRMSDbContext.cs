@@ -10,6 +10,7 @@ public abstract class RRMSDbContext : DbContext
     {
     }
 
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<Province> Provinces => Set<Province>();
     public DbSet<Ward> Wards => Set<Ward>();
     public DbSet<AddressLine> AddressLines => Set<AddressLine>();
@@ -22,7 +23,10 @@ public abstract class RRMSDbContext : DbContext
     public DbSet<FileStorage> FileStorages => Set<FileStorage>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
-    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Rental> Rentals => Set<Rental>();
+    public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<RoomCode> RoomCodes => Set<RoomCode>();
+    public DbSet<RoomCharge> RoomCharges => Set<RoomCharge>();
     public DbSet<RoomImage> RoomImages => Set<RoomImage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,6 +1,6 @@
 using AwesomeAssertions;
 using Moq;
-using RRMS.Application.Exceptions.Background;
+using RRMS.Domain.Exceptions;
 using RRMS.Application.Interfaces.Services.Email;
 using RRMS.Application.Models.Email;
 using RRMS.Infrastructure.Services.Email;

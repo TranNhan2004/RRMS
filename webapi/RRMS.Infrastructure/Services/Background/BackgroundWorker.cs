@@ -3,7 +3,7 @@ using System.Threading.Channels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using RRMS.Application.Exceptions.Background;
+using RRMS.Domain.Exceptions;
 using RRMS.Application.Interfaces.Services.Background;
 using RRMS.Application.Models.Background;
 using RRMS.Infrastructure.Options;

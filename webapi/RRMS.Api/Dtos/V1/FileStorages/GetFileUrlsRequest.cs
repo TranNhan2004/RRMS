@@ -3,7 +3,7 @@ using RRMS.Application.Models.FileStorages;
 
 namespace RRMS.Api.Dtos.V1.FileStorages;
 
-public class GetFileUrlRequest : IValidatableObject
+public class GetFileUrlsRequest : IValidatableObject
 {
     public Guid? FileId { get; init; }
     public string? ReferenceId { get; init; }
@@ -16,12 +16,18 @@ public class GetFileUrlRequest : IValidatableObject
         }
     }
 
-    public static GetFileUrlRequestModel ToModel(GetFileUrlRequest request)
+    public static GetFileUrlsRequestModel ToModel(GetFileUrlsRequest request)
     {
-        return new GetFileUrlRequestModel
+        return new GetFileUrlsRequestModel
         {
-            FileId = request.FileId,
-            ReferenceId = request.ReferenceId
+            Files =
+            [
+                new()
+                {
+                    FileId = request.FileId,
+                    ReferenceId = request.ReferenceId
+                }
+            ]
         };
     }
 }

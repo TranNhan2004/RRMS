@@ -1,4 +1,4 @@
-using RRMS.Application.Exceptions.Background;
+using RRMS.Domain.Exceptions;
 using RRMS.Application.Interfaces.Services.Background;
 using RRMS.Application.Interfaces.Services.Exports;
 using RRMS.Application.Models.Exports;

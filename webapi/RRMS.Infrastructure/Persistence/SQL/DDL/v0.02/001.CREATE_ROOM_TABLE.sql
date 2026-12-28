@@ -120,10 +120,6 @@ ALTER TABLE room_charges
     FOREIGN KEY (room_id) REFERENCES rooms (id);
 
 ALTER TABLE room_charges
-    ADD CONSTRAINT fk_room_charges_approver_id
-    FOREIGN KEY (approver_id) REFERENCES users (id);
-
-ALTER TABLE room_charges
     ADD CONSTRAINT fk_room_charges_created_by_id
     FOREIGN KEY (created_by_id) REFERENCES users (id);
 
@@ -161,10 +157,6 @@ CREATE TABLE room_codes (
 ALTER TABLE room_codes
     ADD CONSTRAINT fk_room_codes_room_id
     FOREIGN KEY (room_id) REFERENCES rooms (id);
-
-ALTER TABLE room_codes
-    ADD CONSTRAINT fk_room_codes_approver_id
-    FOREIGN KEY (approver_id) REFERENCES users (id);
 
 ALTER TABLE room_codes
     ADD CONSTRAINT fk_room_codes_created_by_id
@@ -208,11 +200,7 @@ ALTER TABLE rentals
 ALTER TABLE rentals
     ADD CONSTRAINT fk_rentals_tenant_id
     FOREIGN KEY (tenant_id) REFERENCES users (id);
-
-ALTER TABLE rentals
-    ADD CONSTRAINT fk_rentals_approver_id
-    FOREIGN KEY (approver_id) REFERENCES users (id);
-
+    
 ALTER TABLE rentals
     ADD CONSTRAINT fk_rentals_created_by_id
     FOREIGN KEY (created_by_id) REFERENCES users (id);

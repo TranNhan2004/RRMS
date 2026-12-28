@@ -1,5 +1,5 @@
 using MimeKit;
-using RRMS.Application.Exceptions.Background;
+using RRMS.Domain.Exceptions;
 using RRMS.Application.Interfaces.Services.Background;
 using RRMS.Application.Interfaces.Services.Email;
 using RRMS.Application.Models.Email;

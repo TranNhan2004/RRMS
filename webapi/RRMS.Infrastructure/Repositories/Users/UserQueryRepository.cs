@@ -34,7 +34,7 @@ public class UserQueryRepository : GenericQueryRepository<User>, IUserQueryRepos
                         Roles = (from userRole in _dbContext.Set<UserRole>()
                                  join role in _dbContext.Set<Role>() on userRole.RoleId equals role.Id
                                  where userRole.UserId == user.Id
-                                 orderby role.Code
+                                 orderby role.OrderNumber, role.Id
                                  select new GetFilteredUserRoleResponseModel
                                  {
                                      Code = role.Code,
@@ -161,7 +161,7 @@ public class UserQueryRepository : GenericQueryRepository<User>, IUserQueryRepos
             UserName = activeRole.UserName,
             Email = activeRole.Email,
             ActiveRole = activeRole.RoleCode,
-            Roles = rows.Select(row => row.RoleCode).Distinct(StringComparer.Ordinal).ToArray()
+            Roles = [.. rows.Select(row => row.RoleCode).Distinct(StringComparer.Ordinal)]
         };
     }
 }

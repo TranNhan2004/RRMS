@@ -1,4 +1,4 @@
-namespace RRMS.Application.Exceptions.Background;
+namespace RRMS.Domain.Exceptions;
 
 public sealed class NonRetryableBackgroundException : Exception
 {

@@ -14,18 +14,23 @@ public class RoomImageConfiguration : IEntityTypeConfiguration<RoomImage>
             .HasColumnName("description")
             .HasMaxLength(255);
 
+        builder.Property(x => x.IsDefault)
+            .HasColumnName("is_default")
+            .HasDefaultValue(false)
+            .IsRequired();
+
+        builder.Property(x => x.OrderNumber)
+            .HasColumnName("order_number")
+            .HasDefaultValue(1)
+            .IsRequired();
+
         builder.Property(x => x.RoomId)
             .HasColumnName("room_id")
             .HasColumnType("uuid")
             .IsRequired();
 
-        builder.Property(x => x.SortOrder)
-            .HasColumnName("sort_order")
-            .HasDefaultValue(0)
-            .IsRequired();
-
-        builder.HasIndex(x => new { x.RoomId, x.SortOrder })
-            .HasDatabaseName("idx_room_images_room_id_sort_order");
+        builder.HasIndex(x => new { x.RoomId, x.OrderNumber })
+            .HasDatabaseName("idx_room_images_room_id_order_number");
 
         builder.HasOne(x => x.Room)
             .WithMany()

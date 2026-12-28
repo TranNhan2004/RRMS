@@ -26,7 +26,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("all")]
-    [Authorize(Roles = RoleCodes.Admin)]
+    [Authorize(Roles = RoleCodes.Admin + "," + RoleCodes.SuperAdmin)]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetFilteredUsersResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

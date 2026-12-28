@@ -18,6 +18,7 @@ import { ClientCorrelationService } from '../../../core/services/client-correlat
 import { NotificationService } from '../../../core/services/notification-service';
 import { SessionStore } from '../../../core/stores/session-store';
 import { mergeNotifications } from '../../../core/utils/notifications';
+import { DEFAULT_COLOR } from './../../../core/constants/common';
 import { NotificationItem } from './../../../core/models/notifications';
 import { BellNotificationMenu } from './bell-notification-menu/bell-notification-menu';
 import { UserAccountMenu } from './user-account-menu/user-account-menu';
@@ -38,6 +39,7 @@ import { UserAccountMenu } from './user-account-menu/user-account-menu';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavBar implements OnInit {
+  protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
   protected readonly sessionStore = inject(SessionStore);
   protected readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

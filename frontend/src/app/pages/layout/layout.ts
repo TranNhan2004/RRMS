@@ -33,10 +33,16 @@ export class Layout {
   protected readonly latestSearch = signal('');
   protected readonly sideBarCollapsed = signal(false);
   protected readonly currentUrl = signal(this.router.url);
-  protected readonly showAuth = computed(() => this.currentUrl().split(/[?#]/, 1)[0].startsWith('/auth/'));
+  protected readonly showAuth = computed(() =>
+    this.currentUrl().split(/[?#]/, 1)[0].startsWith('/auth/'),
+  );
   protected readonly showSideBar = computed(() => {
     const roleCode = this.sessionStore.currentUser()?.activeRoleCode;
-    return roleCode === RoleCode.Admin || roleCode === RoleCode.Landlord;
+    return (
+      roleCode === RoleCode.SuperAdmin ||
+      roleCode === RoleCode.Admin ||
+      roleCode === RoleCode.Landlord
+    );
   });
   protected readonly showInitialSkeleton = computed(() => {
     const path = this.currentUrl().split(/[?#]/, 1)[0];

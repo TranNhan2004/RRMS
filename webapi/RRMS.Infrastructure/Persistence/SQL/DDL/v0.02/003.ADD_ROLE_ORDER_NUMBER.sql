@@ -1,0 +1,2 @@
+ALTER TABLE roles
+    ADD COLUMN order_number INTEGER NOT NULL DEFAULT 0;

@@ -39,8 +39,13 @@ public class RoomConfiguration : IEntityTypeConfiguration<Room>
             .HasMaxLength(50)
             .IsRequired();
 
-        builder.Property(x => x.RentalRegionId)
-            .HasColumnName("rental_region_id")
+        builder.Property(x => x.AddressLineId)
+            .HasColumnName("address_line_id")
+            .HasColumnType("uuid")
+            .IsRequired();
+
+        builder.Property(x => x.LandlordId)
+            .HasColumnName("landlord_id")
             .HasColumnType("uuid")
             .IsRequired();
 
@@ -51,15 +56,23 @@ public class RoomConfiguration : IEntityTypeConfiguration<Room>
         builder.HasIndex(x => x.Name)
             .HasDatabaseName("idx_rooms_name");
 
-        builder.HasIndex(x => x.RentalRegionId)
-            .HasDatabaseName("idx_rooms_rental_region_id");
-
         builder.HasIndex(x => x.ApproverId)
             .HasDatabaseName("idx_rooms_approver_id");
 
-        builder.HasOne(x => x.RentalRegion)
+        builder.HasIndex(x => x.LandlordId)
+            .HasDatabaseName("idx_rooms_landlord_id");
+
+        builder.HasIndex(x => x.AddressLineId)
+            .HasDatabaseName("idx_rooms_address_line_id");
+
+        builder.HasOne(x => x.AddressLine)
             .WithMany()
-            .HasForeignKey(x => x.RentalRegionId)
+            .HasForeignKey(x => x.AddressLineId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Landlord)
+            .WithMany()
+            .HasForeignKey(x => x.LandlordId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Approver)

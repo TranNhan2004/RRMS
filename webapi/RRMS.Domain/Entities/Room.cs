@@ -10,8 +10,10 @@ public class Room : AuditableEntity
     public bool HasAirConditioner { get; set; }
     public float AverageRating { get; set; } = 0.0f;
     public RoomStatus Status { get; set; }
-    public Guid RentalRegionId { get; set; }
-    public RentalRegion RentalRegion { get; set; } = null!;
+    public Guid AddressLineId { get; set; }
+    public AddressLine AddressLine { get; set; } = null!;
+    public Guid LandlordId { get; set; }
+    public User Landlord { get; set; } = null!;
     public Guid? ApproverId { get; set; }
     public User? Approver { get; set; }
 }

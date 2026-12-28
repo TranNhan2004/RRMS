@@ -1,10 +1,13 @@
 using AwesomeAssertions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using RRMS.Api.Controllers.V1;
 using RRMS.Api.Dtos.V1.Users;
 using RRMS.Application.Interfaces.Services.Users;
+using RRMS.Application.Models.Addresses;
 using RRMS.Application.Models.Users;
+using RRMS.Domain.Constants.Uam;
 using Xunit;
 
 namespace RRMS.Api.Tests.Controllers.V1;
@@ -30,7 +33,7 @@ public class UserControllerTests
             Profile = new GetCurrentUserProfileResponseModel
             {
                 FirstName = "Alice",
-                AddressLine = new GetCurrentUserProfileAddressLineResponseModel
+                AddressLine = new GetAddressLineDetailsResponseModel
                 {
                     AddressLineId = addressLineId,
                     AddressLineDetails = "123 Main Street",
@@ -45,8 +48,12 @@ public class UserControllerTests
 
         // Act
         var result = await controller.GetCurrentUserAsync();
+        var authorization = (AuthorizeAttribute)Attribute.GetCustomAttribute(
+            typeof(UserController).GetMethod(nameof(UserController.GetFilteredUsersAsync))!,
+            typeof(AuthorizeAttribute))!;
 
         // Assert
+        authorization.Roles!.Split(',').Should().BeEquivalentTo(RoleCodes.Admin, RoleCodes.SuperAdmin);
         var ok = result.Should().BeOfType<OkObjectResult>().Subject;
         var response = ok.Value.Should().BeOfType<GetCurrentUserResponse>().Subject;
         response.Id.Should().Be(id);

@@ -4,6 +4,7 @@ import { form, FormField, maxLength, minLength, pattern, required } from '@angul
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TpButton, TpCheckbox, TpInput } from '@team-platform/ui';
 import { firstValueFrom } from 'rxjs';
+import { DEFAULT_COLOR } from '../../../core/constants/common';
 import { EMAIL_REGEX, PASSWORD_REGEX } from '../../../core/constants/users';
 import { AuthService } from '../../../core/services/auth-service';
 import { ClientCorrelationService } from '../../../core/services/client-correlation-service';
@@ -16,6 +17,7 @@ import { ClientCorrelationService } from '../../../core/services/client-correlat
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Register implements OnInit {
+  protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
   protected readonly authService = inject(AuthService);
   private readonly correlation = inject(ClientCorrelationService);
   private readonly route = inject(ActivatedRoute);

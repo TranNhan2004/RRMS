@@ -29,12 +29,12 @@ public class RoomImageConfigurationTests
         entity.FindProperty(nameof(RoomImage.Description))!.IsNullable.Should().BeTrue();
         entity.FindProperty(nameof(RoomImage.RoomId))!.GetColumnName().Should().Be("room_id");
         entity.FindProperty(nameof(RoomImage.RoomId))!.IsNullable.Should().BeFalse();
-        entity.FindProperty(nameof(RoomImage.SortOrder))!.GetColumnName().Should().Be("sort_order");
-        entity.FindProperty(nameof(RoomImage.SortOrder))!.GetDefaultValue().Should().Be(0);
+        entity.FindProperty(nameof(RoomImage.OrderNumber))!.GetColumnName().Should().Be("order_number");
+        entity.FindProperty(nameof(RoomImage.OrderNumber))!.GetDefaultValue().Should().Be(1);
         entity.FindProperty(nameof(RoomImage.CreatedAt))!.GetColumnType().Should().Be("timestamp with time zone");
         entity.GetDeclaredQueryFilters().Should().NotBeEmpty();
-        entity.GetIndexes().Should().Contain(index => index.GetDatabaseName() == "idx_room_images_room_id_sort_order"
-            && index.Properties.Select(property => property.Name).SequenceEqual(new[] { nameof(RoomImage.RoomId), nameof(RoomImage.SortOrder) }));
+        entity.GetIndexes().Should().Contain(index => index.GetDatabaseName() == "idx_room_images_room_id_order_number"
+            && index.Properties.Select(property => property.Name).SequenceEqual(new[] { nameof(RoomImage.RoomId), nameof(RoomImage.OrderNumber) }));
         entity.GetForeignKeys().Should().Contain(key => key.Properties.Any(property => property.Name == nameof(RoomImage.RoomId))
             && key.PrincipalEntityType.ClrType == typeof(Room) && key.DeleteBehavior == DeleteBehavior.Restrict);
     }
@@ -53,13 +53,13 @@ public class RoomImageConfigurationTests
             {
                 Id = Guid.NewGuid(),
                 RoomId = roomId,
-                SortOrder = 0
+                OrderNumber = 0
             },
             new RoomImage
             {
                 Id = Guid.NewGuid(),
                 RoomId = roomId,
-                SortOrder = 1,
+                OrderNumber = 1,
                 DeletedAt = DateTimeOffset.UtcNow
             });
         await context.SaveChangesAsync();
@@ -69,7 +69,7 @@ public class RoomImageConfigurationTests
         var all = await context.RoomImages.IgnoreQueryFilters().ToListAsync();
 
         // Assert
-        visible.Should().ContainSingle().Which.SortOrder.Should().Be(0);
+        visible.Should().ContainSingle().Which.OrderNumber.Should().Be(0);
         all.Should().HaveCount(2);
     }
 }

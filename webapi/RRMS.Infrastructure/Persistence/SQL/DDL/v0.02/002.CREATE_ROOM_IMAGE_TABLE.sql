@@ -2,7 +2,7 @@ CREATE TABLE room_images (
     id              UUID            NOT NULL PRIMARY KEY,
     description     VARCHAR(255)    NULL,
     room_id         UUID            NOT NULL,
-    sort_order      INTEGER         NOT NULL DEFAULT 0,
+    order_number    INTEGER         NOT NULL DEFAULT 1,
     deleted_at      TIMESTAMPTZ     NULL,
     deleted_by_id   UUID            NULL,
     created_at      TIMESTAMPTZ     NOT NULL,
@@ -27,5 +27,5 @@ ALTER TABLE room_images
     ADD CONSTRAINT fk_room_images_deleted_by_id
     FOREIGN KEY (deleted_by_id) REFERENCES users (id);
 
-CREATE INDEX idx_room_images_room_id_sort_order
-    ON room_images (room_id, sort_order);
+CREATE INDEX idx_room_images_room_id_order_number
+    ON room_images (room_id, order_number);

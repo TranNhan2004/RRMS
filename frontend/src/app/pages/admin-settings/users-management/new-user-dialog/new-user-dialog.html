@@ -21,8 +21,16 @@
       ></tp-input-singleselect>
     </div>
     <div class="rr-new-user-dialog__column">
-      <tp-input [color]="DEFAULT_COLOR" title="First Name" [formField]="userForm.firstName"></tp-input>
-      <tp-input [color]="DEFAULT_COLOR" title="Last Name" [formField]="userForm.lastName"></tp-input>
+      <tp-input
+        [color]="DEFAULT_COLOR"
+        title="First Name"
+        [formField]="userForm.firstName"
+      ></tp-input>
+      <tp-input
+        [color]="DEFAULT_COLOR"
+        title="Last Name"
+        [formField]="userForm.lastName"
+      ></tp-input>
       <tp-input-date-picker
         [color]="DEFAULT_COLOR"
         title="Birth Date"
@@ -36,18 +44,18 @@
           name="user-sex"
           [value]="genders.Male"
           [checked]="selectedGender() === genders.Male"
-          ariaLabel="Male"
+          [ariaLabel]="genderDisplay.Male"
           (checkedChange)="onGenderChecked(genders.Male, $event)"
-          >Male</tp-radio
+          >{{ genderDisplay.Male }}</tp-radio
         >
         <tp-radio
           [color]="DEFAULT_COLOR"
           name="user-sex"
           [value]="genders.Female"
           [checked]="selectedGender() === genders.Female"
-          ariaLabel="Female"
+          [ariaLabel]="genderDisplay.Female"
           (checkedChange)="onGenderChecked(genders.Female, $event)"
-          >Female</tp-radio
+          >{{ genderDisplay.Female }}</tp-radio
         >
       </div>
     </div>
@@ -55,7 +63,12 @@
 </ng-template>
 <ng-template #footerTemplate>
   <div class="rr-new-user-dialog__footer-actions">
-    <tp-button [color]="DEFAULT_COLOR" variant="filled" height="36px" width="84px" (onClick)="createUser()"
+    <tp-button
+      [color]="DEFAULT_COLOR"
+      variant="filled"
+      height="36px"
+      width="84px"
+      (onClick)="createUser()"
       >Create</tp-button
     >
     <tp-button color="gray" variant="outlined" height="36px" width="84px" (onClick)="cancel()"

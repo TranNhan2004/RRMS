@@ -1,11 +1,10 @@
 using RRMS.Application.Interfaces.Repositories.FileStorages;
-using RRMS.Application.Interfaces.Services.Cache;
 using RRMS.Application.Interfaces.Services.FileStorages;
 using RRMS.Application.Interfaces.Services.ObjectStorages;
 using RRMS.Application.Models.FileStorages;
-using RRMS.Domain.Constants.CacheKeys;
 using RRMS.Domain.Exceptions;
 using RRMS.Domain.Enums.FileStorage;
+using RRMS.Domain.Entities;
 
 namespace RRMS.Application.Services.FileStorages;
 
@@ -13,126 +12,121 @@ public class FileStorageQueryService : IFileStorageQueryService
 {
     private readonly IFileStorageQueryRepository _fileStorageQueryRepository;
     private readonly IObjectStorageService _objectStorageService;
-    private readonly ICacheService _cacheService;
 
     public FileStorageQueryService(
         IFileStorageQueryRepository fileStorageQueryRepository,
-        IObjectStorageService objectStorageService,
-        ICacheService cacheService)
+        IObjectStorageService objectStorageService)
     {
         _fileStorageQueryRepository = fileStorageQueryRepository;
         _objectStorageService = objectStorageService;
-        _cacheService = cacheService;
     }
 
-    public Task<string> GetPresignedDownloadUrlAsync(GetFileUrlRequestModel model, CancellationToken cancellationToken = default) =>
-        GetUrlAsync(model, false, TimeSpan.FromMinutes(15), cancellationToken);
+    public Task<GetFileUrlsResponseModel> GetPresignedDownloadUrlAsync(
+        GetFileUrlsRequestModel model,
+        CancellationToken cancellationToken = default)
+    {
+        return GetUrlAsync(model, cancellationToken);
+    }
 
-    public Task<string> GetPresignedViewUrlAsync(GetFileUrlRequestModel model, CancellationToken cancellationToken = default) =>
-        GetUrlAsync(model, true, TimeSpan.FromHours(12), cancellationToken);
+    public Task<GetFileUrlsResponseModel> GetPresignedViewUrlAsync(
+        GetFileUrlsRequestModel model,
+        CancellationToken cancellationToken = default)
+    {
+        return GetUrlAsync(model, cancellationToken);
+    }
 
     private static void ValidatePermission(FileType fileType)
     {
         switch (fileType)
         {
             case FileType.UserAvatar:
+            case FileType.RoomImage:
                 return;
+
             default:
                 throw new UnprocessableEntityException("File type is not supported");
         }
     }
 
-    private async Task<string> GetUrlAsync(
-        GetFileUrlRequestModel model,
-        bool isViewed,
-        TimeSpan urlLifeTime,
+    private async Task<GetFileUrlsResponseModel> GetUrlAsync(
+        GetFileUrlsRequestModel model,
         CancellationToken cancellationToken)
     {
+        var filesByFileId = model.Files
+            .Where(e => e.FileId is not null && e.FileId != Guid.Empty)
+            .ToDictionary(e => e.FileId!.Value);
 
-        ArgumentNullException.ThrowIfNull(model);
-        var fileId = model.FileId == Guid.Empty ? null : model.FileId;
-        var referenceId = string.IsNullOrWhiteSpace(model.ReferenceId) ? null : model.ReferenceId;
-        if (!fileId.HasValue && referenceId is null)
+        var filesByReferenceId = model.Files
+            .Where(e => !string.IsNullOrWhiteSpace(e.ReferenceId))
+            .ToDictionary(e => e.ReferenceId!);
+
+        if (filesByFileId.Count == 0 && filesByReferenceId.Count == 0)
         {
             throw new UnprocessableEntityException("Provide a file ID or reference ID.");
         }
 
-        var files = await _fileStorageQueryRepository.FindAllByConditionAsync(
-                file => file.DeletedAt == null && ((fileId.HasValue && file.Id == fileId.Value)
-                    || (referenceId != null && file.ReferenceId == referenceId)),
+        IReadOnlyList<FileStorage> files = [];
+
+        if (filesByFileId.Count > 0)
+        {
+            files = await _fileStorageQueryRepository.FindAllByConditionAsync(
+                file => filesByFileId.Keys.Contains(file.Id),
                 orderBy: [(file => file.Id, true)],
-                limit: 2,
                 cancellationToken: cancellationToken);
-
-        if (files.Count == 0)
-        {
-            throw new NotFoundException("File not found.");
         }
-        if (files.Count > 1)
+        else if (filesByReferenceId.Count > 0)
         {
-            throw new ConflictException("Multiple files match the reference ID.");
-        }
-        var file = files[0];
-
-        ValidatePermission(file.FileType);
-
-        var now = DateTimeOffset.UtcNow;
-        if (file.ExpiredAt <= now)
-        {
-            throw new UnprocessableEntityException("The file has expired.");
+            files = await _fileStorageQueryRepository.FindAllByConditionAsync(
+                file => filesByReferenceId.Keys.Contains(file.ReferenceId!),
+                orderBy: [(file => file.ReferenceId, true), (file => file.Id, true)],
+                cancellationToken: cancellationToken);
         }
 
-        var cacheKey = isViewed ?
-            FileStorageCacheKeys.GetPresignedViewUrlKey(file.Id.ToString()) :
-            FileStorageCacheKeys.GetPresignedDownloadUrlKey(file.Id.ToString());
-
-        var cached = await _cacheService.GetAsync<CachedFileUrlModel>(cacheKey, cancellationToken);
-        now = DateTimeOffset.UtcNow;
-        if (file.ExpiredAt <= now)
+        var result = new GetFileUrlsResponseModel();
+        foreach (var file in files)
         {
-            throw new UnprocessableEntityException("The file has expired.");
-        }
-        if (cached is not null && cached.ObjectKey == file.ObjectKey && cached.ExpiresAt > now &&
-            (!file.ExpiredAt.HasValue || cached.ExpiresAt <= file.ExpiredAt.Value))
-        {
-            return cached.Url;
-        }
+            ValidatePermission(file.FileType);
+            var now = DateTimeOffset.UtcNow;
+            if (file.ExpiredAt <= now)
+            {
+                throw new UnprocessableEntityException("The file has expired.");
+            }
 
-        var expiresAt = now.Add(urlLifeTime);
-        if (file.ExpiredAt.HasValue && file.ExpiredAt.Value < expiresAt)
-        {
-            expiresAt = file.ExpiredAt.Value;
-        }
+            var temp = new GetFileUrlRequestModel();
+            if (filesByFileId.TryGetValue(file.Id, out var temp1))
+            {
+                temp = temp1;
+            }
+            if (file.ReferenceId is not null && filesByReferenceId.TryGetValue(file.ReferenceId, out var temp2))
+            {
+                temp = temp2;
+            }
 
-        cancellationToken.ThrowIfCancellationRequested();
-        var url = isViewed
-            ? await _objectStorageService.GetPresignedViewUrlAsync(file.ObjectKey, expiresAt)
-            : await _objectStorageService.GetPresignedDownloadUrlAsync(file.ObjectKey, expiresAt);
+            var urlLifeTime = temp.UrlLifeTime ?? (temp.IsOnlyViewed ? TimeSpan.FromHours(3) : TimeSpan.FromMinutes(15));
+            var expiresAt = now.Add(urlLifeTime);
+            if (file.ExpiredAt.HasValue && file.ExpiredAt.Value < expiresAt)
+            {
+                expiresAt = file.ExpiredAt.Value;
+            }
+            if (expiresAt <= now)
+            {
+                throw new UnprocessableEntityException("The file URL lifetime must be positive.");
+            }
 
-        cancellationToken.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
+            var url = temp.IsOnlyViewed
+                ? await _objectStorageService.GetPresignedViewUrlAsync(file.ObjectKey, expiresAt)
+                : await _objectStorageService.GetPresignedDownloadUrlAsync(file.ObjectKey, expiresAt);
 
-        var remaining = expiresAt - DateTimeOffset.UtcNow;
-
-        if (remaining <= TimeSpan.Zero)
-        {
-            throw new UnprocessableEntityException("The file has expired.");
-        }
-
-        var cacheLifetime = TimeSpan.FromTicks((long)(remaining.Ticks * (90.0 / 100.0)));
-        if (cacheLifetime > TimeSpan.FromMilliseconds(1))
-        {
-            cacheKey.Expiration = cacheLifetime;
-            await _cacheService.SetAsync(
-                cacheKey,
-                new CachedFileUrlModel
-                {
-                    Url = url,
-                    ObjectKey = file.ObjectKey,
-                    ExpiresAt = now.Add(cacheLifetime)
-                },
-                cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            result.Files.Add(new GetFileUrlResponseModel
+            {
+                Id = file.Id,
+                ReferenceId = file.ReferenceId,
+                Url = url
+            });
         }
 
-        return url;
+        return result;
     }
 }

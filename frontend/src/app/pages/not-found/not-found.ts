@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TpButton } from '@team-platform/ui';
+import { DEFAULT_COLOR } from '../../core/constants/common';
 
 @Component({
   selector: 'app-not-found',
@@ -10,6 +11,7 @@ import { TpButton } from '@team-platform/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotFound {
+  protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
   private readonly router = inject(Router);
 
   protected goHome(): void {

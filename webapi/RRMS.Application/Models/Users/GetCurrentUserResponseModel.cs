@@ -1,3 +1,4 @@
+using RRMS.Application.Models.Addresses;
 using RRMS.Domain.Enums.Users;
 
 namespace RRMS.Application.Models.Users;
@@ -20,15 +21,5 @@ public class GetCurrentUserProfileResponseModel
     public DateOnly? BirthDate { get; init; }
     public UserSex? Sex { get; init; }
     public DateTimeOffset? AddressUpdatedAt { get; init; }
-    public GetCurrentUserProfileAddressLineResponseModel? AddressLine { get; init; }
-}
-
-public class GetCurrentUserProfileAddressLineResponseModel
-{
-    public Guid AddressLineId { get; init; }
-    public string AddressLineDetails { get; init; } = null!;
-    public Guid WardId { get; set; }
-    public string WardName { get; set; } = null!;
-    public Guid ProvinceId { get; set; }
-    public string ProvinceName { get; set; } = null!;
+    public GetAddressLineDetailsResponseModel? AddressLine { get; init; }
 }

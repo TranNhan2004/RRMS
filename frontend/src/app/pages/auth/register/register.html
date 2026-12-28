@@ -18,11 +18,11 @@
         <tp-input
           title="Địa chỉ email"
           autocomplete="email"
-          placeholder="ban@example.com"
-          color="teal"
+          placeholder="roomrental@gmail.com"
           height="48px"
           maxHeight="48px"
           requiredMessage="Trường này là bắt buộc"
+          [color]="DEFAULT_COLOR"
           [formField]="emailForm.email"
         ></tp-input>
         <p class="rr-auth-card__hint">Chúng tôi sẽ gửi liên kết xác minh đến email này.</p>
@@ -30,7 +30,7 @@
           <p class="rr-auth-card__error" role="alert">{{ error() }}</p>
         }
         <tp-button
-          color="teal"
+          [color]="DEFAULT_COLOR"
           height="48px"
           maxHeight="48px"
           [fullWidth]="true"
@@ -40,8 +40,19 @@
       </form>
       <div class="rr-auth-card__alternative">
         <span>hoặc</span>
-        <tp-button variant="outlined" color="teal" height="48px" maxHeight="48px" [fullWidth]="true" [disabled]="busy()" (onClick)="authService.loginWithGoogle()">
-          <span class="rr-auth-card__google"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.75 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.87 0-5.3-1.94-6.17-4.55H2.15v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.83 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.15a11 11 0 0 0 0 9.86z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.58 10.58 0 0 0 12 1a11 11 0 0 0-9.85 6.07l3.68 2.84C6.7 7.3 9.13 5.36 12 5.36z"/></svg>Đăng nhập với Google</span>
+        <tp-button
+          variant="outlined"
+          height="48px"
+          maxHeight="48px"
+          [color]="DEFAULT_COLOR"
+          [fullWidth]="true"
+          [disabled]="busy()"
+          (onClick)="authService.loginWithGoogle()"
+        >
+          <span class="rr-auth-card__google">
+            <img src="/icons/google-color.svg" width="20" height="20" />
+            Đăng nhập với Google
+          </span>
         </tp-button>
       </div>
     } @else if (stage() === 'sent') {
@@ -70,28 +81,28 @@
       <form class="rr-auth-card__form" (ngSubmit)="submitPassword()">
         <tp-input
           title="Mật khẩu"
-          [variant]="passwordVisible() ? 'text' : 'password'"
           autocomplete="new-password"
           placeholder="Từ 8 đến 20 ký tự"
-          color="teal"
           height="48px"
           maxHeight="48px"
           requiredMessage="Trường này là bắt buộc"
+          [color]="DEFAULT_COLOR"
+          [variant]="passwordVisible() ? 'text' : 'password'"
           [formField]="passwordForm.password"
         ></tp-input>
         <tp-input
           title="Nhập lại mật khẩu"
-          [variant]="passwordVisible() ? 'text' : 'password'"
           autocomplete="new-password"
           placeholder="Nhập lại mật khẩu"
-          color="teal"
           height="48px"
           maxHeight="48px"
           requiredMessage="Trường này là bắt buộc"
+          [color]="DEFAULT_COLOR"
+          [variant]="passwordVisible() ? 'text' : 'password'"
           [formField]="passwordForm.confirmPassword"
         ></tp-input>
         <tp-checkbox
-          color="teal"
+          [color]="DEFAULT_COLOR"
           [checked]="passwordVisible()"
           (checkedChange)="passwordVisible.set($event)"
         >
@@ -101,9 +112,9 @@
           <p class="rr-auth-card__error" role="alert">{{ error() }}</p>
         }
         <tp-button
-          color="teal"
           height="48px"
           maxHeight="48px"
+          [color]="DEFAULT_COLOR"
           [fullWidth]="true"
           [disabled]="!passwordForm().valid() || busy()"
           >{{ busy() ? 'Đang tạo tài khoản...' : 'Hoàn tất đăng ký' }}

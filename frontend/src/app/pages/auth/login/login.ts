@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { FormField, form, maxLength, minLength, pattern, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { TpButton, TpCheckbox, TpInput, TpInputSingleselect, TpSelectOption } from '@team-platform/ui';
+import {
+  TpButton,
+  TpCheckbox,
+  TpInput,
+  TpInputSingleselect,
+  TpSelectOption,
+} from '@team-platform/ui';
+import { DEFAULT_COLOR } from '../../../core/constants/common';
 import { EMAIL_REGEX, PASSWORD_REGEX, USERNAME_REGEX } from '../../../core/constants/users';
 import { EligibleRole } from '../../../core/models/auth';
 import { AuthService } from '../../../core/services/auth-service';
@@ -16,6 +23,7 @@ import { AuthStore } from '../../../core/stores/auth-store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
+  protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
   protected readonly authStore = inject(AuthStore);
   protected readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -34,8 +42,12 @@ export class Login {
       },
     );
     required(fields.password, { message: 'Trường này là bắt buộc' });
-    minLength(fields.password, 8, { message: 'Mật khẩu phải có 8–20 ký tự gồm chữ, số hoặc !@#$%^&*()' });
-    maxLength(fields.password, 20, { message: 'Mật khẩu phải có 8–20 ký tự gồm chữ, số hoặc !@#$%^&*()' });
+    minLength(fields.password, 8, {
+      message: 'Mật khẩu phải có 8–20 ký tự gồm chữ, số hoặc !@#$%^&*()',
+    });
+    maxLength(fields.password, 20, {
+      message: 'Mật khẩu phải có 8–20 ký tự gồm chữ, số hoặc !@#$%^&*()',
+    });
     pattern(fields.password, PASSWORD_REGEX, {
       message: 'Mật khẩu phải có 8–20 ký tự gồm chữ, số hoặc !@#$%^&*()',
     });

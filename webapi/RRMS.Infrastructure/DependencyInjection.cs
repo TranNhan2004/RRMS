@@ -58,6 +58,15 @@ using RRMS.Application.Models.Audit;
 using RRMS.Application.Models.Email;
 using RRMS.Application.Models.Exports;
 
+using RRMS.Application.Interfaces.Repositories.Rentals;
+using RRMS.Application.Interfaces.Repositories.RoomCharges;
+using RRMS.Application.Interfaces.Repositories.RoomCodes;
+using RRMS.Infrastructure.Repositories.Rentals;
+using RRMS.Infrastructure.Repositories.RoomCharges;
+using RRMS.Infrastructure.Repositories.RoomCodes;
+using RRMS.Application.Interfaces.Repositories.Rooms;
+using RRMS.Infrastructure.Repositories.Rooms;
+
 namespace RRMS.Infrastructure;
 
 public static class DependencyInjection
@@ -241,6 +250,14 @@ public static class DependencyInjection
         services.AddSingleton<IObjectStorageService, RustFsObjectStorageService>();
 
         // Repositories
+        services.AddScoped<IRentalQueryRepository, RentalQueryRepository>();
+        services.AddScoped<IRentalCommandRepository, RentalCommandRepository>();
+        services.AddScoped<IRoomQueryRepository, RoomQueryRepository>();
+        services.AddScoped<IRoomCommandRepository, RoomCommandRepository>();
+        services.AddScoped<IRoomChargeQueryRepository, RoomChargeQueryRepository>();
+        services.AddScoped<IRoomChargeCommandRepository, RoomChargeCommandRepository>();
+        services.AddScoped<IRoomCodeQueryRepository, RoomCodeQueryRepository>();
+        services.AddScoped<IRoomCodeCommandRepository, RoomCodeCommandRepository>();
         services.AddScoped<IAddressLineQueryRepository, AddressLineQueryRepository>();
         services.AddScoped<IAddressLineCommandRepository, AddressLineCommandRepository>();
         services.AddScoped<IProvinceQueryRepository, ProvinceQueryRepository>();

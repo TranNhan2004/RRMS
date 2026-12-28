@@ -18,6 +18,11 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
             .HasColumnName("display_name")
             .HasMaxLength(100);
 
+        builder.Property(x => x.OrderNumber)
+            .HasColumnName("order_number")
+            .HasDefaultValue(int.MaxValue)
+            .IsRequired();
+
         builder.HasIndex(x => x.Code)
             .IsUnique();
 

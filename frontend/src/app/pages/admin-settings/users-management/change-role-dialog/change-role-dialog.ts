@@ -28,7 +28,7 @@ export class ChangeRoleDialog {
   readonly open = model(false);
   readonly user = input<UserListItem | null>(null);
   readonly completed = output<RoleName>();
-  protected readonly roleOptions = [RoleName.Admin, RoleName.Landlord, RoleName.Tenant];
+  protected readonly roleOptions = [RoleName.SuperAdmin, RoleName.Admin, RoleName.Landlord, RoleName.Tenant];
   private readonly roleModel = signal<{ roleName: TpSelectOption | null }>({ roleName: null });
   protected readonly roleForm = form(this.roleModel, (role) => {
     required(role.roleName, { message: 'Role is required.' });

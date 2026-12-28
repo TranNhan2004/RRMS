@@ -1,7 +1,7 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using RRMS.Application.Exceptions.Background;
+using RRMS.Domain.Exceptions;
 using RRMS.Application.Interfaces.Services.Background;
 using RRMS.Application.Models.Background;
 using RRMS.Infrastructure.Options;

@@ -6,6 +6,7 @@ import {
 } from '../constants/common';
 import { ErrorResponse } from '../models/common';
 
+// Field check
 export function isNotEmpty(value: unknown): boolean {
   if (typeof value === 'string') {
     return value.trim().length > 0;
@@ -14,6 +15,20 @@ export function isNotEmpty(value: unknown): boolean {
   return value !== null && value !== undefined;
 }
 
+// Generic mapping enums
+export function mapEnums<
+  E1 extends Record<string, string | number>,
+  E2 extends Record<keyof E1, string | number>,
+>(source: E1, target: E2): Record<E1[keyof E1], E2[keyof E1]> {
+  const keys = Object.keys(source).filter((key) => Number.isNaN(Number(key))) as (keyof E1)[];
+
+  return Object.fromEntries(keys.map((key) => [source[key], target[key]])) as Record<
+    E1[keyof E1],
+    E2[keyof E1]
+  >;
+}
+
+// Error resolver
 type ErrorMappingCallback = (httpError: HttpErrorResponse) => string | null;
 
 function formatFieldName(field: unknown): string {
@@ -69,10 +84,7 @@ export function resolveErrorMessage(
   return DEFAULT_ERROR_MESSAGE;
 }
 
-export function resolveTimeZoneId(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-}
-
+// ID generator
 export function createUUIDV7(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   let timestamp = Date.now();
@@ -87,4 +99,27 @@ export function createUUIDV7(): string {
 
   const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+// Date time transformer
+export function resolveTimeZoneId(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+}
+
+export function formatDateOnly(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function todayDate(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+export function shiftDateByYears(date: Date, yearOffset: number): Date {
+  const year = date.getFullYear() + yearOffset;
+  const month = date.getMonth();
+  const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
+  return new Date(year, month, day);
 }

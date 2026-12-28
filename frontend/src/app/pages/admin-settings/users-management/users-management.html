@@ -1,3 +1,32 @@
+<ng-template #statusTooltip>
+  Trạng thái:
+  <ul>
+    @for (option of statusOptions; track option) {
+      @if (statusFilters().includes(option)) {
+        <li>{{ statusDisplay[option] }}</li>
+      }
+    }
+  </ul>
+</ng-template>
+<ng-template #roleTooltip>
+  Vai trò:
+  <ul>
+    @for (option of roleFilters(); track option) {
+      <li>{{ option }}</li>
+    }
+  </ul>
+</ng-template>
+<ng-template #genderTooltip>
+  Giới tính:
+  <ul>
+    @for (option of genderOptions; track option) {
+      @if (genderFilters().includes(option)) {
+        <li>{{ genderDisplay[option] }}</li>
+      }
+    }
+  </ul>
+</ng-template>
+
 @if (initialLoading()) {
   <app-main-skeleton></app-main-skeleton>
 } @else {
@@ -25,70 +54,116 @@
       (onPaginationChange)="onPaginationChange($event)"
       (onSortChange)="onSortChange($event)"
       (onReload)="reloadUsers()"
+      (onClearFilters)="
+        textFilters.set({});
+        statusFilters.set([]);
+        genderFilters.set([]);
+        birthDateFilter.set(null);
+        onRoleFilterChange(false)
+      "
     >
-      <ng-template tpTableFilter let-key="key">
+      <ng-template tpTableFilter let-key="key" let-menu="menu">
         @switch (key) {
           @case ('status') {
-            <tp-input-autocomplete-multiselect
-              ariaLabel="Filter by status"
-              [color]="DEFAULT_COLOR"
-              [selectAllLabel]="DEFAULT_SELECT_ALL_LABEL"
-              [maxChipContentLength]="20"
-              [placeholder]="columnTitle(key)"
-              [options]="filteredStatusOptions()"
-              [useSelectAll]="true"
-              [maxChips]="1"
-              [value]="statusFilters()"
-              (onSearch)="onStatusOptionSearch($event)"
-              (valueChange)="onStatusFilterChange($event)"
-            ></tp-input-autocomplete-multiselect>
+            <div
+              class="rr-users-management__checkbox-filter"
+              role="group"
+              aria-label="Lọc trạng thái"
+            >
+              <div class="rr-users-management__checkbox-filter-all">
+                <tp-checkbox
+                  [color]="DEFAULT_COLOR"
+                  [checked]="statusFilters().length === statusOptions.length"
+                  [indeterminate]="
+                    statusFilters().length > 0 && statusFilters().length < statusOptions.length
+                  "
+                  (checkedChange)="onStatusFilterChange($event)"
+                  >{{
+                    statusFilters().length === statusOptions.length
+                      ? 'Bỏ chọn tất cả'
+                      : 'Chọn tất cả'
+                  }}</tp-checkbox
+                >
+              </div>
+              <div class="rr-users-management__checkbox-filter-options">
+                @for (option of statusOptions; track option) {
+                  <tp-checkbox
+                    [color]="DEFAULT_COLOR"
+                    [checked]="statusFilters().includes(option)"
+                    (checkedChange)="onStatusFilterChange($event, option)"
+                    >{{ statusDisplay[option] }}</tp-checkbox
+                  >
+                }
+              </div>
+            </div>
           }
           @case ('role') {
-            <tp-input-autocomplete-multiselect
-              ariaLabel="Filter by role"
-              [color]="DEFAULT_COLOR"
-              [selectAllLabel]="DEFAULT_SELECT_ALL_LABEL"
-              [maxChipContentLength]="20"
-              [placeholder]="columnTitle(key)"
-              [options]="filteredRoleOptions()"
-              [useSelectAll]="true"
-              [maxChips]="1"
-              [value]="roleFilters()"
-              (onSearch)="onRoleOptionSearch($event)"
-              (valueChange)="onRoleFilterChange($event)"
-            ></tp-input-autocomplete-multiselect>
+            <div class="rr-users-management__checkbox-filter" role="group" aria-label="Lọc vai trò">
+              <div class="rr-users-management__checkbox-filter-all">
+                <tp-checkbox
+                  [color]="DEFAULT_COLOR"
+                  [checked]="roleFilters().length === roleOptions.length"
+                  [indeterminate]="
+                    roleFilters().length > 0 && roleFilters().length < roleOptions.length
+                  "
+                  (checkedChange)="onRoleFilterChange($event)"
+                  >{{
+                    roleFilters().length === roleOptions.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'
+                  }}</tp-checkbox
+                >
+              </div>
+              <div class="rr-users-management__checkbox-filter-options">
+                @for (option of roleOptions; track option) {
+                  <tp-checkbox
+                    [color]="DEFAULT_COLOR"
+                    [checked]="roleFilters().includes(option)"
+                    (checkedChange)="onRoleFilterChange($event, option)"
+                    >{{ option }}</tp-checkbox
+                  >
+                }
+              </div>
+            </div>
           }
           @case ('sex') {
-            <tp-input-autocomplete-multiselect
-              ariaLabel="Filter by gender"
-              [color]="DEFAULT_COLOR"
-              [selectAllLabel]="DEFAULT_SELECT_ALL_LABEL"
-              [maxChipContentLength]="20"
-              [placeholder]="columnTitle(key)"
-              [options]="filteredGenderOptions()"
-              [useSelectAll]="true"
-              [maxChips]="1"
-              [value]="genderFilters()"
-              (onSearch)="onGenderOptionSearch($event)"
-              (valueChange)="onGenderFilterChange($event)"
-            ></tp-input-autocomplete-multiselect>
+            <div
+              class="rr-users-management__checkbox-filter"
+              role="group"
+              aria-label="Lọc giới tính"
+            >
+              <div class="rr-users-management__checkbox-filter-all">
+                <tp-checkbox
+                  [color]="DEFAULT_COLOR"
+                  [checked]="genderFilters().length === genderOptions.length"
+                  [indeterminate]="
+                    genderFilters().length > 0 && genderFilters().length < genderOptions.length
+                  "
+                  (checkedChange)="onGenderFilterChange($event)"
+                  >{{
+                    genderFilters().length === genderOptions.length
+                      ? 'Bỏ chọn tất cả'
+                      : 'Chọn tất cả'
+                  }}</tp-checkbox
+                >
+              </div>
+              <div class="rr-users-management__checkbox-filter-options">
+                @for (option of genderOptions; track option) {
+                  <tp-checkbox
+                    [color]="DEFAULT_COLOR"
+                    [checked]="genderFilters().includes(option)"
+                    (checkedChange)="onGenderFilterChange($event, option)"
+                    >{{ genderDisplay[option] }}</tp-checkbox
+                  >
+                }
+              </div>
+            </div>
           }
           @case ('birthDate') {
-            <tp-input-filter
-              menuWidth="360px"
-              [color]="DEFAULT_COLOR"
-              [placeholder]="columnTitle(key)"
-              [value]="birthDateFilterDisplay()"
-              [(open)]="birthDateFilterOpen"
-              (onOpen)="onBirthDateFilterMenuOpen()"
-            >
-              <app-birth-date-filter-menu
-                [filter]="birthDateFilter()"
-                [resetKey]="birthDateFilterResetKey()"
-                (apply)="applyBirthDateFilter($event)"
-                (clear)="clearBirthDateFilter()"
-              ></app-birth-date-filter-menu>
-            </tp-input-filter>
+            <app-birth-date-filter-menu
+              [filter]="birthDateFilter()"
+              [resetKey]="menu.open() ? 1 : 0"
+              (apply)="applyBirthDateFilter($event); menu.closePopover()"
+              (clear)="clearBirthDateFilter(); menu.closePopover()"
+            ></app-birth-date-filter-menu>
           }
           @default {
             <tp-input

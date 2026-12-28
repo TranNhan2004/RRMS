@@ -84,3 +84,22 @@
 :host ::ng-deep .rr-users-management__column-filter .mat-mdc-form-field-subscript-wrapper {
   display: none;
 }
+
+.rr-users-management__checkbox-filter {
+  display: grid;
+  gap: var(--tp-space-2);
+}
+
+.rr-users-management__checkbox-filter-all {
+  display: flex;
+  justify-content: flex-start;
+  padding-bottom: var(--tp-space-2);
+  border-bottom: 1px solid var(--tp-color-border);
+}
+
+.rr-users-management__checkbox-filter-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--tp-space-2);
+}

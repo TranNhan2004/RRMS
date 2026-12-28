@@ -22,7 +22,7 @@ import { TitleDialog } from '../../../../components/title-dialog/title-dialog';
 import { EMAIL_REGEX, USERNAME_REGEX } from '../../../../core/constants/users';
 import { DEFAULT_COLOR } from '../../../../core/constants/common';
 import { RoleCode, RoleName } from '../../../../core/enums/uam';
-import { UserGender } from '../../../../core/enums/users';
+import { UserGender, UserGenderDisplay } from '../../../../core/enums/users';
 
 export interface NewUserFormValue {
   userName: string;
@@ -53,8 +53,9 @@ export class NewUserDialog {
   protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
   readonly open = model(false);
   readonly created = output<NewUserFormValue>();
-  protected readonly roleOptions = [RoleCode.Admin, RoleCode.Landlord, RoleCode.Tenant];
+  protected readonly roleOptions = [RoleCode.SuperAdmin, RoleCode.Admin, RoleCode.Landlord, RoleCode.Tenant];
   protected readonly genders = UserGender;
+  protected readonly genderDisplay = UserGenderDisplay;
   private readonly formModel = signal<NewUserFormValue>({
     userName: '',
     email: '',
@@ -76,6 +77,8 @@ export class NewUserDialog {
   });
   protected readonly displayRoleName: TpSelectOptionDisplayFn = (option) => {
     switch (option) {
+      case RoleCode.SuperAdmin:
+        return RoleName.SuperAdmin;
       case RoleCode.Admin:
         return RoleName.Admin;
       case RoleCode.Landlord:

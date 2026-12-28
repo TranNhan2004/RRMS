@@ -57,14 +57,18 @@
         [origin]="userAccountMenuOrigin"
       ></app-user-account-menu>
     } @else if (sessionStore.status() === 'anonymous') {
-      <tp-button color="teal" height="40px" (onClick)="router.navigateByUrl('/auth/login')">
+      <tp-button
+        height="40px"
+        [color]="DEFAULT_COLOR"
+        (onClick)="router.navigateByUrl('/auth/login')"
+      >
         <span class="tp-icon material-symbols-outlined" aria-hidden="true">login</span>
         <span>Đăng nhập</span>
       </tp-button>
       <tp-button
-        color="teal"
         variant="outlined"
         height="40px"
+        [color]="DEFAULT_COLOR"
         (onClick)="router.navigateByUrl('/auth/register')"
       >
         <span class="tp-icon material-symbols-outlined" aria-hidden="true">person_add</span>

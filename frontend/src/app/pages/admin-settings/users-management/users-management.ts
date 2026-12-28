@@ -4,17 +4,18 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  TemplateRef,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  TpCheckbox,
   TpChip,
   TpInput,
-  TpInputAutocompleteMultiselect,
-  TpInputFilter,
   TpInputValue,
   TpSearchBar,
   TpSelectOption,
@@ -43,14 +44,27 @@ import {
 } from '../../../core/constants/common';
 import { FilterOperator, TemporalPartType } from '../../../core/enums/common';
 import { RoleCode, RoleName } from '../../../core/enums/uam';
-import { UserGender, UserStatus } from '../../../core/enums/users';
+import {
+  UserGender,
+  UserGenderDisplay,
+  UserStatus,
+  UserStatusDisplay,
+} from '../../../core/enums/users';
 import { ChipMapping, FilterCriterionRequest } from '../../../core/models/common';
 import { GetUsersRequest, UserListRole } from '../../../core/models/users';
 import { ClientCorrelationService } from '../../../core/services/client-correlation-service';
 import { ToastService } from '../../../core/services/toast-service';
 import { UserService } from '../../../core/services/user-service';
-import { isNotEmpty, resolveErrorMessage, resolveTimeZoneId } from '../../../core/utils/common';
-import { DEFAULT_COLOR, DEFAULT_SELECT_ALL_LABEL } from './../../../core/constants/common';
+import {
+  formatDateOnly,
+  isNotEmpty,
+  mapEnums,
+  resolveErrorMessage,
+  resolveTimeZoneId,
+  shiftDateByYears,
+  todayDate,
+} from '../../../core/utils/common';
+import { DEFAULT_COLOR } from './../../../core/constants/common';
 import { UserListItem } from './../../../core/models/users';
 import {
   BirthDateFilterMenu,
@@ -64,8 +78,7 @@ type UserFilterField = 'firstName' | 'lastName' | 'userName' | 'email';
   imports: [
     TpChip,
     TpInput,
-    TpInputAutocompleteMultiselect,
-    TpInputFilter,
+    TpCheckbox,
     TpSearchBar,
     TpTable,
     TpTableCellContent,
@@ -87,7 +100,6 @@ export class UsersManagement implements OnInit {
   private readonly userRequests = new Subject<GetUsersRequest>();
 
   protected readonly DEFAULT_COLOR = DEFAULT_COLOR;
-  protected readonly DEFAULT_SELECT_ALL_LABEL = DEFAULT_SELECT_ALL_LABEL;
 
   readonly users = signal<UserListItem[]>([]);
   readonly totalUsers = signal(0);
@@ -98,46 +110,34 @@ export class UsersManagement implements OnInit {
   readonly roleFilters = signal<string[]>([]);
   readonly statusFilters = signal<string[]>([]);
   readonly genderFilters = signal<string[]>([]);
-  readonly statusOptionSearch = signal('');
-  readonly roleOptionSearch = signal('');
-  readonly genderOptionSearch = signal('');
   readonly birthDateFilter = signal<BirthDateFilterValue | null>(null);
-  readonly birthDateFilterOpen = signal(false);
-  readonly birthDateFilterResetKey = signal(0);
-  readonly birthDateFilterDisplay = computed(() => this.birthDateFilter()?.displayValue ?? '');
   readonly loading = signal(true);
   readonly initialLoading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly statusDisplay = mapEnums(UserStatus, UserStatusDisplay);
+  readonly genderDisplay = mapEnums(UserGender, UserGenderDisplay);
   readonly statusOptions = [UserStatus.Active, UserStatus.Inactive, UserStatus.Pending];
   readonly genderOptions = [UserGender.Male, UserGender.Female];
-  readonly roleOptions = [RoleName.Admin, RoleName.Landlord, RoleName.Tenant];
-  readonly filteredStatusOptions = computed(() =>
-    this.filterSelectOptions(this.statusOptions, this.statusOptionSearch()),
-  );
-  readonly filteredGenderOptions = computed(() =>
-    this.filterSelectOptions(this.genderOptions, this.genderOptionSearch()),
-  );
-  readonly filteredRoleOptions = computed(() =>
-    this.filterSelectOptions(this.roleOptions, this.roleOptionSearch()),
-  );
-
+  readonly roleOptions = [RoleName.SuperAdmin, RoleName.Admin, RoleName.Landlord, RoleName.Tenant];
   getStatus(user: UserListItem): ChipMapping {
     const status = user.status.toLowerCase();
     if (status === UserStatus.Active.toLowerCase())
-      return { color: 'emerald', displayValue: 'Đang kích hoạt' };
+      return { color: 'emerald', displayValue: UserStatusDisplay.Active };
     if (status === UserStatus.Inactive.toLowerCase())
-      return { color: 'red', displayValue: 'Bị vô hiệu' };
+      return { color: 'red', displayValue: UserStatusDisplay.Inactive };
     if (status === UserStatus.Pending.toLowerCase())
-      return { color: 'amber', displayValue: 'Đang chờ' };
+      return { color: 'amber', displayValue: UserStatusDisplay.Pending };
     return DEFAULT_CHIP_MAPPING;
   }
 
   getRole(role: UserListRole): ChipMapping {
     const normalizedRoleCode = role.code.toLowerCase();
-    if (normalizedRoleCode === RoleCode.Admin.toLowerCase())
+    if (normalizedRoleCode === RoleCode.SuperAdmin.toLowerCase())
       return { color: 'purple', displayValue: role.displayName };
-    if (normalizedRoleCode === RoleCode.Landlord.toLowerCase())
+    if (normalizedRoleCode === RoleCode.Admin.toLowerCase())
       return { color: 'blue', displayValue: role.displayName };
+    if (normalizedRoleCode === RoleCode.Landlord.toLowerCase())
+      return { color: 'amber', displayValue: role.displayName };
     if (normalizedRoleCode === RoleCode.Tenant.toLowerCase())
       return { color: 'emerald', displayValue: role.displayName };
     return DEFAULT_CHIP_MAPPING;
@@ -145,8 +145,10 @@ export class UsersManagement implements OnInit {
 
   getSex(user: UserListItem): ChipMapping {
     const sex = user.sex?.toLowerCase();
-    if (sex === UserGender.Male.toLowerCase()) return { color: 'blue', displayValue: user.sex! };
-    if (sex === UserGender.Female.toLowerCase()) return { color: 'amber', displayValue: user.sex! };
+    if (sex === UserGender.Male.toLowerCase())
+      return { color: 'blue', displayValue: UserGenderDisplay.Male };
+    if (sex === UserGender.Female.toLowerCase())
+      return { color: 'amber', displayValue: UserGenderDisplay.Female };
     return DEFAULT_CHIP_MAPPING;
   }
 
@@ -154,20 +156,26 @@ export class UsersManagement implements OnInit {
     return `${value}T00:00:00Z`;
   }
 
-  private readonly activeSort = signal<TpTableSort>({
+  private readonly activeSort = signal<TpTableSort | null>({
     key: 'userName',
     direction: 'asc',
   });
 
   private readonly columns: readonly TpTableColumn<UserListItem>[] = [
-    { key: 'userName', title: 'Tên đăng nhập', sortable: true, width: '150px' },
+    { key: 'userName', title: 'Tên đăng nhập', sortable: true, width: '210px' },
     { key: 'email', title: 'Email', sortable: true, width: '250px' },
     { key: 'lastName', title: 'Họ', sortable: true, width: '140px' },
     { key: 'firstName', title: 'Tên', sortable: true, width: '140px' },
-    { key: 'status', title: 'Trạng thái', sortable: true, width: '140px' },
-    { key: 'role', title: 'Vai trò', sortable: false, width: '220px' },
-    { key: 'birthDate', title: 'Ngày sinh', sortable: true, width: '300px' },
-    { key: 'sex', title: 'Giới tính', sortable: true, width: '120px' },
+    { key: 'status', title: 'Trạng thái', sortable: true, width: '180px' },
+    { key: 'role', title: 'Vai trò', sortable: false, width: '420px' },
+    {
+      key: 'birthDate',
+      title: 'Ngày sinh',
+      sortable: true,
+      width: '180px',
+      filterMenuWidth: '360px',
+    },
+    { key: 'sex', title: 'Giới tính', sortable: true, width: '160px' },
   ];
 
   readonly tableData = computed<TpTableData<UserListItem>>(() => ({
@@ -178,14 +186,92 @@ export class UsersManagement implements OnInit {
 
   readonly tableState = computed(() => ({ loading: { enabled: this.loading() } }));
 
+  private readonly statusTooltip = viewChild<TemplateRef<unknown>>('statusTooltip');
+  private readonly roleTooltip = viewChild<TemplateRef<unknown>>('roleTooltip');
+  private readonly genderTooltip = viewChild<TemplateRef<unknown>>('genderTooltip');
+
   readonly tableConfig = computed<TpTableConfig<UserListItem>>(() => ({
-    columns: this.columns,
+    columns: this.columns.map((column) => {
+      const birthDate = this.birthDateFilter();
+      return {
+        ...column,
+        filterable: true,
+        filterTooltip:
+          column.key === 'status'
+            ? this.statusFilters().length
+              ? this.statusTooltip()
+              : undefined
+            : column.key === 'role'
+              ? this.roleFilters().length
+                ? this.roleTooltip()
+                : undefined
+              : column.key === 'sex'
+                ? this.genderFilters().length
+                  ? this.genderTooltip()
+                  : undefined
+                : column.key === 'birthDate'
+                  ? birthDate?.mode === 'exact'
+                    ? `${column.title}: ${[
+                        birthDate.date !== null ? `Ngày = ${birthDate.date}` : '',
+                        birthDate.month !== null ? `Tháng = ${birthDate.month}` : '',
+                        birthDate.year !== null ? `Năm = ${birthDate.year}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}`
+                    : birthDate?.mode === 'range'
+                      ? `${column.title}: ${[
+                          birthDate.fromDate
+                            ? `Từ ${formatDateOnly(birthDate.fromDate).split('-').reverse().join('-')}`
+                            : '',
+                          birthDate.toDate
+                            ? `đến ${formatDateOnly(birthDate.toDate).split('-').reverse().join('-')}`
+                            : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}`
+                      : birthDate?.mode === 'age'
+                        ? `${column.title}: ${[
+                            birthDate.fromAge !== null ? `Từ ${birthDate.fromAge}` : '',
+                            birthDate.toAge !== null ? `đến ${birthDate.toAge}` : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')} tuổi`
+                        : undefined
+                  : this.textFilterValue(column.key).trim()
+                    ? `${column.title}: "${this.textFilterValue(column.key)}"`
+                    : undefined,
+        filterTooltipAriaDescription:
+          column.key === 'status' && this.statusFilters().length
+            ? `${column.title}: ${[this.statusFilters().includes(UserStatus.Active) ? UserStatusDisplay.Active : '', this.statusFilters().includes(UserStatus.Inactive) ? UserStatusDisplay.Inactive : '', this.statusFilters().includes(UserStatus.Pending) ? UserStatusDisplay.Pending : ''].filter(Boolean).join(', ')}`
+            : column.key === 'role' && this.roleFilters().length
+              ? `${column.title}: ${this.roleFilters().join(', ')}`
+              : column.key === 'sex' && this.genderFilters().length
+                ? `${column.title}: ${[this.genderFilters().includes(UserGender.Male) ? UserGenderDisplay.Male : '', this.genderFilters().includes(UserGender.Female) ? UserGenderDisplay.Female : ''].filter(Boolean).join(', ')}`
+                : undefined,
+        filterMenuWidth:
+          column.filterMenuWidth ??
+          (column.key === 'role' || column.key === 'status' ? '360px' : '240px'),
+        hasFilter:
+          column.key === 'role'
+            ? this.roleFilters().length > 0
+            : column.key === 'status'
+              ? this.statusFilters().length > 0
+              : column.key === 'sex'
+                ? this.genderFilters().length > 0
+                : column.key === 'birthDate'
+                  ? this.birthDateFilter() !== null
+                  : !!this.textFilterValue(column.key).trim(),
+      };
+    }),
     maxCellContentLength: 64,
     maxHeight: '65vh',
     rowHeight: '40px',
     loadingColor: DEFAULT_COLOR,
     emptyMessage: DEFAULT_TABLE_EMPTY_MESSAGE,
-    filter: { enabled: true },
+    filter: {
+      enabled: true,
+      hasFilteredColor: `var(--tp-color-${DEFAULT_COLOR}-500)`,
+    },
     sort: { enabled: true, value: this.activeSort() },
     pagination: {
       enabled: true,
@@ -201,6 +287,19 @@ export class UsersManagement implements OnInit {
       choosePageTitle: DEFAULT_TABLE_CHOOSE_PAGE_TITLE,
       nextPageTitle: DEFAULT_TABLE_NEXT_TITLE,
       lastPageTitle: DEFAULT_TABLE_LAST_TITLE,
+    },
+    clearFilters: {
+      enabled: true,
+      title: 'Xóa bộ lọc',
+      buttonDisabled:
+        !this.textFilterValue('userName').trim() &&
+        !this.textFilterValue('email').trim() &&
+        !this.textFilterValue('firstName').trim() &&
+        !this.textFilterValue('lastName').trim() &&
+        this.statusFilters().length === 0 &&
+        this.roleFilters().length === 0 &&
+        this.genderFilters().length === 0 &&
+        this.birthDateFilter() === null,
     },
     reload: {
       enabled: true,
@@ -278,40 +377,56 @@ export class UsersManagement implements OnInit {
     this.scheduleFilteredLoad();
   }
 
-  onStatusFilterChange(values: TpSelectOption[]): void {
-    this.statusFilters.set(values.filter((value): value is string => typeof value === 'string'));
+  onStatusFilterChange(values: TpSelectOption[] | boolean, option?: string): void {
+    const selected = this.statusFilters();
+    const next =
+      typeof values === 'boolean'
+        ? option === undefined
+          ? values
+            ? [...this.statusOptions]
+            : []
+          : values
+            ? [...new Set([...selected, option])]
+            : selected.filter((value) => value !== option)
+        : values.filter((value): value is string => typeof value === 'string');
+    this.statusFilters.set(next);
     this.scheduleFilteredLoad();
   }
 
-  onGenderFilterChange(values: TpSelectOption[]): void {
-    this.genderFilters.set(values.filter((value): value is string => typeof value === 'string'));
+  onGenderFilterChange(values: TpSelectOption[] | boolean, option?: string): void {
+    const selected = this.genderFilters();
+    const next =
+      typeof values === 'boolean'
+        ? option === undefined
+          ? values
+            ? [...this.genderOptions]
+            : []
+          : values
+            ? [...new Set([...selected, option])]
+            : selected.filter((value) => value !== option)
+        : values.filter((value): value is string => typeof value === 'string');
+    this.genderFilters.set(next);
     this.scheduleFilteredLoad();
   }
 
-  onRoleFilterChange(values: TpSelectOption[]): void {
-    this.roleFilters.set(values.filter((value): value is string => typeof value === 'string'));
+  onRoleFilterChange(values: TpSelectOption[] | boolean, option?: string): void {
+    const selected = this.roleFilters();
+    const next =
+      typeof values === 'boolean'
+        ? option === undefined
+          ? values
+            ? [...this.roleOptions]
+            : []
+          : values
+            ? [...new Set([...selected, option])]
+            : selected.filter((value) => value !== option)
+        : values.filter((value): value is string => typeof value === 'string');
+    this.roleFilters.set(next);
     this.scheduleFilteredLoad();
-  }
-
-  onStatusOptionSearch(value: string): void {
-    this.statusOptionSearch.set(value);
-  }
-
-  onGenderOptionSearch(value: string): void {
-    this.genderOptionSearch.set(value);
-  }
-
-  onRoleOptionSearch(value: string): void {
-    this.roleOptionSearch.set(value);
-  }
-
-  onBirthDateFilterMenuOpen(): void {
-    this.birthDateFilterResetKey.update((key) => key + 1);
   }
 
   applyBirthDateFilter(filter: BirthDateFilterValue): void {
     this.birthDateFilter.set(filter);
-    this.birthDateFilterOpen.set(false);
     this.scheduleFilteredLoad();
   }
 
@@ -320,7 +435,6 @@ export class UsersManagement implements OnInit {
       this.birthDateFilter.set(null);
       this.scheduleFilteredLoad();
     }
-    this.birthDateFilterOpen.set(false);
   }
 
   onPaginationChange(change: TpTablePageChange): void {
@@ -330,7 +444,6 @@ export class UsersManagement implements OnInit {
   }
 
   onSortChange(sort: TpTableSort | null): void {
-    if (!sort) return;
     this.activeSort.set(sort);
     this.currentPage.set(1);
     this.loadUsers();
@@ -371,12 +484,14 @@ export class UsersManagement implements OnInit {
       searchGlobalText: this.globalSearch().trim() || undefined,
       timeZoneId: resolveTimeZoneId(),
       filterCriteria,
-      sortFields: [
-        {
-          fieldName: sort.key,
-          isAscending: sort.direction === 'asc',
-        },
-      ],
+      sortFields: sort
+        ? [
+            {
+              fieldName: sort.key,
+              isAscending: sort.direction === 'asc',
+            },
+          ]
+        : [],
     };
 
     return request;
@@ -440,7 +555,7 @@ export class UsersManagement implements OnInit {
         criteria.push({
           fieldName: 'birthDate',
           operator: FilterOperator.GreaterThanOrEquals,
-          values: [this.formatDateOnly(birthDateFilter.fromDate)],
+          values: [formatDateOnly(birthDateFilter.fromDate)],
         });
       }
 
@@ -448,59 +563,31 @@ export class UsersManagement implements OnInit {
         criteria.push({
           fieldName: 'birthDate',
           operator: FilterOperator.LessThanOrEquals,
-          values: [this.formatDateOnly(birthDateFilter.toDate)],
+          values: [formatDateOnly(birthDateFilter.toDate)],
         });
       }
     } else if (birthDateFilter?.mode === 'age') {
-      const today = this.todayDate();
+      const today = todayDate();
 
       if (birthDateFilter.fromAge !== null) {
         criteria.push({
           fieldName: 'birthDate',
           operator: FilterOperator.LessThanOrEquals,
-          values: [this.formatDateOnly(this.shiftDateByYears(today, -birthDateFilter.fromAge))],
+          values: [formatDateOnly(shiftDateByYears(today, -birthDateFilter.fromAge))],
         });
       }
 
       if (birthDateFilter.toAge !== null) {
-        const oldestBirthDate = this.shiftDateByYears(today, -(birthDateFilter.toAge + 1));
+        const oldestBirthDate = shiftDateByYears(today, -(birthDateFilter.toAge + 1));
         oldestBirthDate.setDate(oldestBirthDate.getDate() + 1);
         criteria.push({
           fieldName: 'birthDate',
           operator: FilterOperator.GreaterThanOrEquals,
-          values: [this.formatDateOnly(oldestBirthDate)],
+          values: [formatDateOnly(oldestBirthDate)],
         });
       }
     }
 
     return criteria;
-  }
-
-  private filterSelectOptions<T extends string>(
-    options: readonly T[],
-    query: string,
-  ): readonly T[] {
-    const normalizedQuery = query.trim().toLowerCase();
-    return normalizedQuery
-      ? options.filter((option) => option.toLowerCase().includes(normalizedQuery))
-      : options;
-  }
-
-  private formatDateOnly(date: Date): string {
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${date.getFullYear()}-${month}-${day}`;
-  }
-
-  private todayDate(): Date {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  }
-
-  private shiftDateByYears(date: Date, yearOffset: number): Date {
-    const year = date.getFullYear() + yearOffset;
-    const month = date.getMonth();
-    const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
-    return new Date(year, month, day);
   }
 }

@@ -1,20 +1,20 @@
 import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    inject,
-    input,
-    output,
-    Signal,
-    signal,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  Signal,
+  signal,
 } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import {
-    isActive,
-    IsActiveMatchOptions,
-    Router,
-    RouterLink,
-    RouterLinkActive,
+  isActive,
+  IsActiveMatchOptions,
+  Router,
+  RouterLink,
+  RouterLinkActive,
 } from '@angular/router';
 import { TpTextButton } from '@team-platform/ui';
 import { HasAccess } from '../../../core/directives/has-access';
@@ -95,7 +95,7 @@ export class SideBar {
 
   private hasAdminAccess(): boolean {
     const roleName = this.currentUser()?.activeRoleName;
-    return roleName === RoleName.Admin;
+    return roleName === RoleName.SuperAdmin || roleName === RoleName.Admin;
   }
 
   protected isDropdownExpanded(item: SideBarNavigationItem): boolean {
